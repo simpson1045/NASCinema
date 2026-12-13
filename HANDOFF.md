@@ -1,11 +1,47 @@
 # NASCinema — Handoff (honest current state)
 
-*Last updated: 2026-09-25. This is the truthful state of the project for the next
+*Last updated: 2026-12-12. This is the truthful state of the project for the next
 session. The vision and full plan live in [README.md](README.md) and
 [ROADMAP.md](ROADMAP.md) — **read those first**; this file is just "where we
 actually are and what's next." Current version: **v0.8.0+35 (first GitHub-built release) — see Latest; ELKO on 0.5.5+, Roku channel 0.1.7.*
 
 ---
+
+## Latest (2026-12-12) — fake end-of-file after pauses: ROOT CAUSE + b80; ELKO on LAN
+
+- **Bug (The Santa Clause, file 1999, ~9:30 PM):** `stall: end-of-file at 1:07:19 of
+  1:37:08`, two retries, then it played on. **Proven cause** (NPM access log bytes match
+  mpv's curl retry offsets exactly, one request per drop): mpv stops reading once its
+  1 GiB cache is full; when Matt pauses, NPM closes the client connection **exactly 60 s
+  later** (nginx `send_timeout`, default 60 — proxy host 12 already had
+  proxy_read/send_timeout 3600 + proxy_buffering off; `send_timeout` is the missing one).
+  mpv's **curl** stream (not lavf; the `--stream-lavf-o=reconnect…` flags are inert)
+  reconnects on resume, but only **5 times per file** (`--curl-max-retries`, default 5,
+  max 100). Drops #1–#5 recovered; #6 at 05:24 UTC was fatal → mpv played out ~9 min of
+  cache → fake EOF. The old stall handler's retry 1 was a seek into a cache already
+  flagged eof (instant EOF again); only the reload (retry 2, ~20 s later) worked.
+- **Fixed tonight (Matt said go):**
+  1. **ELKO streams over the LAN:** its `flutter.server_url` in
+     `%APPDATA%\com.nascinema
+ascinema\shared_preferences.json` = `http://192.168.0.248:8400`
+     (was the public hostname → router hairpin → NPM). Backup `.bak-20261212-lan`. Verified:
+     app's sockets go straight to 192.168.0.248:8400; a range read ran ~42 MB/s.
+  2. **mpv.conf `curl-max-retries=100`** — on ELKO now (backup `.bak-20261212-lan`) and in
+     `frontend/windows/mpv-config/mpv.conf` so builds keep it.
+  3. **Stall handler (e17e587, b80):** always reopen the file (fresh connection), at once,
+     then 5/10/20/30 s apart (30 s after) for up to 10 min, "Reconnecting…" from try 2;
+     then the old "press A" (A = a fresh 10 minutes). Log lines say `reopen #N`.
+- **b80** tagged (b79 already existed, Oct 27 = en-matched subs auto-on). Install on ELKO
+  when idle; `deploy.sh --release v0.9.0-b80` on NASHOST.
+- **Open:** (a) Matt to add `send_timeout 3600;` to NPM proxy host 12's Advanced tab
+  (Roku/phone still go through NPM; Claude has no NPM login). (b) Repro test not run yet:
+  pause 5+ min mid-movie and resume; a long play past the cache fill; phone off-WiFi via
+  the public URL — one announced batch, never while Matt is watching. (c) Roku's own
+  handling of the 60 s drop is unknown.
+- **Still pending from Dec 5:** Christmas row/tile (server only) + holiday snow/red look
+  (app builds) — plan was given, Matt said "sure" but never gave the final go or the Die
+  Hard ruling. `tools/subsync/conform_audio.py` (MythBusters S2009 E12/14/15 audio from
+  the broadcast cut, Nov 1) is still **uncommitted** work in progress.
 
 ## Latest (2026-10-26) — b75: fake end-of-file, Up Next asks for movies, TV search, year seasons
 
