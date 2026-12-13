@@ -15,8 +15,7 @@ actually are and what's next." Current version: **v0.8.0+35 (first GitHub-built 
   hero dots, progress bars, menu) in season; season = server `season` key if present, else
   the device date (backend doesn't send the key yet). Previewed with the built-in web preview
   (`flutter run -d web-server` + `?bp=1`, localStorage `flutter.server_url`) + Playwright;
-  shots in `D:\Programming\_scratch
-ascinema-xmas\`. Roku has the Christmas row/tile (server)
+  shots in `D:\Programming\_scratch\nascinema-xmas\`. Roku has the Christmas row/tile (server)
   but no snow/red yet. Christmas tile: 37 movies after the media Claude's additions.
 
 - **Christmas (Matt's go + "fuck it, add Die Hard"):** curated tile -4 "Christmas" (no
