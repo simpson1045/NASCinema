@@ -1,13 +1,42 @@
 # NASCinema — Handoff (honest current state)
 
-*Last updated: 2026-12-12. This is the truthful state of the project for the next
+*Last updated: 2026-12-13. This is the truthful state of the project for the next
 session. The vision and full plan live in [README.md](README.md) and
 [ROADMAP.md](ROADMAP.md) — **read those first**; this file is just "where we
 actually are and what's next." Current version: **v0.8.0+35 (first GitHub-built release) — see Latest; ELKO on 0.5.5+, Roku channel 0.1.7.*
 
 ---
 
-## Latest (2026-12-12) — fake end-of-file after pauses: ROOT CAUSE + b80; ELKO on LAN
+## Latest (2026-12-13) — Christmas row + tile LIVE; dead SSD movies hidden (backend ea725f6)
+
+- **Christmas (Matt's go + "fuck it, add Die Hard"):** curated tile -4 "Christmas" (no
+  logo) = TMDB keywords christmas 207317 / santa claus 1991 / christmas eve 260365, plus
+  `_CHRISTMAS_EXTRA` {562 Die Hard}; vetoes go in `_NOT_CHRISTMAS` (metadata.py). Home rail
+  "Christmas Movies" under Continue Watching + the tile leading Franchises, **Dec 1 – Jan 6
+  Pacific only** (`christmas_season()`, fixed −8 h since the container is UTC). Re-tag:
+  `POST /api/backfill-universes?recheck=true` → 559 checked, 119 tagged, 1 failed. **29
+  Christmas movies live.** Got in on TMDB's keywords alone (Matt may veto): Die Hard 2,
+  Lethal Weapon, The Night Before, Eight Crazy Nights (Hanukkah).
+- **Scratch SSD pool SUSPENDED** (I/O failures, 2.2M data errors, scrub paused Dec 6).
+  Loss list from another Claude: `documents/SSD movies lost - 2026-12-06.csv` (312 titles:
+  266 not saved/no room, 45 damaged, 1 partly) + `documents/SSD-scratch-inventory-2026-12-06.md`.
+  Christmas titles unaffected.
+- **`NASCINEMA_OFFLINE_DIRS=/movies-ssd`** (NAS .env, backup `.env.bak-20261213-offline`):
+  offline roots are never scanned or pruned (rows/progress/subs kept); `/api/stream/*` for
+  those files → 410 instantly (was a hang); `get_session` queries hide movies whose files
+  are ALL offline (db.py `do_orm_execute` + `with_loader_criteria`); scanner sessions still
+  see them, so a re-downloaded copy re-attaches. Library 561 → **251** movies (310 hidden).
+  MCU tile dropped to 2 movies, Disney Animation 10 — most of those were on the SSD.
+  Remove the env line when a disk is back.
+- Deploy note: Claude accidentally launched deploy.sh twice; the second died on a
+  container-name conflict, the first finished clean (all 3 containers up, pg healthy,
+  no stray container). DEPLOYED_COMMIT came out blank — code verified in the container.
+  Christmas Vacation kept playing on ELKO straight through the backend restart (b80/LAN).
+- Tests: `backend/tests/test_christmas.py`, `test_offline_dirs.py` (pytest now in the
+  backend .venv on ALPINE). Holiday *look* (snow + red accent, app builds) = Part 2, not
+  started.
+
+## 2026-12-12 — fake end-of-file after pauses: ROOT CAUSE + b80; ELKO on LAN
 
 - **Bug (The Santa Clause, file 1999, ~9:30 PM):** `stall: end-of-file at 1:07:19 of
   1:37:08`, two retries, then it played on. **Proven cause** (NPM access log bytes match
