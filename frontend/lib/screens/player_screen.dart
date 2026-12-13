@@ -332,8 +332,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
   // anything earlier is the stream dying (see _onStall).
   static const _endSlack = 15.0;
   int _stallTries = 0;
-  DateTime? _stallAt;
+  DateTime? _stallAt; // the last reconnect attempt
+  DateTime? _stallSince; // the first drop of this outage (the give-up clock)
   bool _stallGaveUp = false;
+  // Keep reconnecting this long before "press A" (a NAS reboot fits in it).
+  static const _stallGiveUpAfter = Duration(minutes: 10);
 
   bool get _upNextAllowed =>
       widget.upNext != null && _nativeVideo && _duration > 120 && !_upNextCancelled;
@@ -433,16 +436,24 @@ class _PlayerScreenState extends State<PlayerScreen> {
   /// Scooby-Doo, 2026-10-21: the connection dropped, mpv played out its
   /// cache, hit "EOF" at ~0:55 — and the app marked the movie watched and
   /// started the next one with no Up Next screen. Never treat that as the
-  /// end: save the real position and read on from it (seek, then reload),
-  /// three tries ten seconds apart; then stop and say so.
+  /// end: save the real position and reopen the stream there.
+  ///
+  /// The Santa Clause, 2026-12-12: the old version seeked first — but mpv had
+  /// already flagged its cache "eof", so the seek landed in the cache and hit
+  /// the same fake end instantly; only the reload on try 2 worked, 20 s later.
+  /// So: always reopen the file (a fresh connection), straight away, then
+  /// 5 / 10 / 20 / 30 s apart (30 s from then on) for up to 10 minutes —
+  /// only then stop and ask for A.
   void _onStall(double left) {
     final now = DateTime.now();
-    if (_stallAt != null && now.difference(_stallAt!) < const Duration(seconds: 10)) return;
+    if (_stallAt != null && now.difference(_stallAt!) < _stallWait(_stallTries)) return;
     _saveProgress(); // the real position, never the duration
-    if (!_nativeVideo || _stallTries >= 3) {
+    _stallSince ??= now;
+    if (!_nativeVideo || now.difference(_stallSince!) > _stallGiveUpAfter) {
       if (!_stallGaveUp) {
         _stallGaveUp = true;
-        playerDiag('stall: gave up at ${_hms(_position)} of ${_hms(_duration)}');
+        playerDiag('stall: gave up at ${_hms(_position)} of ${_hms(_duration)} '
+            'after $_stallTries tries');
         playerShowText('Lost the stream at ${_hms(_position)} — press A to try again', ms: 600000);
       }
       return;
@@ -451,9 +462,14 @@ class _PlayerScreenState extends State<PlayerScreen> {
     _stallAt = now;
     final at = (_position - 2).clamp(0.0, _duration);
     playerDiag('stall: end-of-file at ${_hms(_position)} of ${_hms(_duration)} '
-        '(${left.toStringAsFixed(0)} s left) — retry $_stallTries/3 from ${_hms(at)}');
-    unawaited(playerRecover(at, reload: _stallTries > 1));
+        '(${left.toStringAsFixed(0)} s left) — reopen #$_stallTries from ${_hms(at)}');
+    if (_stallTries > 1) playerShowText('Reconnecting…', ms: 8000);
+    unawaited(playerRecover(at, reload: true));
   }
+
+  /// How long to wait after reconnect attempt [tries] before the next one.
+  static Duration _stallWait(int tries) =>
+      Duration(seconds: const [0, 5, 10, 20][tries.clamp(0, 3)] + (tries > 3 ? 10 : 0));
 
   /// Playing again well past a stall: forget it, so a later one gets fresh tries.
   void _clearStall() {
@@ -463,6 +479,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       playerDiag('stall: playing again at ${_hms(_position)}');
       _stallTries = 0;
       _stallAt = null;
+      _stallSince = null;
       _stallGaveUp = false;
     }
   }
@@ -666,6 +683,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
         _holdAtEnd = false;
         _stallTries = 0;
         _stallAt = null;
+        _stallSince = null;
         _stallGaveUp = false;
       });
       if (_pip) _setPip(false);
@@ -704,11 +722,12 @@ class _PlayerScreenState extends State<PlayerScreen> {
   /// which left B dead on a failed start (2026-09-27).
   bool _onPad(PadButton b) {
     if (_stallGaveUp && b == PadButton.a) {
-      // "Lost the stream — press A": three fresh tries from the poll.
+      // "Lost the stream — press A": a fresh 10 minutes of reconnects.
       playerShowText('Reconnecting…', ms: 3000);
       _stallGaveUp = false;
       _stallTries = 0;
       _stallAt = null;
+      _stallSince = null;
       return true;
     }
     if (_pip) {

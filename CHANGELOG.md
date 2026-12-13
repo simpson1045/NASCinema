@@ -3,6 +3,7 @@
 The in-app updater shows the newest `## ` section below. Newest on top.
 
 ## 0.9.0 - 2026-09-26
+- **Movies stop dying after a pause:** pausing for more than a minute could quietly cut the connection to the server, and after a few of those the movie ended early with a fake “end of file”. The player now reconnects up to 100 times instead of 5, and if the stream does drop it reopens it at the same spot right away — then keeps trying for up to 10 minutes (showing “Reconnecting…”) before it asks you to press A.
 - **Subtitles for shows that never had any:** episodes with a subtitle matched to your copy (made for re-edited versions like FilmRise's MythBusters) now turn it on by themselves — including when the next episode starts on its own. A subtitle you picked yourself still wins.
 - **Smoother fast-forward and rewind:** holding left or right on the controller now counts up where you'll land (“⏩ 39:16”) and jumps there once when you let go, instead of making the player jump thirty times — it settles right away, and it keeps playing afterwards instead of sitting paused.
 - **Read the whole episode description:** on a show's page, highlight an episode and press **Y** (Details) to see its full description, with its number, air date and length.
