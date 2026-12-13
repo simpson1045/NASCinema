@@ -123,6 +123,11 @@ jobs:
           distribution: temurin
           java-version: "17"
           architecture: x64
+      # flutter-action unpacks the SDK with `unzip`, which the windows-2022
+      # image no longer has (b80 failed "unzip: command not found", 2026-12-12).
+      - name: Install unzip
+        shell: pwsh
+        run: choco install unzip -y --no-progress
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
