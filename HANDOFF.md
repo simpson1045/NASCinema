@@ -30,8 +30,13 @@ actually are and what's next." Current version: **v0.8.0+35 (first GitHub-built 
   3. **Stall handler (e17e587, b80):** always reopen the file (fresh connection), at once,
      then 5/10/20/30 s apart (30 s after) for up to 10 min, "Reconnecting…" from try 2;
      then the old "press A" (A = a fresh 10 minutes). Log lines say `reopen #N`.
-- **b80** tagged (b79 already existed, Oct 27 = en-matched subs auto-on). Install on ELKO
-  when idle; `deploy.sh --release v0.9.0-b80` on NASHOST.
+- **b80 INSTALLED on ELKO (Dec 12 ~22:45, 0.9.0+80)** and published (`deploy.sh --release
+  v0.9.0-b80`). (b79 already existed, Oct 27 = en-matched subs auto-on.) The first b80 run
+  failed in CI: the windows-2022 image lost `unzip`, which subosito/flutter-action needs →
+  release.yml now `choco install unzip` before it (1e6c930 "ci(release): install
+  unzip"); re-ran via workflow_dispatch tag=v0.9.0-b80 (no re-tag). Installed by hand like
+  the updater (curl zip → robocopy /E → relaunch via run_desktop). Note: an mpv with no
+  `/api/stream/` in its command line is just the home screen's muted trailer, not playback.
 - **Open:** (a) Matt to add `send_timeout 3600;` to NPM proxy host 12's Advanced tab
   (Roku/phone still go through NPM; Claude has no NPM login). (b) Repro test not run yet:
   pause 5+ min mid-movie and resume; a long play past the cache fill; phone off-WiFi via
