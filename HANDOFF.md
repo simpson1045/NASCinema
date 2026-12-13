@@ -22,8 +22,7 @@ actually are and what's next." Current version: **v0.8.0+35 (first GitHub-built 
   flagged eof (instant EOF again); only the reload (retry 2, ~20 s later) worked.
 - **Fixed tonight (Matt said go):**
   1. **ELKO streams over the LAN:** its `flutter.server_url` in
-     `%APPDATA%\com.nascinema
-ascinema\shared_preferences.json` = `http://192.168.0.248:8400`
+     `%APPDATA%\com.nascinema\nascinema\shared_preferences.json` = `http://192.168.0.248:8400`
      (was the public hostname → router hairpin → NPM). Backup `.bak-20261212-lan`. Verified:
      app's sockets go straight to 192.168.0.248:8400; a range read ran ~42 MB/s.
   2. **mpv.conf `curl-max-retries=100`** — on ELKO now (backup `.bak-20261212-lan`) and in
