@@ -10,6 +10,7 @@ import asyncio
 import random
 import re
 from collections import Counter
+from datetime import date, datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import FileResponse
@@ -211,6 +212,17 @@ async def home(session: AsyncSession = Depends(get_session)) -> dict:
     if cw:
         rails.append(
             {"key": "continue", "title": "Continue Watching", "movies": cw[:20]}
+        )
+
+    # Christmas Movies — Dec 1 to Jan 6 only, right under Continue Watching;
+    # the rest of the year it simply isn't there.
+    if christmas_season():
+        rail(
+            "christmas",
+            "Christmas Movies",
+            sorted((m for m in movies if "christmas" in (m.universes or [])),
+                   key=lambda m: m.popularity or 0, reverse=True),
+            limit=40,
         )
 
     # My List — saved to watch later, newest first.
@@ -548,10 +560,11 @@ async def trigger_rematch_unmatched() -> dict:
 
 
 @router.post("/backfill-universes")
-async def trigger_backfill_universes(limit: int | None = None) -> dict:
+async def trigger_backfill_universes(limit: int | None = None, recheck: bool = False) -> dict:
     """Tag existing movies for the curated tiles (MCU / Disney Animation /
-    Pixar) + full release dates. Safe to re-run — only untagged movies."""
-    return await backfill_universes(limit)
+    Pixar / Christmas) + full release dates. Safe to re-run — only untagged
+    movies, or every movie with ?recheck=true (after a new tile is added)."""
+    return await backfill_universes(limit, recheck)
 
 
 @router.post("/backfill-ratings")
@@ -646,11 +659,24 @@ def _backdrop_url(m: Movie) -> str | None:
     return p if p.startswith("http") else f"https://image.tmdb.org/t/p/original{p}"
 
 
+def christmas_season(today: date | None = None) -> bool:
+    """Dec 1 – Jan 6, Pacific time (the container runs on UTC; Dec/Jan are
+    always PST, so a fixed -8 h is exact)."""
+    d = today or (datetime.now(timezone.utc) - timedelta(hours=8)).date()
+    return d.month == 12 or (d.month == 1 and d.day <= 6)
+
+
 async def _curated(movies: list[Movie], summ: dict[int, dict]) -> list[dict]:
-    """MCU / Disney Animation / Pixar — tiles TMDB has no collection for
-    (metadata.CURATED), in release order, ahead of the TMDB franchises."""
+    """MCU / Disney Animation / Pixar (+ Christmas in season, leading the row)
+    — tiles TMDB has no collection for (metadata.CURATED), in release order,
+    ahead of the TMDB franchises."""
     out = []
-    for cid, (key, name, company) in CURATED.items():
+    items = list(CURATED.items())
+    if christmas_season():
+        items.sort(key=lambda it: it[1][0] != "christmas")  # Christmas first
+    else:
+        items = [it for it in items if it[1][0] != "christmas"]
+    for cid, (key, name, company) in items:
         ms = _release_order([m for m in movies if key in (m.universes or [])])
         if len(ms) < _MIN_FRANCHISE:
             continue

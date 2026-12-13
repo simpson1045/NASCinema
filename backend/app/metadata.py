@@ -47,12 +47,19 @@ def _pick(results: list[dict], title: str, year: int | None) -> dict:
 
 
 # Curated franchise tiles: id (negative, so it never clashes with a TMDB
-# collection id) -> (key, name, TMDB company whose logo the tile uses).
+# collection id) -> (key, name, TMDB company whose logo the tile uses, or
+# None = no logo, the apps print the name).
 CURATED = {
     -1: ("mcu", "Marvel Cinematic Universe", 420),     # Marvel Studios
     -2: ("disney-animation", "Disney Animation", 6125),  # Walt Disney Animation Studios
     -3: ("pixar", "Pixar", 3),
+    -4: ("christmas", "Christmas", None),  # seasonal: shown Dec 1 – Jan 6 only
 }
+# Christmas: TMDB keywords "christmas", "santa claus", "christmas eve" (not
+# "christmas party"/"christmas spirit" alone — too loose), plus Matt's picks.
+_CHRISTMAS_KEYWORDS = {207317, 1991, 260365}
+_CHRISTMAS_EXTRA = {562}   # Die Hard — "fuck it, add Die Hard" (Matt, 2026-12-12)
+_NOT_CHRISTMAS: set[int] = set()
 _MCU_KEYWORD = 180547          # "marvel cinematic universe (mcu)" (Venom etc. lack it)
 _PIXAR = 3
 _DISNEY_ANIMATION = {6125, 2, 3166}  # WDAS; Walt Disney Pictures/Productions (the
@@ -76,6 +83,9 @@ def universes(detail: dict) -> list[str]:
     elif (animated and comps & _DISNEY_ANIMATION and _DISNEYTOON not in comps
           and detail.get("id") not in _NOT_DISNEY_ANIMATION):
         out.append("disney-animation")
+    tid = detail.get("id")
+    if (kws & _CHRISTMAS_KEYWORDS or tid in _CHRISTMAS_EXTRA) and tid not in _NOT_CHRISTMAS:
+        out.append("christmas")
     return out
 
 
@@ -430,9 +440,11 @@ async def get_collection_art(collection_id: int) -> dict | None:
 _company_logo: dict[int, str | None] = {}
 
 
-async def get_company_logo(company_id: int) -> str | None:
+async def get_company_logo(company_id: int | None) -> str | None:
     """A studio's logo (curated tiles use Marvel Studios / Disney Animation /
-    Pixar), cached for the process."""
+    Pixar), cached for the process. None (the Christmas tile) = no logo."""
+    if company_id is None:
+        return None
     if company_id in _company_logo:
         return _company_logo[company_id]
     key = get_settings().tmdb_api_key

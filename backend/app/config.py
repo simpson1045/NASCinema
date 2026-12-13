@@ -33,6 +33,12 @@ class Settings(BaseSettings):
 
     # Media
     media_dirs: str = ""
+    # Library folders whose disk is dead/offline (the scratch SSD pool,
+    # 2026-12-13): never scanned or pruned (entries, progress and subs stay),
+    # never opened (a read would hang), and their movies are hidden from the
+    # apps unless they also have a file somewhere else. Same separator as
+    # media_dirs. Empty it again when the disk is back.
+    offline_dirs: str = ""
     # TV show roots (Sonarr layout: <Show>/Season N/<Show> - SxxEyy - Title.ext).
     show_dirs: str = ""
     data_dir: Path = Path(".nascinema")
@@ -112,10 +118,25 @@ class Settings(BaseSettings):
 
     @property
     def media_dir_list(self) -> list[str]:
-        """Library folders, split on the OS path separator (';' on Windows)."""
+        """Library folders to scan, split on the OS path separator (';' on
+        Windows) — minus any that are offline."""
         if not self.media_dirs.strip():
             return []
-        return [p.strip() for p in self.media_dirs.split(os.pathsep) if p.strip()]
+        dirs = [p.strip() for p in self.media_dirs.split(os.pathsep) if p.strip()]
+        return [d for d in dirs if not self.is_offline(d)]
+
+    @property
+    def offline_dir_list(self) -> list[str]:
+        """Offline library roots, normalized, each ending in a separator (so
+        /movies-ssd never matches /movies-ssd2)."""
+        return [os.path.join(os.path.normpath(p.strip()), "")
+                for p in self.offline_dirs.split(os.pathsep) if p.strip()]
+
+    def is_offline(self, path: str) -> bool:
+        """Is this file/folder on an offline disk? Pure string check — never
+        touches the (possibly hung) filesystem."""
+        p = os.path.join(os.path.normpath(path), "")
+        return any(p.startswith(r) for r in self.offline_dir_list)
 
     @property
     def cors_origin_list(self) -> list[str]:

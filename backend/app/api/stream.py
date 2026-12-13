@@ -54,12 +54,20 @@ def _read_ready_segment(path: Path) -> bytes | None:
         return None
 
 
+def _refuse_offline(path: str) -> None:
+    """Fail at once for a file on an offline disk (settings.offline_dirs) —
+    opening it would hang the request (and a worker) on the dead pool."""
+    if get_settings().is_offline(path):
+        raise HTTPException(status_code=410, detail="This movie's disk is offline")
+
+
 async def _file_and_decision(
     file_id: int, session: AsyncSession, client: str = "web"
 ):
     mf = await session.scalar(select(MediaFile).where(MediaFile.id == file_id))
     if not mf:
         raise HTTPException(status_code=404, detail="File not found")
+    _refuse_offline(mf.path)
     d = decide(
         video_codec=mf.video_codec,
         audio_codec=mf.audio_codec,
@@ -148,6 +156,8 @@ async def stream_direct(file_id: int, request: Request):
     async with SessionLocal() as session:
         mf = await session.scalar(select(MediaFile).where(MediaFile.id == file_id))
         path = mf.path if mf else None
+    if path:
+        _refuse_offline(path)  # before .exists(): a dead disk hangs the stat
     if not path or not Path(path).exists():
         raise HTTPException(status_code=404, detail="File not found")
 

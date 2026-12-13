@@ -652,15 +652,18 @@ async def rematch_unmatched() -> dict:
     return stats
 
 
-async def backfill_universes(limit: int | None = None) -> dict:
+async def backfill_universes(limit: int | None = None, recheck: bool = False) -> dict:
     """Tag movies scanned before curated tiles existed (MCU / Disney Animation /
-    Pixar) + their full release date. Safe to re-run: only untagged movies."""
+    Pixar / Christmas) + their full release date. Safe to re-run: only untagged
+    movies — or, with recheck, every movie (after a new curated tile is added;
+    a TMDB failure leaves that movie's tags as they were)."""
     from .metadata import get_movie_metadata_by_id
     stats = {"checked": 0, "tagged": 0, "failed": 0}
     async with SessionLocal() as session:
-        movies = (await session.scalars(
-            select(Movie).where(Movie.universes.is_(None), Movie.tmdb_id.is_not(None))
-        )).all()
+        q = select(Movie).where(Movie.tmdb_id.is_not(None))
+        if not recheck:
+            q = q.where(Movie.universes.is_(None))
+        movies = (await session.scalars(q)).all()
         for m in movies[:limit] if limit else movies:
             stats["checked"] += 1
             meta = await get_movie_metadata_by_id(m.tmdb_id)
