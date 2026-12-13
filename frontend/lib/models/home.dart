@@ -45,13 +45,30 @@ class HomeRail {
 
 /// The whole server-composed home: a featured set (for the hero) + the rails.
 class HomeData {
-  HomeData({required this.featured, required this.rails, this.collections = const []});
+  HomeData({
+    required this.featured,
+    required this.rails,
+    this.collections = const [],
+    this.season,
+  });
 
   final List<Movie> featured;
   final List<HomeRail> rails;
   final List<Franchise> collections;
 
+  /// "christmas" in season, else null. The server can say so (its "season"
+  /// key, even null = off); an older server without the key gets the same
+  /// Dec 1 – Jan 6 rule from this device's date.
+  final String? season;
+  bool get isChristmas => season == 'christmas';
+
+  static bool christmasByDate(DateTime d) =>
+      d.month == 12 || (d.month == 1 && d.day <= 6);
+
   factory HomeData.fromJson(Map<String, dynamic> j) => HomeData(
+        season: j.containsKey('season')
+            ? j['season'] as String?
+            : (christmasByDate(DateTime.now()) ? 'christmas' : null),
         featured: ((j['featured'] ?? const []) as List)
             .map((e) => Movie.fromJson(e as Map<String, dynamic>))
             .toList(),

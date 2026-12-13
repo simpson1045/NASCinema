@@ -13,6 +13,14 @@ class NasColors {
   static const muted = Color(0xFF8B93BF); // secondary text
   static const ok = Color(0xFF2EE696); // healthy / direct-play
   static const bad = Color(0xFFFF5C6C); // error / unavailable
+  static const christmasRed = Color(0xFFE8383D); // the accent in Christmas season
+
+  /// Christmas season (HomeData.season) — the big picture home turns its
+  /// accent red and lets it snow. Set when the home loads.
+  static bool festive = false;
+
+  /// The big picture accent: amber, or Christmas red in season.
+  static Color get accent => festive ? christmasRed : amber;
 }
 
 class AppTheme {

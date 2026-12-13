@@ -776,7 +776,7 @@ Widget bpLogo(String logo, String? subtitle, Widget fallback,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
-          color: NasColors.amber,
+          color: NasColors.accent,
           fontSize: subtitleSize,
           fontWeight: FontWeight.w800,
           height: 1.1,
@@ -864,7 +864,7 @@ class _Dots extends StatelessWidget {
             width: 12,
             height: 12,
             margin: const EdgeInsets.only(right: 10),
-            color: k == index ? NasColors.amber : Colors.white38,
+            color: k == index ? NasColors.accent : Colors.white38,
           ),
       ],
     );

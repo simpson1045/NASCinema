@@ -16,6 +16,7 @@ import '../../services/remote/remote_control.dart';
 import '../../services/update_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/pad_hints.dart';
+import '../../widgets/snowfall.dart';
 import '../library_screen.dart';
 import '../player/player_view.dart' show playerDuration, playerReady;
 import '../settings_screen.dart';
@@ -564,6 +565,7 @@ class _BigPictureScreenState extends State<BigPictureScreen> {
       return _message('No movies yet — run a library scan on the server.');
     }
     final heroFocused = _zone == _Zone.hero;
+    NasColors.festive = data.isChristmas; // red accent + snow in season
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -575,6 +577,8 @@ class _BigPictureScreenState extends State<BigPictureScreen> {
             baseUrl: widget.baseUrl,
             fullscreen: heroFocused,
           ),
+        // Christmas season: snow over the hero backdrop, under the rows.
+        if (data.isChristmas) const Snowfall(),
         AnimatedOpacity(
           duration: const Duration(milliseconds: 250),
           opacity: heroFocused ? 0 : 1,
@@ -815,7 +819,7 @@ class _BpTile extends StatelessWidget {
                           child: FractionallySizedBox(
                             alignment: Alignment.centerLeft,
                             widthFactor: progress,
-                            child: const ColoredBox(color: NasColors.amber),
+                            child: ColoredBox(color: NasColors.accent),
                           ),
                         ),
                       ),
@@ -862,7 +866,7 @@ class _BpMenu extends StatelessWidget {
             ).copyWith(
               backgroundColor: WidgetStateProperty.resolveWith((s) =>
                   s.contains(WidgetState.focused)
-                      ? NasColors.amber.withValues(alpha: 0.22)
+                      ? NasColors.accent.withValues(alpha: 0.22)
                       : null),
             ),
             icon: Icon(icon, size: 26),
