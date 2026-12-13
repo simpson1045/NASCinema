@@ -9,6 +9,16 @@ actually are and what's next." Current version: **v0.8.0+35 (first GitHub-built 
 
 ## Latest (2026-12-13) — Christmas row + tile LIVE; dead SSD movies hidden (backend ea725f6)
 
+- **b81 (holiday look) PUBLISHED, NOT INSTALLED** — Christmas Vacation was paused on ELKO at
+  1:31:37 with ~5 min left (TV switched to live TV), so Claude didn't close it. Snow
+  (`lib/widgets/snowfall.dart`, behind the rails) + `NasColors.accent` red (hero subtitle,
+  hero dots, progress bars, menu) in season; season = server `season` key if present, else
+  the device date (backend doesn't send the key yet). Previewed with the built-in web preview
+  (`flutter run -d web-server` + `?bp=1`, localStorage `flutter.server_url`) + Playwright;
+  shots in `D:\Programming\_scratch
+ascinema-xmas\`. Roku has the Christmas row/tile (server)
+  but no snow/red yet. Christmas tile: 37 movies after the media Claude's additions.
+
 - **Christmas (Matt's go + "fuck it, add Die Hard"):** curated tile -4 "Christmas" (no
   logo) = TMDB keywords christmas 207317 / santa claus 1991 / christmas eve 260365, plus
   `_CHRISTMAS_EXTRA` {562 Die Hard}; vetoes go in `_NOT_CHRISTMAS` (metadata.py). Home rail
