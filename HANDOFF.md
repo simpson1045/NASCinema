@@ -63,7 +63,10 @@ replacement checklist — the next session should add them (they're in local Cla
 5. ELKO black-screen root cause (above). 6. Credits glitch test. 7. Episode subtitle search +
    picker for shows. 8. MythBusters `conform_audio.py` (committed as WIP, unfinished).
 9. The 312 lost SSD movies (drives/space decision first; pool 90%, 1.22 TB free).
-10. **CODE DONE + PUSHED 2026-12-14, DEPLOY PENDING (after Matt's movie):** db.py now also
+10. **DONE + DEPLOYED 2026-12-14 (789dc47, Matt's go mid-movie; playback never dropped,
+    59:03 → 1:00:08; movie 470 now lists only 9101; 1416 → 410, 9101 → 206).** Deploy via
+    `sudo systemd-run --unit nascinema-deploy-<ts> bash .../deploy.sh` (nohup fails on the
+    NAS: "Function not implemented"); log = `journalctl -u <unit>`. db.py now also
     hides offline MediaFile rows in get_session (tests/test_offline_files.py, proven to fail
     on the old code). /play and master.m3u8 for an offline id now 404 (was 410; both
     instant); /direct keeps 410 (own SessionLocal). Original report:
