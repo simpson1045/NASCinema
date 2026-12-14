@@ -3,13 +3,77 @@
 *Last updated: 2026-12-13. This is the truthful state of the project for the next
 session. The vision and full plan live in [README.md](README.md) and
 [ROADMAP.md](ROADMAP.md) — **read those first**; this file is just "where we
-actually are and what's next." Current version: **v0.8.0+35 (first GitHub-built release) — see Latest; ELKO on 0.5.5+, Roku channel 0.1.7.*
+actually are and what's next." Current version: **0.9.0+81 (b81) installed on ELKO** (the header's old "v0.8.0+35 / ELKO 0.5.5 / Roku 0.1.7" line was stale).*
 
 ---
 
-## Latest (2026-12-13) — Christmas row + tile LIVE; dead SSD movies hidden (backend ea725f6)
+## Latest (2026-12-13 evening) — session wrap-up: ELKO black screens, NPM, SDR copies, backlog
 
-- **b81 (holiday look) PUBLISHED, NOT INSTALLED** — Christmas Vacation was paused on ELKO at
+**Facts to carry forward (Matt corrected Claude on these — don't get them wrong again):**
+- **Matt watches NASCinema ONLY on ELKO.** He can't install the app on the Roku, so the Roku
+  channel isn't in use → no Roku work (the "Roku holiday look" item is dropped). At Dad's
+  house he uses **Jellyfin** (Dad: Roku soundbar that does HDR10, but the **TV does not**).
+  Shop TV = a PC with an RX 580 (could run NASCinema later; RX 580 does 4K HEVC 10-bit HDR).
+- **The NAS has a GTX 1050** (Jellyfin transcodes/tone-maps on it). The Oct 26 note above
+  saying "The NAS has no GPU" is WRONG.
+- **SDR copies stay:** 16 `[SDR Streaming]` files (~162 GB, every one has an HDR/4K twin)
+  are what Dad's non-HDR TV plays via Jellyfin. Matt considered deleting; decided to keep
+  after the correction. Biggest: Coming to America, Groundhog Day, Ghostbusters I/II, Die Hard 2.
+- **Home Alone 2:** the Disney+ copy (cut start + D+ overlay) is being replaced by the media
+  Claude; it's registered in `data/upgrade_map.json`, so place_finished.py swaps only that
+  copy. Run a scan (`POST /api/scan?wait=false`) after it lands.
+
+**ELKO black screen / no sound (happened twice today) — what's known:**
+- Trigger chain: the Denon or TV switches inputs under a playing/paused movie (overnight
+  the TV went to live TV; later the Denon was on another input) → no sound. `house_cinema
+  reload_audio` (ao-reload) restores sound but the **picture goes black**. During black, the
+  Denon reported `SSINFSIGRES I4K24` in **and** `O4K24` out → video reaches the Denon and
+  leaves it; the TV blanks it (HDCP-style failure on the Denon→C2 leg, suspected, unproven).
+  ELKO's own screenshot showed the movie fine. Input flips, C2 input cycle, Denon
+  standby/wake, game→movie re-handshake did NOT fix it.
+- **Fix that worked (fast, no reboot):** close NASCinema (progress is saved) → `house_elko
+  recover` (NVIDIA driver restart → safe mirror) → `house_cinema launch` (movie mode, then
+  opens the app). Full ELKO reboot also works.
+- **Rules from Matt:** never switch to game mode unless he says so (no HDR/Atmos/DTS:X/
+  TruMotion — a downgrade); don't run reload_audio while he's watching in movie mode
+  without warning him it can black out the picture.
+- **Real fix (open):** (1) HDMI-CEC is the likely cause of the input flips (also the Oct 17
+  flips) — investigate, but turning it off may affect game-mode eARC → Matt's call;
+  (2) a gentler no-sound fix that doesn't reopen the WASAPI device (aid off/on + small
+  seek) to replace ao-reload; (3) next black screen: read Denon `SSINFSIGRES ?` first.
+- After reload_audio, DTS-HD MA dropped to decoded 6ch PCM (lossless for 5.1, but the
+  bitstream path should be restored — fresh launch did bitstream fine).
+- Rolling end credits looked "jumpy/glitchy" on Home Alone; TruMotion was ON. Likely
+  TruMotion artifacts on scrolling text; otherwise the old 24p issue. mpv measured the
+  display at 23.952 vs 23.976 (≈1 repeated frame / 40 s). Test on a non-movie night.
+
+**Also done this evening:** NPM host 12 `send_timeout 3600` + Force SSL + Block Common
+Exploits (verified). The 12-hour pause test passed (stream resumed, zero curl reconnects).
+place_finished.py (TrueNAS cron 4) is HDD-only via `SSD_ENABLED = False`; when the SSD
+pool is replaced, flip it back AND remove `NASCINEMA_OFFLINE_DIRS` (see below).
+Not yet in the shared memory file (Claude's token expired): the auto-mover + the SSD
+replacement checklist — the next session should add them (they're in local Claude Code memory).
+
+**Backlog (Matt-approved order: quick ones first):**
+1. Christmas veto list: Die Hard 2, Lethal Weapon, The Night Before, Eight Crazy Nights
+   (keep or add to `_NOT_CHRISTMAS`).
+2. Which 7 media files Dec 12's scan removed (unchecked).
+3. *Blue Collar Comedy Tour Rides Again* — ffprobe found no tracks (bad file?).
+4. Two dead Grinch torrent entries in Transmission (log noise in place_cron.log).
+5. ELKO black-screen root cause (above). 6. Credits glitch test. 7. Episode subtitle search +
+   picker for shows. 8. MythBusters `conform_audio.py` (committed as WIP, unfinished).
+9. The 312 lost SSD movies (drives/space decision first; pool 90%, 1.22 TB free).
+
+**Untracked files NOT committed (left from older sessions; repo is public — check first):**
+`.claude/`, `backend/{cleanup_stale.py, fix_trailer_audio.ps1, repair_log.txt,
+repair_manifest.json, repair_run.py, restart_*.log, scan_once.py, scan_result.json}`,
+`frontend/build_web.pid`, `frontend/web/{favicon.png, icons/, manifest.json}`, `mockups/`,
+`release_out.log`. Screenshot scratch: `D:\Programming\_scratch\nascinema-xmas\` (Claude's;
+safe to remove once Matt is happy with the holiday look).
+
+## 2026-12-13 — Christmas row + tile LIVE; dead SSD movies hidden (backend ea725f6)
+
+- **b81 (holiday look) PUBLISHED, then INSTALLED** (Matt took the in-app update) — Christmas Vacation was paused on ELKO at
   1:31:37 with ~5 min left (TV switched to live TV), so Claude didn't close it. Snow
   (`lib/widgets/snowfall.dart`, behind the rails) + `NasColors.accent` red (hero subtitle,
   hero dots, progress bars, menu) in season; season = server `season` key if present, else
