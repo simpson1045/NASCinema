@@ -75,8 +75,9 @@ actually are and what's next." Current version: **v0.8.0+35 (first GitHub-built 
   unzip"); re-ran via workflow_dispatch tag=v0.9.0-b80 (no re-tag). Installed by hand like
   the updater (curl zip → robocopy /E → relaunch via run_desktop). Note: an mpv with no
   `/api/stream/` in its command line is just the home screen's muted trailer, not playback.
-- **Open:** (a) Matt to add `send_timeout 3600;` to NPM proxy host 12's Advanced tab
-  (Roku/phone still go through NPM; Claude has no NPM login). (b) Repro test not run yet:
+- **Open:** (a) DONE 2026-12-13: Matt added `send_timeout 3600;` to NPM proxy host 12 and
+  turned on Force SSL + Block Common Exploits (HTTP/2, HSTS, Cache Assets stay off). Verified:
+  http→301 https, /api/home 200, stream 206 (libmpv + Roku UAs), websocket 101. (b) Repro test not run yet:
   pause 5+ min mid-movie and resume; a long play past the cache fill; phone off-WiFi via
   the public URL — one announced batch, never while Matt is watching. (c) Roku's own
   handling of the 60 s drop is unknown.
