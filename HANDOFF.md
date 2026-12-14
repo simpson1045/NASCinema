@@ -55,8 +55,8 @@ Not yet in the shared memory file (Claude's token expired): the auto-mover + the
 replacement checklist — the next session should add them (they're in local Claude Code memory).
 
 **Backlog (Matt-approved order: quick ones first):**
-1. Christmas veto list: Die Hard 2, Lethal Weapon, The Night Before, Eight Crazy Nights
-   (keep or add to `_NOT_CHRISTMAS`).
+1. ~~Christmas veto list~~ DONE 2026-12-14: Matt keeps all four (Die Hard 2, Lethal
+   Weapon, The Night Before, Eight Crazy Nights) — no `_NOT_CHRISTMAS` change, no deploy.
 2. Which 7 media files Dec 12's scan removed (unchecked).
 3. *Blue Collar Comedy Tour Rides Again* — ffprobe found no tracks (bad file?).
 4. Two dead Grinch torrent entries in Transmission (log noise in place_cron.log).
