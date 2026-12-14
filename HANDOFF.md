@@ -70,6 +70,10 @@ replacement checklist — the next session should add them (they're in local Cla
     `_versions`/`_pick_version`). Workaround used: `POST /api/remote/players/ELKO/play
     {movie_id, file_id, replace}` with the token from the NAS .env (needs sudo to read);
     the ADMS `house_cinema` tool can't pass file_id — worth adding.
+    Same night: file 9101 has NO subtitle streams and none were saved → downloaded os
+    4092526 (EVO WEB-DL, en-4092526.vtt) via `/api/subtitles/9101/download`, re-played via
+    remote (resumed at 0:38), `set_track sub 1`. Matt: subs ~1 s early → `sub_delay +1.0`
+    (saved per file) = "MUCH better". Remote has no sub-add: a new server sub needs a re-play.
 
 **Untracked files NOT committed (left from older sessions; repo is public — check first):**
 `.claude/`, `backend/{cleanup_stale.py, fix_trailer_audio.ps1, repair_log.txt,
