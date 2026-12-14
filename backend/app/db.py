@@ -41,6 +41,10 @@ async def get_session():
 # query made through get_session — home rows, search, franchises, Up Next,
 # Continue Watching, the movie page. The scanner's own sessions still see it,
 # so a re-downloaded copy re-attaches to the same entry (progress, subtitles).
+# The offline FILES themselves are hidden too: a movie with one copy on the
+# offline disk and one online lists only the online copy as a version (the
+# offline one used to be offered and fail with a 410 — The Night Before,
+# 2026-12-14). Nothing is deleted; the rows come back when the env line goes.
 
 _online_cond = None
 
@@ -63,9 +67,18 @@ def _hide_offline_movies(state) -> None:
         return
     from .models import MediaFile, Movie
     cond = _online_files()
-    state.statement = state.statement.options(with_loader_criteria(
-        Movie,
-        lambda cls: exists().where(MediaFile.movie_id == cls.id).where(cond),
-        include_aliases=True,
-        track_closure_variables=False,
-    ))
+    state.statement = state.statement.options(
+        with_loader_criteria(
+            Movie,
+            lambda cls: exists().where(MediaFile.movie_id == cls.id).where(cond),
+            include_aliases=True,
+            track_closure_variables=False,
+        ),
+        with_loader_criteria(
+            MediaFile,
+            lambda cls: and_(*[not_(cls.path.startswith(r))
+                               for r in _settings.offline_dir_list]),
+            include_aliases=True,
+            track_closure_variables=False,
+        ),
+    )

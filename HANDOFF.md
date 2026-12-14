@@ -63,7 +63,11 @@ replacement checklist — the next session should add them (they're in local Cla
 5. ELKO black-screen root cause (above). 6. Credits glitch test. 7. Episode subtitle search +
    picker for shows. 8. MythBusters `conform_audio.py` (committed as WIP, unfinished).
 9. The 312 lost SSD movies (drives/space decision first; pool 90%, 1.22 TB free).
-10. **NEW 2026-12-14 (bit Matt live):** movies with a copy on BOTH the dead SSD and the HDD
+10. **CODE DONE + PUSHED 2026-12-14, DEPLOY PENDING (after Matt's movie):** db.py now also
+    hides offline MediaFile rows in get_session (tests/test_offline_files.py, proven to fail
+    on the old code). /play and master.m3u8 for an offline id now 404 (was 410; both
+    instant); /direct keeps 410 (own SessionLocal). Original report:
+    movies with a copy on BOTH the dead SSD and the HDD
     still list the SSD file as a version → app picked it → 410. The Night Before (movie
     470): file 1416 `/movies-ssd` (410) vs 9101 `/movies` (206); same label for both.
     Fix: drop offline-root files from the versions/files the API returns (and remote
