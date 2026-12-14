@@ -63,6 +63,13 @@ replacement checklist — the next session should add them (they're in local Cla
 5. ELKO black-screen root cause (above). 6. Credits glitch test. 7. Episode subtitle search +
    picker for shows. 8. MythBusters `conform_audio.py` (committed as WIP, unfinished).
 9. The 312 lost SSD movies (drives/space decision first; pool 90%, 1.22 TB free).
+10. **NEW 2026-12-14 (bit Matt live):** movies with a copy on BOTH the dead SSD and the HDD
+    still list the SSD file as a version → app picked it → 410. The Night Before (movie
+    470): file 1416 `/movies-ssd` (410) vs 9101 `/movies` (206); same label for both.
+    Fix: drop offline-root files from the versions/files the API returns (and remote
+    `_versions`/`_pick_version`). Workaround used: `POST /api/remote/players/ELKO/play
+    {movie_id, file_id, replace}` with the token from the NAS .env (needs sudo to read);
+    the ADMS `house_cinema` tool can't pass file_id — worth adding.
 
 **Untracked files NOT committed (left from older sessions; repo is public — check first):**
 `.claude/`, `backend/{cleanup_stale.py, fix_trailer_audio.ps1, repair_log.txt,
