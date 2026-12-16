@@ -7,6 +7,25 @@ actually are and what's next." Current version: **0.9.0+81 (b81) installed on EL
 
 ---
 
+## 2026-12-16 — "picture skips every few seconds": MEASURED, it's mpv dropping frames
+
+- Matt: clockwork skips every few seconds, frame rate matched. Read mpv's own counters over
+  the app's IPC pipe (`nascinema-mpv-<ms>`; connect by NAME from ADMS run_command — pipe
+  enumeration fails over SSH) during Home Alone 2 (4K HDR DTS-HD, file 1626, ~1:52):
+  **frame-drop-count +29 in 30 s (~1/s)**; decoder drops 0, vo-delayed 0; display-fps
+  23.976, container 23.976; video-sync=audio, display-sync off, d3d11va, interpolation off.
+  Whole-movie average 1955 drops / 6775 s ≈ 0.29/s (so the rate varies).
+- So it's NOT TruMotion (the TV can't move mpv's counter) and not the 23.952 clock (that's
+  1 frame / 40 s). Matches the Sept 29 embedded-player result (~20 drops/30 s in the app vs
+  **0** for mpv standalone or --wid into a non-repainting window → Flutter repaints make DWM
+  re-compose). b46's setState fix was never measured — this says it didn't cure it.
+- NASRadio's background mpv on ELKO (pipe nasradio-desktop-tv-mpv) is idle, no VO — cleared.
+- **Next (not while Matt watches, one announced batch):** same file 60 s each: app as-is vs
+  mpv standalone fullscreen (same mpv.conf) vs app + video-sync=display-resample (check it
+  stays bitstream). If standalone = 0 → find what Flutter paints during playback (suspects:
+  b81 snowfall if the home route stays onstage under the player route, poll timers, Up Next
+  PIP machinery) — count Flutter frames in a debug build.
+
 ## Latest (2026-12-13 evening) — session wrap-up: ELKO black screens, NPM, SDR copies, backlog
 
 **Facts to carry forward (Matt corrected Claude on these — don't get them wrong again):**
