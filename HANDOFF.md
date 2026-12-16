@@ -20,7 +20,16 @@ actually are and what's next." Current version: **0.9.0+81 (b81) installed on EL
   **0** for mpv standalone or --wid into a non-repainting window → Flutter repaints make DWM
   re-compose). b46's setState fix was never measured — this says it didn't cure it.
 - NASRadio's background mpv on ELKO (pipe nasradio-desktop-tv-mpv) is idle, no VO — cleared.
-- **Next (not while Matt watches, one announced batch):** same file 60 s each: app as-is vs
+- **A/B RUN (Matt: "do it now", same night), same stretch 1:50:00 (6600 s), 60 s each:**
+  plain mpv fullscreen, same args minus --wid → **0 drops** (spdif-dtshd, HDR);
+  NASCinema freshly re-played (same app process, NEW mpv + PlayerScreen) → **0 drops**;
+  same + video-sync=display-resample → **0 drops** (stayed spdif-dtshd), reverted to audio.
+  ⇒ Not "the app always drops": the OLD player (mpv started 22:21, ~2 h in, 1955 drops,
+  ~1/s by the end vs 0.29/s average) DEGRADED over time. Next = a watcher logging
+  frame-drop-count every 10 s for a whole movie to see WHEN it starts (pause? seek? TV
+  input flip / HDR toggle? Up Next? a Flutter animation left running?).
+  Gotcha: `house_cinema stop` reset saved progress to 0:00 ("stopped … at 0:00:00").
+- (original plan) **Next (not while Matt watches, one announced batch):** same file 60 s each: app as-is vs
   mpv standalone fullscreen (same mpv.conf) vs app + video-sync=display-resample (check it
   stays bitstream). If standalone = 0 → find what Flutter paints during playback (suspects:
   b81 snowfall if the home route stays onstage under the player route, poll timers, Up Next
