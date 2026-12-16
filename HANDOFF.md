@@ -29,6 +29,15 @@ actually are and what's next." Current version: **0.9.0+81 (b81) installed on EL
   frame-drop-count every 10 s for a whole movie to see WHEN it starts (pause? seek? TV
   input flip / HDR toggle? Up Next? a Flutter animation left running?).
   Gotcha: `house_cinema stop` reset saved progress to 0:00 ("stopped … at 0:00:00").
+- **WATCHER RUNNING on ELKO (Matt OK'd, started 2026-12-16 01:40 local):**
+  `C:\NASCinema\diag\framedrop_watch.ps1` (hidden powershell, launched via run_desktop) →
+  `C:\NASCinema\diag\framedrops-<ts>.csv`, a row every ~10 s while a NASCinema movie mpv
+  exists: drop counters, pause/seeking/cache, display-fps, HDR gamma, audio format, focused
+  window, CPU deltas + GPU-3D % for app/mpv/dwm (dwm CPU blank = no access). Stops itself
+  after 90 min of logged playback + 10 min idle, or 72 h; writes `watcher-exit.txt`. Dies on
+  reboot/logoff — restart it the same way. Matt plans the Grinch next (26 min, may be too
+  short to degrade). Read the CSV, find where frame-drop-count starts climbing, line it up
+  with nascinema_player.log + mpv.log. Delete `C:\NASCinema\diag\` when done (Claude's).
 - (original plan) **Next (not while Matt watches, one announced batch):** same file 60 s each: app as-is vs
   mpv standalone fullscreen (same mpv.conf) vs app + video-sync=display-resample (check it
   stays bitstream). If standalone = 0 → find what Flutter paints during playback (suspects:
