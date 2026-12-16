@@ -38,6 +38,10 @@ actually are and what's next." Current version: **0.9.0+81 (b81) installed on EL
   reboot/logoff — restart it the same way. Matt plans the Grinch next (26 min, may be too
   short to degrade). Read the CSV, find where frame-drop-count starts climbing, line it up
   with nascinema_player.log + mpv.log. Delete `C:\NASCinema\diag\` when done (Claude's).
+  Correction: Matt means the **Jim Carrey Grinch** (movie 109, file 1186 4K HDR on /movies,
+  1:44:56, English SDH embedded, AAC 5.1) — long enough to show the degradation.
+- **Check later:** Grinch 2000 `[SDR Streaming]` copy (file 1185, Dad's Jellyfin copy) is
+  1:26:13 vs 1:44:56 and has no subs — possibly truncated. ffprobe/compare before trusting it.
 - (original plan) **Next (not while Matt watches, one announced batch):** same file 60 s each: app as-is vs
   mpv standalone fullscreen (same mpv.conf) vs app + video-sync=display-resample (check it
   stays bitstream). If standalone = 0 → find what Flutter paints during playback (suspects:
