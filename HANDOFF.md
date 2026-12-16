@@ -40,6 +40,11 @@ actually are and what's next." Current version: **0.9.0+81 (b81) installed on EL
   with nascinema_player.log + mpv.log. Delete `C:\NASCinema\diag\` when done (Claude's).
   Correction: Matt means the **Jim Carrey Grinch** (movie 109, file 1186 4K HDR on /movies,
   1:44:56, English SDH embedded, AAC 5.1) — long enough to show the degradation.
+- **First watcher data (Home Alone 2 end + credits, fresh player):** 0 drops before Matt's
+  pause; every resume = exactly 1 drop, then a trickle ~1 per 25 s (12 drops / ~6 min).
+  Matt saw credits "dropping pretty hard" and felt a pause/resume "helped" — mpv's rate was
+  the same low trickle before and after, so the visible jumpiness was NOT mpv drops
+  (24p scrolling text on OLED, maybe TruMotion state). The ~1/s state hasn't come back yet.
 - **Check later:** Grinch 2000 `[SDR Streaming]` copy (file 1185, Dad's Jellyfin copy) is
   1:26:13 vs 1:44:56 and has no subs — possibly truncated. ffprobe/compare before trusting it.
 - (original plan) **Next (not while Matt watches, one announced batch):** same file 60 s each: app as-is vs
