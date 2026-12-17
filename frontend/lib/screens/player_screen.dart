@@ -14,6 +14,7 @@ import '../services/cast_actions.dart';
 import '../services/cast_controller.dart';
 import '../services/flag_service.dart';
 import '../services/gamepad/pad_dispatch.dart';
+import '../services/mpv/audio_badge.dart';
 import '../services/remote/remote_control.dart';
 import '../theme/app_theme.dart';
 import '../widgets/pad_hints.dart';
@@ -323,6 +324,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
   // into Up Next for the new episode with "Starts in 999" (Whose Line S1E17,
   // 2026-10-17). Up Next + end checks wait until the new file reads near 0.
   DateTime? _handoffAt;
+  // Audio badge (mpv OSD): once per file when it starts, and on every pause.
+  int? _badgeFor;
+  bool _wasPaused = false;
   double _pipAspect = 16 / 9; // the playing video's shape, for the corner box
   bool _upNextCancelled = false; // B: no auto-play; leave at the end
   bool _holdAtEnd = false; // ended on the Up Next screen, waiting for A / B
@@ -664,7 +668,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
       if (!mounted) return;
       next.onStart?.call();
       _handoffAt = DateTime.now();
-      playerLoadMedia(p.path ?? '${widget.baseUrl}${p.url}', start: 0, alang: lang, play: true);
+      final url = p.path ?? '${widget.baseUrl}${p.url}';
+      playerLoadMedia(url, start: 0, alang: lang, play: true);
       setState(() {
         _fileId = next.fileId;
         _title = next.title;
@@ -688,9 +693,56 @@ class _PlayerScreenState extends State<PlayerScreen> {
       });
       if (_pip) _setPip(false);
       setVersionsHandler(_versions.length > 1 ? _openVersions : null);
-      _loadSubs();
+      unawaited(_loadSubsAfterSwitch(url, next.fileId));
     } catch (_) {
       if (mounted) Navigator.of(context).pop('ended');
+    }
+  }
+
+  /// Server subs for a title that just loaded IN PLACE. A sub-add sent right
+  /// after loadfile reaches mpv while it's still on the old file and is
+  /// dropped with it — Brooklyn Nine-Nine S1E5 had no subs (mpv.log: sub-add
+  /// 21 ms after loadfile, the .vtt never fetched; 2026-12-17). So wait until
+  /// mpv is really on the new file, then add them.
+  Future<void> _loadSubsAfterSwitch(String url, int fileId) async {
+    if (_nativeVideo) {
+      for (var i = 0; i < 50; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+        if (!mounted || _fileId != fileId) return; // moved on again
+        final path = await playerGetProp('path');
+        final dur = await playerGetProp('duration');
+        if (path == url && dur is num && dur > 0) break;
+      }
+      playerDiag('subs: loading for file $fileId after the in-place switch');
+    }
+    if (!mounted || _fileId != fileId) return;
+    await _loadSubs();
+  }
+
+  /// "Audio: AAC 5.1 → PCM 5.1" on mpv's own OSD — a receiver only says
+  /// "Multi Ch In" for decoded audio. mpv draws it, so Flutter doesn't
+  /// repaint (repaints cost frames at 23.976).
+  Future<void> _showAudioBadge() async {
+    if (!_nativeVideo || _stallTries > 0 || _stallGaveUp) return;
+    final track = await playerGetProp('current-tracks/audio');
+    final out = await playerGetProp('audio-out-params');
+    final text = audioBadge(track is Map ? track : null, out is Map ? out : null);
+    if (text != null && mounted) playerShowText(text, ms: 4000);
+  }
+
+  /// Called from the poll: the badge once a file is playing (a few seconds in,
+  /// so a bitstream has settled), and whenever playback pauses.
+  void _audioBadgeTick() {
+    if (!_nativeVideo) return;
+    // Not for mpv's own pause at the end (keep-open) or over Up Next.
+    final atEnd = playerEnded() || _pip || _holdAtEnd || _endHandled;
+    if (_paused && !_wasPaused && _position > 1 && !atEnd) unawaited(_showAudioBadge());
+    _wasPaused = _paused;
+    if (_badgeFor != _fileId && !_paused && _duration > 0 && _handoffAt == null) {
+      final id = _badgeFor = _fileId;
+      Future<void>.delayed(const Duration(seconds: 3), () {
+        if (mounted && _fileId == id) unawaited(_showAudioBadge());
+      });
     }
   }
 
@@ -1011,6 +1063,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
             return; // still the old file's numbers
           }
         }
+        _audioBadgeTick();
         _upNextTick();
         final ended = _duration > 0 && playerEnded();
         if (!ended) {

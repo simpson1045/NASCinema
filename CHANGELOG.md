@@ -3,6 +3,8 @@
 The in-app updater shows the newest `## ` section below. Newest on top.
 
 ## 0.9.0 - 2026-09-26
+- **Subtitles stay on when the next episode starts by itself:** the player used to ask for the next episode's subtitles a split second too early, while it was still switching files, and they got lost (Brooklyn Nine-Nine had none from the second episode on). It now waits until the new episode is really open, then turns them on.
+- **See what you're hearing:** a few seconds after something starts, and whenever you pause, the corner says what the audio is and how it's going to your receiver — “Audio: AAC 5.1 → PCM 5.1”, “Audio: Dolby TrueHD Atmos 7.1 → bitstream”. Handy when the receiver only says “Multi Ch In”.
 - **It's snowing on the home screen:** from December 1 to January 6 the big-picture home lets gentle snow fall over the featured movie (behind the rows, so posters stay clear) and the highlights turn Christmas red. There's a new **Christmas Movies** row and a **Christmas** tile in Franchises — Die Hard included. It all switches itself off after Twelfth Night.
 - **Movies stop dying after a pause:** pausing for more than a minute could quietly cut the connection to the server, and after a few of those the movie ended early with a fake “end of file”. The player now reconnects up to 100 times instead of 5, and if the stream does drop it reopens it at the same spot right away — then keeps trying for up to 10 minutes (showing “Reconnecting…”) before it asks you to press A.
 - **Subtitles for shows that never had any:** episodes with a subtitle matched to your copy (made for re-edited versions like FilmRise's MythBusters) now turn it on by themselves — including when the next episode starts on its own. A subtitle you picked yourself still wins.
