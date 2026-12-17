@@ -137,7 +137,12 @@ replacement checklist — the next session should add them (they're in local Cla
     {movie_id, file_id, replace}` with the token from the NAS .env (needs sudo to read);
     the ADMS `house_cinema` tool can't pass file_id — worth adding.
 **b82 (2026-12-17, Matt's go): #12 fix + #11 badge — PUBLISHED (windows 82, android stays
-71), NOT INSTALLED on ELKO (Matt was mid-B99); in-app updater will offer it.** `_loadSubsAfterSwitch` (waits for
+71) and INSTALLED on ELKO (Matt: "install it now"): pause → note pos → zip from the GitHub
+release into `C:\NASCinema\update-b82` → backup `C:\NASCinema\renderer.bak-b81` (Claude's;
+remove once b82 is accepted) → kill app + its mpv → robocopy /E → `house_cinema
+resume_show` (came back PAUSED at the spot → `resume`). Remote reports 0.9.0+82; B99 E7 subs
+auto-on after the fresh open. Still to see: an episode rolling in by itself (the #12 path)
++ the badge.** `_loadSubsAfterSwitch` (waits for
 mpv `path` = new URL + duration > 0, ≤15 s, logs `subs: loading for file N…` to
 nascinema_player.log) and `_showAudioBadge`/`_audioBadgeTick` via mpv OSD (no Flutter
 repaint), formatter `lib/services/mpv/audio_badge.dart` + 8 tests. Analyzer clean. **Two
