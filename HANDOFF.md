@@ -50,6 +50,14 @@ actually are and what's next." Current version: **0.9.0+81 (b81) installed on EL
   'episode_number':1,'order_by':'download_count'})` → picked BluRay NHI os 7252714 →
   `POST /api/subtitles/3238/download` → mpv IPC `sub-add <url> select` (live, no re-play).
   This is exactly backlog #7 (episode search + picker) — Matt keeps hitting it.
+  **Then all of B99 Season 1 (Matt asked):** E2–E22 (files 3239–3259) got BTN BluRay NHI
+  subs, saved as `data/subs/<fid>/en-matched.vtt` + `.json {release}`; E1's renamed
+  en-7252714 → en-matched. WHY that name: the app only auto-selects a server sub if it was
+  picked before on that file or its id is `en-matched` (`player_screen.dart` _wantedSub) —
+  a plain `en-<os>` download sits unselected. Proper fix for #7: when a file has no
+  English sub stream and the subs habit is on, auto-pick the best English server sub.
+  Script pattern (in-container python, stops on first failed download = OS quota) is in
+  this session's transcript; re-use for other seasons/shows.
 - **Check later:** Grinch 2000 `[SDR Streaming]` copy (file 1185, Dad's Jellyfin copy) is
   1:26:13 vs 1:44:56 and has no subs — possibly truncated. ffprobe/compare before trusting it.
 - (original plan) **Next (not while Matt watches, one announced batch):** same file 60 s each: app as-is vs
