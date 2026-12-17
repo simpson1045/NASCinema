@@ -136,6 +136,13 @@ replacement checklist — the next session should add them (they're in local Cla
     `_versions`/`_pick_version`). Workaround used: `POST /api/remote/players/ELKO/play
     {movie_id, file_id, replace}` with the token from the NAS .env (needs sudo to read);
     the ADMS `house_cinema` tool can't pass file_id — worth adding.
+11. **NEW 2026-12-16 (Matt said "sure"): on-screen audio badge.** With decoded audio (AAC,
+    FLAC…) the Denon (AVR-X3700H) only shows "Multi Ch In" — the source format is gone
+    before it arrives. The manual's HDMI table has no AAC at all (bitstream list = Dolby
+    Digital/DD+/TrueHD/Atmos, DTS/DTS-HD MA/HR/DTS:X/Express; PCM up to 7.1). Show a small
+    badge at play start + on pause/info: source codec + layout → what goes out, e.g.
+    "AAC 5.1 → PCM 5.1" / "Dolby TrueHD Atmos 7.1 → bitstream" (mpv current-tracks/audio +
+    audio-out-params). App build; not while Matt's watching.
     Same night: file 9101 has NO subtitle streams and none were saved → downloaded os
     4092526 (EVO WEB-DL, en-4092526.vtt) via `/api/subtitles/9101/download`, re-played via
     remote (resumed at 0:38), `set_track sub 1`. Matt: subs ~1 s early → `sub_delay +1.0`
