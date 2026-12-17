@@ -136,13 +136,17 @@ replacement checklist — the next session should add them (they're in local Cla
     `_versions`/`_pick_version`). Workaround used: `POST /api/remote/players/ELKO/play
     {movie_id, file_id, replace}` with the token from the NAS .env (needs sudo to read);
     the ADMS `house_cinema` tool can't pass file_id — worth adding.
-**b82 (2026-12-17, Matt's go): #12 fix + #11 badge.** `_loadSubsAfterSwitch` (waits for
+**b82 (2026-12-17, Matt's go): #12 fix + #11 badge — PUBLISHED (windows 82, android stays
+71), NOT INSTALLED on ELKO (Matt was mid-B99); in-app updater will offer it.** `_loadSubsAfterSwitch` (waits for
 mpv `path` = new URL + duration > 0, ≤15 s, logs `subs: loading for file N…` to
 nascinema_player.log) and `_showAudioBadge`/`_audioBadgeTick` via mpv OSD (no Flutter
 repaint), formatter `lib/services/mpv/audio_badge.dart` + 8 tests. Analyzer clean. **Two
 tests were ALREADY failing on main** (big_picture_back_test "Back on home opens the menu…",
 hdr_prefs_test "HDR trailers default to Auto…") — proven by stashing the change; not b82's.
 UNTESTED on ELKO: verify next-episode subs (B99) + badge at start/pause/not at end.
+Gotcha: a tag push starts TWO runs ("Roku lint" + "Release"); poll the **Release** run by
+id (`/actions/runs?per_page=10`, name == Release), not "whatever mentions b82" — the
+first `deploy.sh --release` 404'd because lint finished first (nothing changed).
 12. **BUG (proven 2026-12-17, B99 E5): next episode in place loses its server sub.**
     `_startNext` (player_screen.dart ~667–691) sends `loadfile` then `_loadSubs()` at once;
     `playerReady()` is already true (same mpv), so `sub-add` goes out ~20 ms after loadfile.
