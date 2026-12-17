@@ -45,6 +45,11 @@ actually are and what's next." Current version: **0.9.0+81 (b81) installed on EL
   Matt saw credits "dropping pretty hard" and felt a pause/resume "helped" — mpv's rate was
   the same low trickle before and after, so the visible jumpiness was NOT mpv drops
   (24p scrolling text on OLED, maybe TruMotion state). The ~1/s state hasn't come back yet.
+- **Episode subs by hand (B99 S1E1, file 3238, Bluray-1080p, no sub streams):** search in
+  the container: `o._query(c, {'languages':'en','parent_tmdb_id':48891,'season_number':1,
+  'episode_number':1,'order_by':'download_count'})` → picked BluRay NHI os 7252714 →
+  `POST /api/subtitles/3238/download` → mpv IPC `sub-add <url> select` (live, no re-play).
+  This is exactly backlog #7 (episode search + picker) — Matt keeps hitting it.
 - **Check later:** Grinch 2000 `[SDR Streaming]` copy (file 1185, Dad's Jellyfin copy) is
   1:26:13 vs 1:44:56 and has no subs — possibly truncated. ffprobe/compare before trusting it.
 - (original plan) **Next (not while Matt watches, one announced batch):** same file 60 s each: app as-is vs
