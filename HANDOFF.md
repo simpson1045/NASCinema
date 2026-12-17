@@ -136,6 +136,16 @@ replacement checklist — the next session should add them (they're in local Cla
     `_versions`/`_pick_version`). Workaround used: `POST /api/remote/players/ELKO/play
     {movie_id, file_id, replace}` with the token from the NAS .env (needs sudo to read);
     the ADMS `house_cinema` tool can't pass file_id — worth adding.
+12. **BUG (proven 2026-12-17, B99 E5): next episode in place loses its server sub.**
+    `_startNext` (player_screen.dart ~667–691) sends `loadfile` then `_loadSubs()` at once;
+    `playerReady()` is already true (same mpv), so `sub-add` goes out ~20 ms after loadfile.
+    mpv.log: E5 (3242) loadfile 9502.923 → sub-add 9502.944 → the .vtt was NEVER fetched
+    (only the stream opened) = lost. E4 (3241) happened to fetch it (same ms as the stream).
+    (mpv logs sub-add flags as "" even with select — not evidence of anything.)
+    Fix: after playerLoadMedia, wait until mpv's `path` = the new URL and the file is loaded
+    (duration > 0 / playback-restart), THEN _loadSubs. Or loadfile option `sub-files=…`.
+    Workaround meanwhile: back out + reopen the episode (fresh screen loads subs fine), or
+    Claude sub-adds over IPC (`sub-add <url> select`).
 11. **NEW 2026-12-16 (Matt said "sure"): on-screen audio badge.** With decoded audio (AAC,
     FLAC…) the Denon (AVR-X3700H) only shows "Multi Ch In" — the source format is gone
     before it arrives. The manual's HDMI table has no AAC at all (bitstream list = Dolby
