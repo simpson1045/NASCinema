@@ -161,6 +161,16 @@ UNTESTED on ELKO: verify next-episode subs (B99) + badge at start/pause/not at e
 Gotcha: a tag push starts TWO runs ("Roku lint" + "Release"); poll the **Release** run by
 id (`/actions/runs?per_page=10`, name == Release), not "whatever mentions b82" — the
 first `deploy.sh --release` 404'd because lint finished first (nothing changed).
+13. **NEXT FEATURE (Matt: "Fantastic idea!", 2026-12-17): Skip Intro (+ later Skip Credits).**
+    Server: per season, audio-fingerprint every episode (chromaprint/fpcalc via ffmpeg on the
+    NAS) and find the segment common to all = the theme; store intro start/end per media
+    file (new table or episode columns); re-run when a scan adds/replaces episode files.
+    App (one build): mpv OSD "Skip Intro — press A" during the window (mpv-drawn, no Flutter
+    repaint), A = seek to intro end; later an auto-skip setting; credits = same idea at the
+    end → jump to the next episode. **Start with B99 AFTER the media Claude's better copies
+    land** (being downloaded now) — times are per file. Also then: check the new B99 files
+    for embedded English subs; the en-matched subs (data/subs/<old file id>) may not carry
+    over to new episode files, and WEB vs BluRay timing can differ → re-fetch if needed.
 12. **BUG (proven 2026-12-17, B99 E5): next episode in place loses its server sub.**
     `_startNext` (player_screen.dart ~667–691) sends `loadfile` then `_loadSubs()` at once;
     `playerReady()` is already true (same mpv), so `sub-add` goes out ~20 ms after loadfile.
