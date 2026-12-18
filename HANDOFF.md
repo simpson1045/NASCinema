@@ -161,7 +161,15 @@ UNTESTED on ELKO: verify next-episode subs (B99) + badge at start/pause/not at e
 Gotcha: a tag push starts TWO runs ("Roku lint" + "Release"); poll the **Release** run by
 id (`/actions/runs?per_page=10`, name == Release), not "whatever mentions b82" — the
 first `deploy.sh --release` 404'd because lint finished first (nothing changed).
-13. **NEXT FEATURE (Matt: "Fantastic idea!", 2026-12-17): Skip Intro (+ later Skip Credits).**
+13. **IN PROGRESS 2026-12-18 — intro DETECTION running on B99 S1+S2 (Matt asked, current
+    files):** `tools/intro/find_intros.py` (repo) copied to the container as
+    `/data/tools/find_intros.py`; run: `docker exec -d nascinema sh -c 'cd /srv/nascinema/backend
+    && PYTHONPATH=$PWD python -u /data/tools/find_intros.py 7 1 2 > /data/intros/run-b99-s1s2.log 2>&1'`
+    → `/data/intros/<file_id>.json {start,end,pair,...}`. Test: S1E2 = 1:28.15→1:48.08 (19.9 s);
+    S1E1 (pilot) = no intro found (check by eye). Gotchas: values repeated >10× (silence) are
+    skipped in the shift index (was O(n²), 3 min/2 eps); container has no ps/kill binary — use
+    /proc + `sh -c kill`; `docker exec` needs -i for heredocs. App button not built yet.
+    **Original plan (Matt: "Fantastic idea!", 2026-12-17): Skip Intro (+ later Skip Credits).**
     Server: per season, audio-fingerprint every episode (chromaprint/fpcalc via ffmpeg on the
     NAS) and find the segment common to all = the theme; store intro start/end per media
     file (new table or episode columns); re-run when a scan adds/replaces episode files.
