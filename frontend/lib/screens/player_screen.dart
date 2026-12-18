@@ -14,7 +14,7 @@ import '../services/cast_actions.dart';
 import '../services/cast_controller.dart';
 import '../services/flag_service.dart';
 import '../services/gamepad/pad_dispatch.dart';
-import '../services/mpv/audio_badge.dart';
+import '../services/mpv/skip_intro_box.dart';
 import '../services/remote/remote_control.dart';
 import '../theme/app_theme.dart';
 import '../widgets/pad_hints.dart';
@@ -324,9 +324,6 @@ class _PlayerScreenState extends State<PlayerScreen> {
   // into Up Next for the new episode with "Starts in 999" (Whose Line S1E17,
   // 2026-10-17). Up Next + end checks wait until the new file reads near 0.
   DateTime? _handoffAt;
-  // Audio badge (mpv OSD): once per file when it starts, and on every pause.
-  int? _badgeFor;
-  bool _wasPaused = false;
   // Skip Intro: the playing file's detected intro (server, from audio
   // fingerprints), whether the "press A" prompt is up, and the file whose
   // intro was already skipped (no re-prompt after rewinding into it).
@@ -681,7 +678,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
         _title = next.title;
         _versions = next.versions;
         _intro = p.intro;
-        _introPrompt = false;
+        if (_introPrompt) _hideIntroBox(); // the box is mpv's — take it down
         _mode = p.mode;
         _reason = p.reason;
         _source = p.source;
@@ -727,58 +724,34 @@ class _PlayerScreenState extends State<PlayerScreen> {
     await _loadSubs();
   }
 
-  /// "Audio: AAC 5.1 → PCM 5.1" on mpv's own OSD — a receiver only says
-  /// "Multi Ch In" for decoded audio. mpv draws it, so Flutter doesn't
-  /// repaint (repaints cost frames at 23.976).
-  Future<void> _showAudioBadge() async {
-    if (!_nativeVideo || _stallTries > 0 || _stallGaveUp || _introPrompt) return;
-    final track = await playerGetProp('current-tracks/audio');
-    final out = await playerGetProp('audio-out-params');
-    final text = audioBadge(track is Map ? track : null, out is Map ? out : null);
-    if (text != null && mounted) playerShowText(text, ms: 4000);
-  }
-
-  /// Called from the poll: "Skip Intro — press A" on mpv's OSD while the
-  /// playing file is inside its detected intro (native only; mpv draws it, so
-  /// no Flutter repaint). Pausing drops it; it comes back on resume.
+  /// Called from the poll: the "Skip Intro" box (lower right, drawn by mpv —
+  /// no Flutter repaint) while the playing file is inside its detected
+  /// intro. Pausing drops it; it comes back on resume.
   void _introTick() {
     final i = _intro;
     if (!_nativeVideo || i == null || _introSkippedFor == _fileId) return;
     final inside = !_paused && _position >= i.start - 0.5 && _position < i.end - 1.5;
     if (inside && !_introPrompt) {
       _introPrompt = true;
-      final ms = ((i.end - _position) * 1000).round().clamp(1000, 130000);
-      playerShowText('Skip Intro — press A', ms: ms);
+      playerCommand(['osd-overlay', skipIntroOverlayId, 'ass-events', skipIntroAss(),
+          1920, 1080, 0, false]);
     } else if (!inside && _introPrompt) {
-      _introPrompt = false;
-      playerShowText('', ms: 1);
+      _hideIntroBox();
     }
+  }
+
+  void _hideIntroBox() {
+    _introPrompt = false;
+    playerCommand(['osd-overlay', skipIntroOverlayId, 'none', '']);
   }
 
   void _skipIntro() {
     final i = _intro;
-    _introPrompt = false;
+    _hideIntroBox();
     _introSkippedFor = _fileId;
     if (i == null) return;
-    playerShowText('', ms: 1);
     playerSeek(i.end);
     playerDiag('intro: skipped to ${_hms(i.end)} (file $_fileId)');
-  }
-
-  /// Called from the poll: the badge once a file is playing (a few seconds in,
-  /// so a bitstream has settled), and whenever playback pauses.
-  void _audioBadgeTick() {
-    if (!_nativeVideo) return;
-    // Not for mpv's own pause at the end (keep-open) or over Up Next.
-    final atEnd = playerEnded() || _pip || _holdAtEnd || _endHandled;
-    if (_paused && !_wasPaused && _position > 1 && !atEnd) unawaited(_showAudioBadge());
-    _wasPaused = _paused;
-    if (_badgeFor != _fileId && !_paused && _duration > 0 && _handoffAt == null) {
-      final id = _badgeFor = _fileId;
-      Future<void>.delayed(const Duration(seconds: 3), () {
-        if (mounted && _fileId == id) unawaited(_showAudioBadge());
-      });
-    }
   }
 
   /// Swap to another version in place, at the same moment, keeping the
@@ -797,7 +770,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       setState(() {
         _fileId = id;
         _intro = p.intro;
-        _introPrompt = false;
+        if (_introPrompt) _hideIntroBox(); // the box is mpv's — take it down
         _mode = p.mode;
         _reason = p.reason;
         _source = p.source;
@@ -1106,7 +1079,6 @@ class _PlayerScreenState extends State<PlayerScreen> {
           }
         }
         _introTick();
-        _audioBadgeTick();
         _upNextTick();
         final ended = _duration > 0 && playerEnded();
         if (!ended) {
