@@ -166,7 +166,11 @@ first `deploy.sh --release` 404'd because lint finished first (nothing changed).
     B99 S1+S2 detected: 44/45 (pilot none), all 18.7–20.4 s, 0:42–2:12 in. /api/play →
     `"intro": {start,end}`; app: mpv OSD "Skip Intro — press A" inside [start-0.5, end-1.5),
     A → seek to end (logs `intro: skipped to …`), no re-prompt after a skip, hidden while
-    paused; audio badge yields to it. UNTESTED on screen — first check = next episode.
+    paused; audio badge yields to it. Matt: "That worked perfectly!" (b83, S1E12).
+    **b84 (fed1bce) PUBLISHED, not installed (Matt mid-S1E12, no install go yet):** box via
+    mpv `osd-overlay` id 63, ASS drawing (lib/services/mpv/skip_intro_box.dart; previewed
+    live on ELKO, screenshot C:\NASCinema\diag\skipintro-preview*.{png,jpg}, Claude's);
+    the AAC/PCM audio badge REMOVED at Matt's request (audio_badge.dart + test deleted).
     Next: run detection automatically after scans add/replace episode files; Skip Credits.
     Detection notes (were "IN PROGRESS 2026-12-18 — running on B99 S1+S2"): `tools/intro/find_intros.py` (repo) copied to the container as
     `/data/tools/find_intros.py`; run: `docker exec -d nascinema sh -c 'cd /srv/nascinema/backend
