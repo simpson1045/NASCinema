@@ -327,6 +327,12 @@ class _PlayerScreenState extends State<PlayerScreen> {
   // Audio badge (mpv OSD): once per file when it starts, and on every pause.
   int? _badgeFor;
   bool _wasPaused = false;
+  // Skip Intro: the playing file's detected intro (server, from audio
+  // fingerprints), whether the "press A" prompt is up, and the file whose
+  // intro was already skipped (no re-prompt after rewinding into it).
+  ({double start, double end})? _intro;
+  bool _introPrompt = false;
+  int? _introSkippedFor;
   double _pipAspect = 16 / 9; // the playing video's shape, for the corner box
   bool _upNextCancelled = false; // B: no auto-play; leave at the end
   bool _holdAtEnd = false; // ended on the Up Next screen, waiting for A / B
@@ -674,6 +680,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
         _fileId = next.fileId;
         _title = next.title;
         _versions = next.versions;
+        _intro = p.intro;
+        _introPrompt = false;
         _mode = p.mode;
         _reason = p.reason;
         _source = p.source;
@@ -723,11 +731,38 @@ class _PlayerScreenState extends State<PlayerScreen> {
   /// "Multi Ch In" for decoded audio. mpv draws it, so Flutter doesn't
   /// repaint (repaints cost frames at 23.976).
   Future<void> _showAudioBadge() async {
-    if (!_nativeVideo || _stallTries > 0 || _stallGaveUp) return;
+    if (!_nativeVideo || _stallTries > 0 || _stallGaveUp || _introPrompt) return;
     final track = await playerGetProp('current-tracks/audio');
     final out = await playerGetProp('audio-out-params');
     final text = audioBadge(track is Map ? track : null, out is Map ? out : null);
     if (text != null && mounted) playerShowText(text, ms: 4000);
+  }
+
+  /// Called from the poll: "Skip Intro — press A" on mpv's OSD while the
+  /// playing file is inside its detected intro (native only; mpv draws it, so
+  /// no Flutter repaint). Pausing drops it; it comes back on resume.
+  void _introTick() {
+    final i = _intro;
+    if (!_nativeVideo || i == null || _introSkippedFor == _fileId) return;
+    final inside = !_paused && _position >= i.start - 0.5 && _position < i.end - 1.5;
+    if (inside && !_introPrompt) {
+      _introPrompt = true;
+      final ms = ((i.end - _position) * 1000).round().clamp(1000, 130000);
+      playerShowText('Skip Intro — press A', ms: ms);
+    } else if (!inside && _introPrompt) {
+      _introPrompt = false;
+      playerShowText('', ms: 1);
+    }
+  }
+
+  void _skipIntro() {
+    final i = _intro;
+    _introPrompt = false;
+    _introSkippedFor = _fileId;
+    if (i == null) return;
+    playerShowText('', ms: 1);
+    playerSeek(i.end);
+    playerDiag('intro: skipped to ${_hms(i.end)} (file $_fileId)');
   }
 
   /// Called from the poll: the badge once a file is playing (a few seconds in,
@@ -761,6 +796,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
           start: at, alang: lang);
       setState(() {
         _fileId = id;
+        _intro = p.intro;
+        _introPrompt = false;
         _mode = p.mode;
         _reason = p.reason;
         _source = p.source;
@@ -796,6 +833,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
         default:
           return true; // nothing else while Up Next is showing
       }
+    }
+    if (_introPrompt && b == PadButton.a) {
+      _skipIntro();
+      return true;
     }
     if (_nativeVideo && playerPad(b)) return true;
     if (b == PadButton.b) {
@@ -996,6 +1037,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
           .getPlay(_fileId, client: _isDesktop ? 'native' : 'web');
       _resumePosition = p.resumePosition;
       _resumeSubtitle = widget.externalSubtitle ?? p.resumeSubtitle;
+      _intro = p.intro;
       final passthrough = await _readPassthroughPref();
       if (!mounted) return;
       setForcePassthrough(passthrough); // applied when buildPlayerView opens
@@ -1063,6 +1105,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
             return; // still the old file's numbers
           }
         }
+        _introTick();
         _audioBadgeTick();
         _upNextTick();
         final ended = _duration > 0 && playerEnded();

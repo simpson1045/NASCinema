@@ -259,6 +259,7 @@ class ApiService {
         String? logo,
         double resumePosition,
         String? resumeSubtitle,
+        ({double start, double end})? intro,
       })> getPlay(int fileId, {String client = 'web'}) async {
     final r = await http
         .get(_u('/api/play/$fileId?client=$client'))
@@ -279,7 +280,16 @@ class ApiService {
       logo: d['logo'] as String?,
       resumePosition: (d['resume_position'] as num?)?.toDouble() ?? 0.0,
       resumeSubtitle: d['resume_subtitle'] as String?,
+      intro: _intro(d['intro']),
     );
+  }
+
+  /// A detected intro ({"start", "end"} seconds) — null when there isn't one.
+  static ({double start, double end})? _intro(Object? j) {
+    if (j is! Map) return null;
+    final s = (j['start'] as num?)?.toDouble();
+    final e = (j['end'] as num?)?.toDouble();
+    return (s != null && e != null && e > s) ? (start: s, end: e) : null;
   }
 
   /// Where the user left off in a file, seconds (0 = not started / unknown).

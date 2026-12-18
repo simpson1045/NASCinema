@@ -67,6 +67,19 @@ def effective_resume(position: float | None, duration: float | None) -> float:
     return pos
 
 
+def intro_for(file_id: int, data_dir: str | None = None) -> dict | None:
+    """The detected intro for this file ({"start", "end"} seconds), from
+    <data_dir>/intros/<file_id>.json (tools/intro/find_intros.py), or None."""
+    import json
+    p = Path(data_dir or get_settings().data_dir) / "intros" / f"{file_id}.json"
+    try:
+        d = json.loads(p.read_text("utf-8"))
+        start, end = float(d["start"]), float(d["end"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return {"start": start, "end": end} if 0 <= start < end else None
+
+
 def _refuse_offline(path: str) -> None:
     """Fail at once for a file on an offline disk (settings.offline_dirs) —
     opening it would hang the request (and a worker) on the dead pool."""
@@ -137,6 +150,7 @@ async def play_decision(
         "logo": logo,
         "resume_position": resume_position,
         "resume_subtitle": resume_subtitle,
+        "intro": intro_for(file_id),
         "source": {
             "container": mf.container,
             "video_codec": mf.video_codec,

@@ -3,6 +3,8 @@
 The in-app updater shows the newest `## ` section below. Newest on top.
 
 ## 0.9.0 - 2026-09-26
+- **Skip Intro:** when a show's theme song starts, the corner says “Skip Intro — press A”. Press **A** to jump right past it, or just keep watching and it goes away by itself. Intros are found by listening for the part every episode shares, so it works for shows as their seasons are analyzed (Brooklyn Nine-Nine first).
+- **Finished episodes start from the top:** picking an episode that already played to the end now starts it from the beginning instead of opening on the end credits and jumping to Up Next.
 - **Subtitles stay on when the next episode starts by itself:** the player used to ask for the next episode's subtitles a split second too early, while it was still switching files, and they got lost (Brooklyn Nine-Nine had none from the second episode on). It now waits until the new episode is really open, then turns them on.
 - **See what you're hearing:** a few seconds after something starts, and whenever you pause, the corner says what the audio is and how it's going to your receiver — “Audio: AAC 5.1 → PCM 5.1”, “Audio: Dolby TrueHD Atmos 7.1 → bitstream”. Handy when the receiver only says “Multi Ch In”.
 - **It's snowing on the home screen:** from December 1 to January 6 the big-picture home lets gentle snow fall over the featured movie (behind the rows, so posters stay clear) and the highlights turn Christmas red. There's a new **Christmas Movies** row and a **Christmas** tile in Franchises — Die Hard included. It all switches itself off after Twelfth Night.
