@@ -136,6 +136,15 @@ replacement checklist — the next session should add them (they're in local Cla
     `_versions`/`_pick_version`). Workaround used: `POST /api/remote/players/ELKO/play
     {movie_id, file_id, replace}` with the token from the NAS .env (needs sudo to read);
     the ADMS `house_cinema` tool can't pass file_id — worth adding.
+**FIXED 2026-12-17 (backend, Matt: "fix it please"): Play on a finished episode opened on
+the end credits → Up Next.** Matt fell asleep ~S1E7; B99 auto-played through S1E22 (saved
+pos == duration, watched) and into S2E1 (15:08). Clicking S1E7–E22 → Windows app opens mpv
+with `--start=<resume_position>` (player_screen.dart:1008, no end guard) → instant EOF →
+Up Next. Fix: `stream.effective_resume()` — /api/stream/play returns resume_position 0
+when the saved spot is in the last 120 s or ≥95% (same rule as Continue Watching).
+tests/test_resume.py. Watched marks from the overnight run left as they are (Matt's call).
+App-side end guard on the Windows --start path would be belt-and-braces (next app build).
+
 **b82 (2026-12-17, Matt's go): #12 fix + #11 badge — PUBLISHED (windows 82, android stays
 71) and INSTALLED on ELKO (Matt: "install it now"): pause → note pos → zip from the GitHub
 release into `C:\NASCinema\update-b82` → backup `C:\NASCinema\renderer.bak-b81` (Claude's;

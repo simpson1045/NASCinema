@@ -54,6 +54,19 @@ def _read_ready_segment(path: Path) -> bytes | None:
         return None
 
 
+def effective_resume(position: float | None, duration: float | None) -> float:
+    """Where Play should start. A saved spot in the last 2 minutes (or past
+    95%) means the title was finished — start from the beginning. Episodes
+    that rolled on by themselves overnight were saved at their very last
+    second; resuming there opened on the end credits and went straight to
+    Up Next (2026-12-17). Same "basically finished" rule as Continue Watching."""
+    pos = position or 0.0
+    dur = duration or 0.0
+    if dur > 0 and (pos > dur - 120 or pos >= dur * 0.95):
+        return 0.0
+    return pos
+
+
 def _refuse_offline(path: str) -> None:
     """Fail at once for a file on an offline disk (settings.offline_dirs) —
     opening it would hang the request (and a worker) on the dead pool."""
@@ -108,7 +121,7 @@ async def play_decision(
     prog = await session.scalar(
         select(WatchProgress).where(WatchProgress.media_file_id == file_id)
     )
-    resume_position = prog.position_seconds if prog else 0.0
+    resume_position = effective_resume(prog.position_seconds if prog else 0.0, mf.duration)
     resume_subtitle = prog.subtitle_id if prog else None
     # Probed source facts for the "stats for nerds" overlay.
     return {
