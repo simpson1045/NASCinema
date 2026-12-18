@@ -167,7 +167,11 @@ first `deploy.sh --release` 404'd because lint finished first (nothing changed).
     `"intro": {start,end}`; app: mpv OSD "Skip Intro — press A" inside [start-0.5, end-1.5),
     A → seek to end (logs `intro: skipped to …`), no re-prompt after a skip, hidden while
     paused; audio badge yields to it. Matt: "That worked perfectly!" (b83, S1E12).
-    **b84 (fed1bce) PUBLISHED, not installed (Matt mid-S1E12, no install go yet):** box via
+    **b84 (fed1bce) PUBLISHED + INSTALLED (Matt: "Instaaaaall it"; backup renderer.bak-b83).**
+    First launch after the copy hung: process alive/responding, NO main window, never
+    connected (house_cinema "didn't connect within 60 s") → Stop-Process + relaunch fixed it.
+    Watch for it on the next install (cause unknown; maybe window_manager start-hidden).
+    b84 details: box via
     mpv `osd-overlay` id 63, ASS drawing (lib/services/mpv/skip_intro_box.dart; previewed
     live on ELKO, screenshot C:\NASCinema\diag\skipintro-preview*.{png,jpg}, Claude's);
     the AAC/PCM audio badge REMOVED at Matt's request (audio_badge.dart + test deleted).
