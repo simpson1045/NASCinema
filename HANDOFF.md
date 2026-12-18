@@ -161,8 +161,14 @@ UNTESTED on ELKO: verify next-episode subs (B99) + badge at start/pause/not at e
 Gotcha: a tag push starts TWO runs ("Roku lint" + "Release"); poll the **Release** run by
 id (`/actions/runs?per_page=10`, name == Release), not "whatever mentions b82" — the
 first `deploy.sh --release` 404'd because lint finished first (nothing changed).
-13. **IN PROGRESS 2026-12-18 — intro DETECTION running on B99 S1+S2 (Matt asked, current
-    files):** `tools/intro/find_intros.py` (repo) copied to the container as
+13. **SKIP INTRO SHIPPED 2026-12-18 (Matt: "Do it nooow"): b83 (375e617) published +
+    INSTALLED on ELKO (backup C:\NASCinema\renderer.bak-b82, Claude's), backend deployed.**
+    B99 S1+S2 detected: 44/45 (pilot none), all 18.7–20.4 s, 0:42–2:12 in. /api/play →
+    `"intro": {start,end}`; app: mpv OSD "Skip Intro — press A" inside [start-0.5, end-1.5),
+    A → seek to end (logs `intro: skipped to …`), no re-prompt after a skip, hidden while
+    paused; audio badge yields to it. UNTESTED on screen — first check = next episode.
+    Next: run detection automatically after scans add/replace episode files; Skip Credits.
+    Detection notes (were "IN PROGRESS 2026-12-18 — running on B99 S1+S2"): `tools/intro/find_intros.py` (repo) copied to the container as
     `/data/tools/find_intros.py`; run: `docker exec -d nascinema sh -c 'cd /srv/nascinema/backend
     && PYTHONPATH=$PWD python -u /data/tools/find_intros.py 7 1 2 > /data/intros/run-b99-s1s2.log 2>&1'`
     → `/data/intros/<file_id>.json {start,end,pair,...}`. Test: S1E2 = 1:28.15→1:48.08 (19.9 s);
