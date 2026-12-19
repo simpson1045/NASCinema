@@ -173,6 +173,11 @@ new S1+S2 files (44/45, pilot none; same times — same cut). Old intro json for
 **OPEN:** upgrades of SHOW files don't trigger a show scan → links break every time. Fix:
 have place_finished.py (or the media Claude) call `POST /api/scan?wait=false` after shows
 too, and run find_intros for the affected seasons after a scan replaces episode files.
+**No-picture-in-movie-mode keeps recurring (Dec 18 ×2, Dec 19):** settings all correct but
+Denon `SSINFSIGRES I --- / O ---` (no video from ELKO; audio OK). Dec 18: game→movie
+re-handshake fixed it both times. Dec 19: re-handshake did NOT; `house_elko recover` (NVIDIA
+driver restart, Matt OK'd — flashes the screen) + `house_elko movie` → I4K24/O4K24. Order to
+try: read SSINFSIGRES → re-handshake (close/check NASCinema first) → recover (ask first).
 Also: `house_elko game→movie` (display swap) killed the app twice today (log: `hdr: target
 … on` → `pipe read failed` → `mpv exited (0)` → app gone) — bug, not investigated yet.
 
