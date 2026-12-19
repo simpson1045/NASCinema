@@ -173,6 +173,13 @@ new S1+S2 files (44/45, pilot none; same times — same cut). Old intro json for
 **OPEN:** upgrades of SHOW files don't trigger a show scan → links break every time. Fix:
 have place_finished.py (or the media Claude) call `POST /api/scan?wait=false` after shows
 too, and run find_intros for the affected seasons after a scan replaces episode files.
+**TOP PRIORITY (Matt, 2026-12-19): the movie-mode switch is "a fucking mess"** — he
+usually waits 15–20 min of "No Signal" for it to work (has a Claude switch it while he
+eats). Plan pitched: (1) make `house_elko movie` VERIFY the picture (Denon SSINFSIGRES
+I/O = 4K24) and escalate on its own — re-handshake → driver recover → retry — within a
+time budget, reporting exactly what it saw; (2) log every attempt (timestamps, Denon
+signal, ELKO display state, NVIDIA/HDR events) to find the real cause (HDMI handshake /
+EDID / HDCP on the ELKO→Denon 8K leg?). Remember the Oct 3 fix: Denon power-cord pull.
 **No-picture-in-movie-mode keeps recurring (Dec 18 ×2, Dec 19):** settings all correct but
 Denon `SSINFSIGRES I --- / O ---` (no video from ELKO; audio OK). Dec 18: game→movie
 re-handshake fixed it both times. Dec 19: re-handshake did NOT; `house_elko recover` (NVIDIA
