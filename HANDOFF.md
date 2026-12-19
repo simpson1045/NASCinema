@@ -161,6 +161,21 @@ UNTESTED on ELKO: verify next-episode subs (B99) + badge at start/pause/not at e
 Gotcha: a tag push starts TWO runs ("Roku lint" + "Release"); poll the **Release** run by
 id (`/actions/runs?per_page=10`, name == Release), not "whatever mentions b82" — the
 first `deploy.sh --release` 404'd because lint finished first (nothing changed).
+**2026-12-18 evening — B99 + 3 movies RELINKED after the media Claude's upgrades (Matt's go).**
+Playback error cause: media Claude replaced all B99 `.mp4` with `.mkv` (152/153 eps, S1–S8)
++ It's a Wonderful Life ×2 + A Charlie Brown Christmas; NASCinema still pointed at the old
+paths (last scan had been a ONE-movie-folder scan). Full `POST /api/scan?wait=false`
+(~16 h? started 13:56 UTC, finished 05:44 UTC — long) → episodes added 152 / removed 152,
+movies carried 3. Carry-over worked for episodes too: progress + watched + data/subs moved
+(next_up S2E4 @ 7:22). New B99 mkvs have embedded English subs. Intros re-detected on the
+new S1+S2 files (44/45, pilot none; same times — same cut). Old intro json for the dead
+.mp4 ids (3238–3282) are leftovers in /data/intros (Claude's; remove anytime).
+**OPEN:** upgrades of SHOW files don't trigger a show scan → links break every time. Fix:
+have place_finished.py (or the media Claude) call `POST /api/scan?wait=false` after shows
+too, and run find_intros for the affected seasons after a scan replaces episode files.
+Also: `house_elko game→movie` (display swap) killed the app twice today (log: `hdr: target
+… on` → `pipe read failed` → `mpv exited (0)` → app gone) — bug, not investigated yet.
+
 13. **SKIP INTRO SHIPPED 2026-12-18 (Matt: "Do it nooow"): b83 (375e617) published +
     INSTALLED on ELKO (backup C:\NASCinema\renderer.bak-b82, Claude's), backend deployed.**
     B99 S1+S2 detected: 44/45 (pilot none), all 18.7–20.4 s, 0:42–2:12 in. /api/play →
