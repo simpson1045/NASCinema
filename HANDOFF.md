@@ -165,7 +165,7 @@ first `deploy.sh --release` 404'd because lint finished first (nothing changed).
 Playback error cause: media Claude replaced all B99 `.mp4` with `.mkv` (152/153 eps, S1–S8)
 + It's a Wonderful Life ×2 + A Charlie Brown Christmas; NASCinema still pointed at the old
 paths (last scan had been a ONE-movie-folder scan). Full `POST /api/scan?wait=false`
-(~16 h? started 13:56 UTC, finished 05:44 UTC — long) → episodes added 152 / removed 152,
+(finished 2026-12-19 05:44 UTC) → episodes added 152 / removed 152,
 movies carried 3. Carry-over worked for episodes too: progress + watched + data/subs moved
 (next_up S2E4 @ 7:22). New B99 mkvs have embedded English subs. Intros re-detected on the
 new S1+S2 files (44/45, pilot none; same times — same cut). Old intro json for the dead
