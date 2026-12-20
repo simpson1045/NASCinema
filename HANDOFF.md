@@ -185,6 +185,12 @@ Denon `SSINFSIGRES I --- / O ---` (no video from ELKO; audio OK). Dec 18: game�
 re-handshake fixed it both times. Dec 19: re-handshake did NOT; `house_elko recover` (NVIDIA
 driver restart, Matt OK'd — flashes the screen) + `house_elko movie` → I4K24/O4K24. Order to
 try: read SSINFSIGRES → re-handshake (close/check NASCinema first) → recover (ask first).
+Dec 19 #2 — clean TRIGGER data point: Matt paused S2E2 (7:09), switched inputs, left for
+hours, came back to ELKO → Denon I ---/O --- while ELKO still claimed DENON-AVR 4K24 HDR.
+Close app → recover → movie → I4K24/O4K24 → resume_show (first try timed out, app never
+started; second worked). Suspect: ELKO/NVIDIA never re-trains the HDMI link (or HDCP)
+after the Denon switches away and back; a driver restart forces a fresh link. Unproven.
+New B99 mkvs = Dolby Digital audio → spdif-ac3 bitstream (not AAC any more).
 Also: `house_elko game→movie` (display swap) killed the app twice today (log: `hdr: target
 … on` → `pipe read failed` → `mpv exited (0)` → app gone) — bug, not investigated yet.
 
