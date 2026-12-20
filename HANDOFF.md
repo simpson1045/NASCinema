@@ -180,6 +180,14 @@ I/O = 4K24) and escalate on its own — re-handshake → driver recover → retr
 time budget, reporting exactly what it saw; (2) log every attempt (timestamps, Denon
 signal, ELKO display state, NVIDIA/HDR events) to find the real cause (HDMI handshake /
 EDID / HDCP on the ELKO→Denon 8K leg?). Remember the Oct 3 fix: Denon power-cord pull.
+**TODO (Matt, 2026-12-19): app opened remotely doesn't get focus.** After `house_cinema
+resume_show`/launch the app played but the TASKBAR stayed up; Matt's A press opened the
+Start menu (SearchHost had focus) and he was stuck with no keyboard. Fixed live with
+run_desktop: Esc (only while StartMenu/SearchHost is foreground) → Alt tap →
+SetForegroundWindow(nascinema MainWindowHandle) → foreground = nascinema. Make that the
+last step of every remote open (house_cinema launch/play/resume_show) and verify the
+foreground afterwards; front_app.ps1 still lacks the Alt tap (noted Oct 26). Also seen
+Dec 17 (Bitwarden in front after a relaunch).
 **No-picture-in-movie-mode keeps recurring (Dec 18 ×2, Dec 19):** settings all correct but
 Denon `SSINFSIGRES I --- / O ---` (no video from ELKO; audio OK). Dec 18: game→movie
 re-handshake fixed it both times. Dec 19: re-handshake did NOT; `house_elko recover` (NVIDIA
