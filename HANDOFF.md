@@ -173,6 +173,14 @@ new S1+S2 files (44/45, pilot none; same times — same cut). Old intro json for
 **OPEN:** upgrades of SHOW files don't trigger a show scan → links break every time. Fix:
 have place_finished.py (or the media Claude) call `POST /api/scan?wait=false` after shows
 too, and run find_intros for the affected seasons after a scan replaces episode files.
+**DECIDED 2026-12-20 (Matt):** movie mode = option 1 — switch → verify SSINFSIGRES → only if
+no picture: close app (spot saved) → recover → movie → verify → reopen + FOCUS; the
+sledgehammer stays available on demand. **Bake the TruMotion popup into every movie-mode
+swap** (Matt: "should just be baked in") — it's a webOS alert Matt still has to OK (the
+setDeviceInfo relabel only runs from the alert button); send it LAST, after the picture is
+verified. **Focus bug must be FIXED** (Alt tap + SetForegroundWindow + verify foreground
+after every remote open). Pending Matt's OK: test on the TV while he's at his dad's +
+the detached ADMS rebuild.
 **TOP PRIORITY (Matt, 2026-12-19): the movie-mode switch is "a fucking mess"** — he
 usually waits 15–20 min of "No Signal" for it to work (has a Claude switch it while he
 eats). Plan pitched: (1) make `house_elko movie` VERIFY the picture (Denon SSINFSIGRES
