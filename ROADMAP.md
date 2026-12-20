@@ -163,7 +163,8 @@ The soul of the app — what makes it NASCinema and not a sterile grid.
 
 ## Phase 9 — Advanced playback
 
-- [ ] **Skip Intro / Recap / Credits** via fingerprinting ⭐ 🟡 🔁 (Essentia)
+- [x] **Skip Intro** via audio fingerprinting (Chromaprint, `tools/intro/find_intros.py`) — Windows player shows a "Skip Intro — Ⓐ" box (b83/b84, Dec 2026); B99 S1–S2 analyzed ⭐
+- [ ] **Skip Recap / Credits** + run intro detection automatically after scans 🟡 🔁
 - [x] **HDR → SDR tone-mapping** — libplacebo (Vulkan, GPU) tone-maps HDR10/PQ/BT.2020 → BT.709 SDR in the transcode pass; verified output is bt709, no more washed-out grey ⭐
 - [ ] **Multi-version picker** — same title in 4K HDR + 1080p 🟡
 - [ ] **Offline downloads** on mobile 🟡
@@ -212,6 +213,7 @@ this; every ripper wants it. Full design in **[EXTRAS_DB.md](EXTRAS_DB.md)**.
 - [ ] Live TV / DVR (HDHomeRun)
 - [ ] Clip sharing — timestamped link to a scene
 - [ ] Co-watching chat / reactions overlay
+- [ ] **Linux desktop client** — Flutter `linux` target (no `frontend/linux` yet; CI builds Windows/Android/web only). Uses the media_kit player leg, not the Windows mpv `--wid` path; needs a CI job + testing on Linux Mint 🟡
 - [ ] iOS + tvOS native clients
 - [ ] Multi-NAS / multi-library federation
 - [ ] Extract shared **`nas-core`** package (auth, tokens, transcode-cache, TV shell) once duplication with NASRadio is real
