@@ -199,6 +199,16 @@ Close app → recover → movie → I4K24/O4K24 → resume_show (first try timed
 started; second worked). Suspect: ELKO/NVIDIA never re-trains the HDMI link (or HDCP)
 after the Denon switches away and back; a driver restart forces a fresh link. Unproven.
 New B99 mkvs = Dolby Digital audio → spdif-ac3 bitstream (not AAC any more).
+**Dec 20 CONTROLLED TEST (Matt's idea): input swap alone does NOT bring video back.** State:
+ELKO left in movie mode overnight (paused, everything off), Roku used in the morning (Denon
+SIBD, I4K60). Sent only `SI8K` → SSINFSIGRES I ---/O --- at +5/+15/+30 s (audio fine).
+Then close app → `recover` → `movie` → I4K24/O4K24. So: after the Denon leaves ELKO's input,
+ELKO's link never comes back on its own; driver reset is the only proven fix (Matt: "the
+sledgehammer method is literally the only thing that works"). Design agreed-ish: movie mode
+= switch → check SSINFSIGRES → if ---, close app (spot saved) → recover → movie → check →
+reopen app + focus. (Matt floated "refresh in all modes"; Claude suggested refresh only
+when the check fails — Matt hasn't picked yet.) Also: `house_cinema launch` said "brought to
+the front" but the foreground was explorer → the focus TODO is real even on launch.
 Also: `house_elko game→movie` (display swap) killed the app twice today (log: `hdr: target
 … on` → `pipe read failed` → `mpv exited (0)` → app gone) — bug, not investigated yet.
 
