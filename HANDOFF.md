@@ -195,7 +195,11 @@ run_desktop: Esc (only while StartMenu/SearchHost is foreground) → Alt tap →
 SetForegroundWindow(nascinema MainWindowHandle) → foreground = nascinema. Make that the
 last step of every remote open (house_cinema launch/play/resume_show) and verify the
 foreground afterwards; front_app.ps1 still lacks the Alt tap (noted Oct 26). Also seen
-Dec 17 (Bitwarden in front after a relaunch).
+Dec 17 (Bitwarden in front after a relaunch). Dec 20 (×2): after a `recover` +
+`house_cinema launch`, foreground = explorer / **SearchHost**; with SearchHost up, Alt tap +
+SetForegroundWindow returns FALSE — Esc first (only when StartMenu/SearchHost/Shell host is
+foreground), then Alt + SetForeground → True; loop up to 3× and verify. Seems the driver
+restart leaves Windows' search/Start focused.
 **No-picture-in-movie-mode keeps recurring (Dec 18 ×2, Dec 19):** settings all correct but
 Denon `SSINFSIGRES I --- / O ---` (no video from ELKO; audio OK). Dec 18: game→movie
 re-handshake fixed it both times. Dec 19: re-handshake did NOT; `house_elko recover` (NVIDIA
