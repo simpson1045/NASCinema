@@ -173,6 +173,16 @@ new S1+S2 files (44/45, pilot none; same times — same cut). Old intro json for
 **OPEN:** upgrades of SHOW files don't trigger a show scan → links break every time. Fix:
 have place_finished.py (or the media Claude) call `POST /api/scan?wait=false` after shows
 too, and run find_intros for the affected seasons after a scan replaces episode files.
+**IN PROGRESS 2026-12-22: Skip Intro for MythBusters (show 21) — NOT done.** First plain run
+matched the **FilmRise logo at 0:00** (~12 s, identical on every file) instead of the theme
+→ run stopped; its 34 bad intro jsons (ids 5141–5174) deleted (the id range 5140–5199 also
+holds one Daredevil file, which never had an intro json — nothing else touched). New
+`--after N` (3e0b355; also fixes option values being parsed as seasons) skips the first N s.
+With `--after 15`: **season 2003 = 0/11** — early openings have the narrator previewing that
+episode's myths over the theme, so no shared audio ≥8 s (frame at 0:40 = the Jamie/Adam
+arms-crossed opening). Testing 2009 (`--after 15 --only 2,3,4`, log run-mb-2009-test.log)
+was crawling at ~150 s per fingerprint (SMR drive sdd) — check the log; if 2009 matches,
+run the later seasons with --after 15 when the pool is calm and frame-check a few.
 **DONE 2026-12-22: Skip Intro for classic Animaniacs (show 3) S1–S5 — 97/99, gag line
 KEPT.** New `--common` flag (ca4075b): keep only the overlap an episode shares with every
 neighbour that matched (within 20 s of the longest), so per-episode variations (Animaniacs'
