@@ -173,6 +173,21 @@ new S1+S2 files (44/45, pilot none; same times — same cut). Old intro json for
 **OPEN:** upgrades of SHOW files don't trigger a show scan → links break every time. Fix:
 have place_finished.py (or the media Claude) call `POST /api/scan?wait=false` after shows
 too, and run find_intros for the affected seasons after a scan replaces episode files.
+**DONE 2026-12-22: Skip Intro for classic Animaniacs (show 3) S1–S5 — 97/99, gag line
+KEPT.** New `--common` flag (ca4075b): keep only the overlap an episode shares with every
+neighbour that matched (within 20 s of the longest), so per-episode variations (Animaniacs'
+gag couplet; a Simpsons couch gag) stay OUT of the skip — Matt: skipping them would be
+"like skipping the Simpsons intros and missing the couch gag". Without it, the
+longest-match rule took ~67 s (gag included when a neighbour shared it); with it ~60 s.
+Run: `find_intros.py 3 1 … 8 --force --common` (log run-animaniacs-common.log). The 2
+misses are real: S1E65 = "The Warners' 65th Anniversary Special" (TMDB title "I Got Yer
+Can"; frame: "An Animaniacs Special Presentation"), S4E1 One Flew Over the Cuckoo Clock
+starts with a cartoon, no theme in 7 min (probe: data/intros/check/probe.py SHOW S:E…).
+**Seasons 6–8 = the 2020 Hulu reboot, split into SEGMENTS** (each TMDB "episode" is one
+segment) → S6 0/42, S7 2/21 before the run was STOPPED (the SMR drive crawled again,
+~1 file / 2.5 min). TODO: a "compare against the whole season" mode for segment seasons,
+run when the pool is calm. Specials folder not run. Whose Line: Matt says it has no intro
+worth skipping — don't run it.
 **DONE 2026-12-22: Skip Intro for The Office (show 46) S1–S9 — 190/194.** Detector fix
 6f64a7b: try every neighbour and keep the LONGEST match (it used to stop at the first ≥8 s
 one → partial intros, S3E11–18 got 11–16 s). Run: `find_intros.py 46 1 … 9 --force`
