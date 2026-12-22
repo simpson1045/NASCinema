@@ -97,10 +97,17 @@ async def main(argv: list[str]) -> None:
     # Simpsons couch gag — never ends up inside the skip, even when one neighbour
     # happens to share it. Default (no flag): the longest single match (The Office).
     common = "--common" in argv
+    # --after N: ignore the first N seconds of every episode — a distributor logo
+    # that's identical on every file (MythBusters' FilmRise bumper) otherwise
+    # "wins" and the Skip button would skip the logo instead of the theme.
+    after = float(argv[argv.index("--after") + 1]) if "--after" in argv else 0.0
+    off = int(after / ITEM)
     only = None
     if "--only" in argv:
         only = {int(x.strip().lstrip("Ee")) for x in argv[argv.index("--only") + 1].split(",")}
-    nums = [a for a in argv if a.isdigit()]
+    # option values aren't seasons (--after 15, --only 3)
+    taken = {argv.index(f) + 1 for f in ("--after", "--only") if f in argv}
+    nums = [a for i, a in enumerate(argv) if a.isdigit() and i not in taken]
     show_id, seasons = int(nums[0]), [int(x) for x in nums[1:]]
     out_dir = Path(get_settings().data_dir) / "intros"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -137,7 +144,9 @@ async def main(argv: list[str]) -> None:
             found = None
             hits = []
             for other in partners:
-                intro = as_intro(best_run(fp(fid), fp(other)))
+                intro = as_intro(best_run(fp(fid)[off:], fp(other)[off:]))
+                if intro and off:
+                    intro = (round(intro[0] + off * ITEM, 2), round(intro[1] + off * ITEM, 2))
                 if intro:
                     hits.append((intro, other))
                 if intro and (found is None or
