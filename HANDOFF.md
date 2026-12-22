@@ -179,8 +179,12 @@ one → partial intros, S3E11–18 got 11–16 s). Run: `find_intros.py 46 1 …
 (log /data/intros/run-office-v2.log; container copy backed up as find_intros.py.bak-20261221).
 Full theme ≈32 s; S3E12/14/16/17 ≈21 s on every partner (genuinely shortened opening).
 S1E1/S2E2 etc. start AT the theme (no cold open) — verified by frame grab (Rainn Wilson
-credit at 0:15). NO INTRO FOUND (unchecked): S7E10 China, S8E14 Special Project, S8E19 Get
-the Girl, S9E13 Junior Salesman. Season 00 (specials) not run. The run crawled for a while
+credit at 0:15). The 4 "NO INTRO FOUND" (S7E10 China, S8E14 Special Project, S8E19 Get the
+Girl, S9E13 Junior Salesman) are SHORT openings: 6.2–13.4 s shared audio, under the 8 s
+minimum or only matching 3 episodes away; frames confirmed theme montage (Penn Paper tower,
+"Scranton Welcomes You", Dunder Mifflin dock). Written by hand (`method: chromaprint-manual`,
+probe: data/intros/check/probe_misses.py) → **194/194**. Possible detector tweak: partners
+±3. Season 00 (specials) not run. The run crawled for a while
 because the pool's SMR drive (sdd) sat at 100% util with 0.7–12 s write waits at ~90% full.
 **DONE 2026-12-21: Skip Intro for B99 S3–S8** (Matt hit S3E1 with no button; detection had
 only ever been run for S1+S2). `find_intros.py 7 3` then `7 4 5 6 7 8` (nice 19, in the
