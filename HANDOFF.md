@@ -173,6 +173,19 @@ new S1+S2 files (44/45, pilot none; same times — same cut). Old intro json for
 **OPEN:** upgrades of SHOW files don't trigger a show scan → links break every time. Fix:
 have place_finished.py (or the media Claude) call `POST /api/scan?wait=false` after shows
 too, and run find_intros for the affected seasons after a scan replaces episode files.
+**DONE 2026-12-21 (Matt: "when are you gonna fix this… every single time?", said go):**
+the FOCUS fix and BAKED-IN TruMotion are live in ADMS (adms_mcp.py backup
+`.bak-20261221-moviemode`, rebuilt detached ×2) + ELKO `front_app.ps1` (backup
+`.bak-20261221`). front_app.ps1 now: Esc only if SearchHost/StartMenuExperienceHost/
+ShellExperienceHost is foreground → Alt tap → SetForegroundWindow → verify → up to 3×, and
+prints `app in front: True/False (tries N, esc N)` (tested: Start menu open → esc 1 → True).
+`_cinema_ready` (launch/play/resume_show) now ALWAYS runs it (also when the app was already
+open — it used to skip) and reports `App: in front ✅` or a ⚠️ line; then `_cinema_trumotion`:
+after a real game→movie swap the popup is ALWAYS sent, last; with no swap it reads HDMI_2's
+label (`tv/getExternalInputList`) and only pops it if the label isn't "Denon AVR". Still
+OPEN from the plan below: the SSINFSIGRES picture check + automatic close→recover→movie
+escalation (and the "game→movie killed the app" bug). Note: `_cinema_ready` still runs
+reload_audio after a swap when something is playing/paused — the Dec 13 black-screen trigger.
 **DECIDED 2026-12-20 (Matt):** movie mode = option 1 — switch → verify SSINFSIGRES → only if
 no picture: close app (spot saved) → recover → movie → verify → reopen + FOCUS; the
 sledgehammer stays available on demand. **Bake the TruMotion popup into every movie-mode
