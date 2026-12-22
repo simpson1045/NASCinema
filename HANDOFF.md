@@ -173,6 +173,15 @@ new S1+S2 files (44/45, pilot none; same times — same cut). Old intro json for
 **OPEN:** upgrades of SHOW files don't trigger a show scan → links break every time. Fix:
 have place_finished.py (or the media Claude) call `POST /api/scan?wait=false` after shows
 too, and run find_intros for the affected seasons after a scan replaces episode files.
+**DONE 2026-12-22: Skip Intro for The Office (show 46) S1–S9 — 190/194.** Detector fix
+6f64a7b: try every neighbour and keep the LONGEST match (it used to stop at the first ≥8 s
+one → partial intros, S3E11–18 got 11–16 s). Run: `find_intros.py 46 1 … 9 --force`
+(log /data/intros/run-office-v2.log; container copy backed up as find_intros.py.bak-20261221).
+Full theme ≈32 s; S3E12/14/16/17 ≈21 s on every partner (genuinely shortened opening).
+S1E1/S2E2 etc. start AT the theme (no cold open) — verified by frame grab (Rainn Wilson
+credit at 0:15). NO INTRO FOUND (unchecked): S7E10 China, S8E14 Special Project, S8E19 Get
+the Girl, S9E13 Junior Salesman. Season 00 (specials) not run. The run crawled for a while
+because the pool's SMR drive (sdd) sat at 100% util with 0.7–12 s write waits at ~90% full.
 **DONE 2026-12-21: Skip Intro for B99 S3–S8** (Matt hit S3E1 with no button; detection had
 only ever been run for S1+S2). `find_intros.py 7 3` then `7 4 5 6 7 8` (nice 19, in the
 container; logs /data/intros/run-b99-s3.log, run-b99-s4to8.log): S3 23/23, S4 22, S5 22,
