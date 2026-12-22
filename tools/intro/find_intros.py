@@ -92,6 +92,11 @@ async def main(argv: list[str]) -> None:
     from app.models import MediaFile
 
     force = "--force" in argv
+    # --common: keep only what an episode shares with EVERY partner that matched
+    # (the overlap), so a part that changes per episode — Animaniacs' gag line, a
+    # Simpsons couch gag — never ends up inside the skip, even when one neighbour
+    # happens to share it. Default (no flag): the longest single match (The Office).
+    common = "--common" in argv
     only = None
     if "--only" in argv:
         only = {int(x.strip().lstrip("Ee")) for x in argv[argv.index("--only") + 1].split(",")}
@@ -130,11 +135,23 @@ async def main(argv: list[str]) -> None:
             # valid one gave partial intros when the next episode only lined up
             # for part of the theme (The Office S3E11-18: 11-16 s of ~32 s).
             found = None
+            hits = []
             for other in partners:
                 intro = as_intro(best_run(fp(fid), fp(other)))
+                if intro:
+                    hits.append((intro, other))
                 if intro and (found is None or
                               intro[1] - intro[0] > found[0][1] - found[0][0]):
                     found = (intro, other)
+            if common and len(hits) >= 2:
+                # Overlap of the matches that agree on roughly WHERE the intro is
+                # (within 20 s of the longest one) — a stray match elsewhere
+                # doesn't get to shrink it to nothing.
+                (ls, le), _ = found
+                near = [h for h in hits if abs(h[0][0] - ls) < 20]
+                s, e = max(h[0][0] for h in near), min(h[0][1] for h in near)
+                if e - s >= MIN_LEN:
+                    found = ((round(s, 2), round(e, 2)), "+".join(str(h[1]) for h in near))
             if not found:
                 print(f"E{en} ({fid}): NO INTRO FOUND", flush=True)
                 continue
