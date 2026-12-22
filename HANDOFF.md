@@ -173,6 +173,11 @@ new S1+S2 files (44/45, pilot none; same times — same cut). Old intro json for
 **OPEN:** upgrades of SHOW files don't trigger a show scan → links break every time. Fix:
 have place_finished.py (or the media Claude) call `POST /api/scan?wait=false` after shows
 too, and run find_intros for the affected seasons after a scan replaces episode files.
+**DONE 2026-12-21: Skip Intro for B99 S3–S8** (Matt hit S3E1 with no button; detection had
+only ever been run for S1+S2). `find_intros.py 7 3` then `7 4 5 6 7 8` (nice 19, in the
+container; logs /data/intros/run-b99-s3.log, run-b99-s4to8.log): S3 23/23, S4 22, S5 22,
+S6 18, S7 13, S8 10 = 108/108 with an intro (18.9–19.8 s), no misses. The whole show now has
+it. Still OPEN: run detection automatically after scans add/replace episode files.
 **DONE 2026-12-21 (Matt: "when are you gonna fix this… every single time?", said go):**
 the FOCUS fix and BAKED-IN TruMotion are live in ADMS (adms_mcp.py backup
 `.bak-20261221-moviemode`, rebuilt detached ×2) + ELKO `front_app.ps1` (backup
