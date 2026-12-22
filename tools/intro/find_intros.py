@@ -126,12 +126,15 @@ async def main(argv: list[str]) -> None:
                 continue
             # neighbours to compare with: next, previous, then two away
             partners = [eps[j][1] for j in (k + 1, k - 1, k + 2, k - 2) if 0 <= j < len(eps)]
+            # Try every partner and keep the LONGEST match. Stopping at the first
+            # valid one gave partial intros when the next episode only lined up
+            # for part of the theme (The Office S3E11-18: 11-16 s of ~32 s).
             found = None
             for other in partners:
                 intro = as_intro(best_run(fp(fid), fp(other)))
-                if intro:
+                if intro and (found is None or
+                              intro[1] - intro[0] > found[0][1] - found[0][0]):
                     found = (intro, other)
-                    break
             if not found:
                 print(f"E{en} ({fid}): NO INTRO FOUND", flush=True)
                 continue
