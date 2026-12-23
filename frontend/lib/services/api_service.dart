@@ -260,6 +260,7 @@ class ApiService {
         double resumePosition,
         String? resumeSubtitle,
         ({double start, double end})? intro,
+        double startAt,
       })> getPlay(int fileId, {String client = 'web'}) async {
     final r = await http
         .get(_u('/api/play/$fileId?client=$client'))
@@ -281,6 +282,9 @@ class ApiService {
       resumePosition: (d['resume_position'] as num?)?.toDouble() ?? 0.0,
       resumeSubtitle: d['resume_subtitle'] as String?,
       intro: _intro(d['intro']),
+      // Where playback from the top really starts — past a distributor logo
+      // every episode opens with (MythBusters' FilmRise bumper). 0 = none.
+      startAt: (d['start_at'] as num?)?.toDouble() ?? 0.0,
     );
   }
 

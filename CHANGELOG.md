@@ -3,6 +3,7 @@
 The in-app updater shows the newest `## ` section below. Newest on top.
 
 ## 0.9.0 - 2026-09-26
+- **No more FilmRise logo:** MythBusters (and any show that opens every episode with the same distributor logo) now starts right after it — when you press Play, choose Start Over, or the next episode rolls on by itself. Resuming partway through works exactly as before.
 - **Skip Intro:** when a show's theme song starts, a little **Skip Intro** box with the green **A** button pops up in the lower right. Press **A** to jump right past it, or just keep watching and it goes away by itself. Intros are found by listening for the part every episode shares, so it works for shows as their seasons are analyzed (Brooklyn Nine-Nine first).
 - **Finished episodes start from the top:** picking an episode that already played to the end now starts it from the beginning instead of opening on the end credits and jumping to Up Next.
 - **Subtitles stay on when the next episode starts by itself:** the player used to ask for the next episode's subtitles a split second too early, while it was still switching files, and they got lost (Brooklyn Nine-Nine had none from the second episode on). It now waits until the new episode is really open, then turns them on.

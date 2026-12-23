@@ -491,6 +491,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
     }
   }
 
+  /// A start inside a distributor logo (MythBusters' FilmRise bumper, 0:00 to
+  /// [startAt]) begins after it instead; later positions are left alone.
+  static double _pastLogo(double at, double startAt) =>
+      (startAt > 0 && at < startAt) ? startAt : at;
+
   static String _hms(double s) {
     final t = s.round();
     final m = (t ~/ 60) % 60, sec = t % 60;
@@ -672,7 +677,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       next.onStart?.call();
       _handoffAt = DateTime.now();
       final url = p.path ?? '${widget.baseUrl}${p.url}';
-      playerLoadMedia(url, start: 0, alang: lang, play: true);
+      playerLoadMedia(url, start: p.startAt, alang: lang, play: true); // past any logo
       setState(() {
         _fileId = next.fileId;
         _title = next.title;
@@ -1008,7 +1013,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       // transcodes what they can't natively play (HEVC/HDR/TrueHD).
       final p = await ApiService(widget.baseUrl)
           .getPlay(_fileId, client: _isDesktop ? 'native' : 'web');
-      _resumePosition = p.resumePosition;
+      _resumePosition = _pastLogo(p.resumePosition, p.startAt);
       _resumeSubtitle = widget.externalSubtitle ?? p.resumeSubtitle;
       _intro = p.intro;
       final passthrough = await _readPassthroughPref();
@@ -1020,7 +1025,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
       setDirectMedia(p.path);
       setStartTracks(widget.audioTrack, widget.subtitleTrack);
       if (!kIsWeb && defaultTargetPlatform == TargetPlatform.windows) {
-        setStartPosition(widget.startAt ?? _resumePosition);
+        setStartPosition(widget.startAt != null
+            ? _pastLogo(widget.startAt!, p.startAt) // "start over" skips the logo too
+            : _resumePosition);
         _resumeApplied = true; // handled at launch; don't re-seek from _poll
       }
       // "Start over": never seek to the saved resume point.
