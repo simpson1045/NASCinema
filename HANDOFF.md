@@ -185,6 +185,13 @@ Per-show settings: `<data_dir>/intros/options.json` = {"3": common (Animaniacs g
 thin CLI wrapper (copy in /data/tools updated). Verified: B99 S3 queued → skipped 23 in <1 s;
 Whose Line refused; Police Squad! 6/6 found automatically (10–30 s windows — gag-heavy
 opening, frame-check before trusting). Tests: backend/tests/test_intro_detect.py.
+**DONE 2026-12-23 15:20: movie-mode picture fix no longer closes NASCinema (ADMS, Matt OK'd + rebuild OK'd).**
+`_elko_picture_check` in ADMS adms_mcp.py (backup `.bak-20261223-watchdog`): when the Denon sees no video
+it now restarts ELKO's NVIDIA driver WITHOUT closing NASCinema first, and playing/paused no longer blocks
+the fix; the ELKO watchdog relaunches + resume_last puts the spot back (paused stays paused). Afterwards it
+waits up to ~80 s and reports "NASCinema back up" or "not back yet, check watchdog.log". Rebuilt 15:20,
+container healthy, new code confirmed inside. Not yet exercised for real (needs a no-picture event).
+
 **DONE 2026-12-23: crash/freeze-proofing NASCinema on ELKO (Matt: "NASCinema should not be
 causing ANY crashes whatsoever").** Measured first:
 - GPU driver restart with the app idle on HOME → **crash**: ucrtbase.dll 0xc0000409 (Flutter's
