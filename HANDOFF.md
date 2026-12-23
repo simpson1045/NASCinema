@@ -173,6 +173,18 @@ new S1+S2 files (44/45, pilot none; same times — same cut). Old intro json for
 **OPEN:** upgrades of SHOW files don't trigger a show scan → links break every time. Fix:
 have place_finished.py (or the media Claude) call `POST /api/scan?wait=false` after shows
 too, and run find_intros for the affected seasons after a scan replaces episode files.
+**DONE 2026-12-22: Skip Intro detection runs BY ITSELF after scans (66a7e33, deployed).**
+Detector moved into `backend/app/intro_detect.py`; `scan_shows` queues every (show, season)
+that got new/replaced episode files; one daemon worker does one season at a time
+(nice/ionice), never redoing a file with intro times; worker never touches the DB (callers
+pass the season's files). Every file of an episode gets times now (was first version only).
+Per-show settings: `<data_dir>/intros/options.json` = {"3": common (Animaniacs gag),
+"21": after 15 (MythBusters FilmRise logo), "23": common (Police Squad gags), "50": skip
+(Whose Line)}. Manual: `POST /api/shows/<id>/intros[?season=&force=]`, status
+`GET /api/intros/status`, log `data/intros/auto.log`. `tools/intro/find_intros.py` is now a
+thin CLI wrapper (copy in /data/tools updated). Verified: B99 S3 queued → skipped 23 in <1 s;
+Whose Line refused; Police Squad! 6/6 found automatically (10–30 s windows — gag-heavy
+opening, frame-check before trusting). Tests: backend/tests/test_intro_detect.py.
 **IDEA (Matt OK'd planning it, 2026-12-22): auto-skip the FilmRise logo** instead of
 trimming files (trimming = rewriting ~0.7 TB on the 90%-full pool with the SMR drive, keyframe
 cut issues, and every speech-matched sub / resume point would shift). Plan: store a
@@ -221,7 +233,7 @@ because the pool's SMR drive (sdd) sat at 100% util with 0.7–12 s write waits 
 only ever been run for S1+S2). `find_intros.py 7 3` then `7 4 5 6 7 8` (nice 19, in the
 container; logs /data/intros/run-b99-s3.log, run-b99-s4to8.log): S3 23/23, S4 22, S5 22,
 S6 18, S7 13, S8 10 = 108/108 with an intro (18.9–19.8 s), no misses. The whole show now has
-it. Still OPEN: run detection automatically after scans add/replace episode files.
+it. (Auto-detection after scans: DONE 2026-12-22, see top.)
 **DONE 2026-12-21 (Matt: "when are you gonna fix this… every single time?", said go):**
 the FOCUS fix and BAKED-IN TruMotion are live in ADMS (adms_mcp.py backup
 `.bak-20261221-moviemode`, rebuilt detached ×2) + ELKO `front_app.ps1` (backup
