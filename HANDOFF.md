@@ -173,6 +173,12 @@ new S1+S2 files (44/45, pilot none; same times — same cut). Old intro json for
 **OPEN:** upgrades of SHOW files don't trigger a show scan → links break every time. Fix:
 have place_finished.py (or the media Claude) call `POST /api/scan?wait=false` after shows
 too, and run find_intros for the affected seasons after a scan replaces episode files.
+**IDEA (Matt OK'd planning it, 2026-12-22): auto-skip the FilmRise logo** instead of
+trimming files (trimming = rewriting ~0.7 TB on the 90%-full pool with the SMR drive, keyframe
+cut issues, and every speech-matched sub / resume point would shift). Plan: store a
+per-file "start at" (the logo window, ~0:00–0:12, found by plain find_intros on 21 without
+--after) and have the player start there when playing from the beginning. Backend /api/play
+field + one app build. Not started. Matt is saving for new HDDs first (finance Claude).
 **IN PROGRESS 2026-12-22: Skip Intro for MythBusters (show 21) — NOT done.** First plain run
 matched the **FilmRise logo at 0:00** (~12 s, identical on every file) instead of the theme
 → run stopped; its 34 bad intro jsons (ids 5141–5174) deleted (the id range 5140–5199 also
