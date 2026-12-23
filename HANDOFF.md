@@ -185,6 +185,37 @@ Per-show settings: `<data_dir>/intros/options.json` = {"3": common (Animaniacs g
 thin CLI wrapper (copy in /data/tools updated). Verified: B99 S3 queued → skipped 23 in <1 s;
 Whose Line refused; Police Squad! 6/6 found automatically (10–30 s windows — gag-heavy
 opening, frame-check before trusting). Tests: backend/tests/test_intro_detect.py.
+**2026-12-23 afternoon (Matt at work, "go" on the quick batch):**
+- **Frontend tests 14/14 pass** (d949fc7) — both failures were TEST problems, measured:
+  big_picture_back_test never mocked SharedPreferences, only advanced fake time while the
+  menu path does real I/O (settle() = frames + runAsync in turn), and left the app-lifetime
+  RemoteControl heartbeat running (RemoteControl.stop() at teardown); hdr_prefs_test assumed
+  a non-Windows/SDR host (now compares with displayHdrActive()). App code untouched.
+- **"7 removed" (Dec 12 scan): names NOT recoverable** (scan logs only a count; logs gone
+  with redeploys). Orphan trailer caches (7 movie ids with no movie row) built up over
+  months: Braveheart, Jurassic World: Rebirth, The Mask (re-added Oct 13 as id 1439), Star
+  Wars: The Mandalorian and Grogu, Spider-Man: Brand New Day, ids 125/126 (Jun, unnamed).
+  **Braveheart + Jurassic World: Rebirth are on NO disk and not on the SSD loss list — asked
+  Matt if deliberate.** Orphan subs folder 9054 (Avengers: Infinity War, empty). Suggest:
+  make the scanner log removed paths.
+- **"game→movie closed NASCinema" = Flutter ENGINE crash on GPU device loss**: ELKO's
+  Application log has APPCRASH/BEX64 in `flutter_windows.dll` at the same offset (fb44e9)
+  for NASCinema 0.9.0.81/.82/.84, and NASRadio (also Flutter) crashed in flutter_windows.dll
+  (c0000005/c000041d) at the same moments (Dec 21 04:27, 08:24). Known Flutter limitation:
+  a DXGI device-removed / display change can't be recovered (flutter/flutter#124194) →
+  white window or crash — same root cause as the old "white window after a swap". Options
+  (Matt to pick): close the app (when idle) before every mode swap and reopen after (ADMS
+  change + rebuild — ASK first), or evaluate the community `windows_gpu_recovery` plugin.
+- **ELKO streams via TAILSCALE, not the LAN**: Tailscale `RouteAll: true` (accept-routes)
+  → route to 192.168.0.248 = Tailscale (metric 5) over Ethernet (25); every movie goes
+  through WireGuard via the NAS subnet router. Fix = `tailscale set --accept-routes=false`
+  on ELKO (same lesson as FRAMEWORK-MINT, Nov 23) — asked Matt (ELKO would lose Tailscale
+  routes to other subnets, e.g. the shop's).
+- **Night shift for Skip Intro**: `apps/nascinema/night_intros.py` + TrueNAS cron job **10**
+  (01:15 PST, flock). Works through `data/intros/night_queue.txt` (MythBusters 2003–2014,
+  then Animaniacs 6–8) one season at a time; stops when any pool disk's write wait > 1 s
+  (sampled 5 s via `zpool iostat -vl`), after 05:30, or on errors; log `data/intros/night.log`.
+  Disk check tested live: sdd was at 4000 ms that afternoon → it would have stood down.
 **KILLED 2026-12-23 ~19:50 UTC (Matt: "kill the MythBusters thing right now. It's bogging
 down the entire NAS"):** the queued detection run (Animaniacs S1–8 + MythBusters 2003–2014,
 `wide`) was stopped — pkill fpcalc + `docker restart nascinema` (queue/worker are in-memory,
