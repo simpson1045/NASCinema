@@ -84,8 +84,15 @@ def attach(sio: socketio.AsyncServer) -> None:
             if p["sid"] == sid:
                 p["status"] = data if isinstance(data, dict) else {}
                 p["status_at"] = time.time()
-                _last[key] = {"name": p["name"], "status": p["status"],
-                              "at": p["status_at"], "gone_at": None}
+                if p["status"].get("state") in ("playing", "paused"):
+                    _last[key] = {"name": p["name"], "status": p["status"], "sid": sid,
+                                  "at": p["status_at"], "gone_at": None}
+                elif (_last.get(key) or {}).get("sid") == sid:
+                    # Stopped/idle in the SAME app session = the user ended it:
+                    # nothing to resume. (A relaunched app's first "idle" comes
+                    # from a NEW session and must not erase what was playing —
+                    # the first watchdog test lost the resume exactly that way.)
+                    _last.pop(key, None)
 
     @sio.event
     async def disconnect(sid):  # noqa: ANN001
