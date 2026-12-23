@@ -20,6 +20,8 @@ from sqlalchemy import func, select
 
 from .config import get_settings
 from .db import SessionLocal
+from .intro_detect import enqueue as enqueue_intros
+from .intro_detect import season_files
 from .metadata import get_season_metadata, get_show_metadata
 from .models import Episode, MediaFile, Season, Show
 from .probe import probe_file
@@ -369,6 +371,7 @@ async def scan_shows(stats: dict) -> None:
         return
     cache: dict = {}
     added: dict[int, list[int]] = defaultdict(list)  # episode id -> new file ids
+    changed: set[tuple[int, int]] = set()  # (show id, season) that got new files
 
     async with SessionLocal() as session:
         trackless = await _trackless_ids(session)
@@ -428,6 +431,7 @@ async def scan_shows(stats: dict) -> None:
                         session.add(mf)
                         await session.commit()
                         added[episode.id].append(mf.id)
+                        changed.add((show.id, episode.season_number))
                         stats["episodes_added"] += 1
                     except Exception as e:
                         await session.rollback()
@@ -465,3 +469,14 @@ async def scan_shows(stats: dict) -> None:
                                              .where(Episode.show_id == sh.id)):
                 await session.delete(sh)
         await session.commit()
+
+    # Skip Intro for the seasons that just got new or replaced episode files —
+    # in the background, one season at a time; files that already have intro
+    # times are left alone (2026-12-22: B99 S3 had no button because detection
+    # only ran when someone remembered to start it).
+    for show_id, season in sorted(changed):
+        try:
+            r = enqueue_intros(show_id, season, await season_files(show_id, season))
+        except Exception as e:  # never fail a scan over intro detection
+            r = f"failed: {e!r}"
+        stats.setdefault("intro_detect", {})[f"{show_id}/{season}"] = r

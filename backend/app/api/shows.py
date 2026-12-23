@@ -175,6 +175,33 @@ async def rematch(show_id: int, body: RematchReq) -> dict:
     return await rematch_show(show_id, body.tmdb_id, body.season_map)
 
 
+@router.post("/shows/{show_id}/intros")
+async def detect_intros(show_id: int, season: int | None = None, force: bool = False,
+                        session: AsyncSession = Depends(get_session)) -> dict:
+    """Queue Skip Intro detection for every season of a show (or one season).
+    Runs in the background, one season at a time, low priority; files that
+    already have intro times are skipped unless force. Per-show settings
+    (common / after / skip) come from <data_dir>/intros/options.json.
+    Progress: GET /api/intros/status, log: <data_dir>/intros/auto.log."""
+    from ..intro_detect import enqueue, season_files
+    if season is not None:
+        seasons = [season]
+    else:
+        seasons = sorted({n for (n,) in (await session.execute(
+            select(Episode.season_number).where(Episode.show_id == show_id).distinct())).all()})
+    if not seasons:
+        raise HTTPException(status_code=404, detail="No episodes for that show")
+    return {"show": show_id, "seasons": {
+        str(s): enqueue(show_id, s, await season_files(show_id, s), force) for s in seasons}}
+
+
+@router.get("/intros/status")
+async def intros_status() -> dict:
+    """What Skip Intro detection is doing: the season running, the queue, recent results."""
+    from ..intro_detect import queue_status
+    return queue_status()
+
+
 @router.get("/shows/{show_id}")
 async def get_show(show_id: int, session: AsyncSession = Depends(get_session)) -> dict:
     show = await _load_show(session, show_id)
