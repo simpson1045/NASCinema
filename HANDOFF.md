@@ -185,6 +185,13 @@ Per-show settings: `<data_dir>/intros/options.json` = {"3": common (Animaniacs g
 thin CLI wrapper (copy in /data/tools updated). Verified: B99 S3 queued → skipped 23 in <1 s;
 Whose Line refused; Police Squad! 6/6 found automatically (10–30 s windows — gag-heavy
 opening, frame-check before trusting). Tests: backend/tests/test_intro_detect.py.
+**KILLED 2026-12-23 ~19:50 UTC (Matt: "kill the MythBusters thing right now. It's bogging
+down the entire NAS"):** the queued detection run (Animaniacs S1–8 + MythBusters 2003–2014,
+`wide`) was stopped — pkill fpcalc + `docker restart nascinema` (queue/worker are in-memory,
+so the restart wiped them). sdd went from 1–10 s waits back to ms. How far it got: see
+data/intros/auto.log. `wide` fingerprints EVERY file of a season even to fill one gap, which
+on this pool (90% full, SMR sdd) is too much I/O. Do NOT re-queue whole shows; if resumed:
+Matt's OK first, one season at a time, when nobody is using the NAS.
 **DONE 2026-12-23 (Matt: "Go ahead", while at work): FilmRise logo auto-skip + whole-season
 detection.** Backend f112438 (deployed): intro_detect `logo` option → `logo_end()` finds a
 clip every file OPENS with (starts ≤1.5 s, 3–30 s) → `<file_id>.start.json`; `/api/play`
