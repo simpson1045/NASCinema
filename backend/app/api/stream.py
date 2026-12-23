@@ -80,6 +80,19 @@ def intro_for(file_id: int, data_dir: str | None = None) -> dict | None:
     return {"start": start, "end": end} if 0 <= start < end else None
 
 
+def start_for(file_id: int, data_dir: str | None = None) -> float:
+    """Where playback from the top should really begin (seconds): the end of a
+    distributor logo every episode opens with (MythBusters' FilmRise bumper),
+    from <data_dir>/intros/<file_id>.start.json (app/intro_detect.py). 0 = none."""
+    import json
+    p = Path(data_dir or get_settings().data_dir) / "intros" / f"{file_id}.start.json"
+    try:
+        s = float(json.loads(p.read_text("utf-8"))["start"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return 0.0
+    return s if 0 < s <= 60 else 0.0
+
+
 def _refuse_offline(path: str) -> None:
     """Fail at once for a file on an offline disk (settings.offline_dirs) —
     opening it would hang the request (and a worker) on the dead pool."""
@@ -151,6 +164,8 @@ async def play_decision(
         "resume_position": resume_position,
         "resume_subtitle": resume_subtitle,
         "intro": intro_for(file_id),
+        # Skip a distributor logo: start here when playing from the top (0 = none).
+        "start_at": start_for(file_id),
         "source": {
             "container": mf.container,
             "video_codec": mf.video_codec,

@@ -8,7 +8,7 @@ one-off runs and options the queue doesn't take (--only).
 
 Runs INSIDE the nascinema container:
   cd /srv/nascinema/backend && PYTHONPATH=$PWD python /data/tools/find_intros.py \
-      <show_id> <season> [<season> ...] [--only E1,E2] [--force] [--common] [--after N]
+      <show_id> <season> [<season> ...] [--only E1,E2] [--force] [--common] [--after N] [--wide] [--logo]
 
 Per-show defaults (common / after) come from <data_dir>/intros/options.json;
 --common / --after override them. Writes <data_dir>/intros/<file_id>.json.
@@ -33,12 +33,15 @@ async def main(argv: list[str]) -> None:
     opts = D.show_options(show_id)
     common = "--common" in argv or bool(opts.get("common"))
     after = float(argv[argv.index("--after") + 1]) if "--after" in argv else float(opts.get("after") or 0)
+    wide = "--wide" in argv or bool(opts.get("wide"))
+    logo = "--logo" in argv or bool(opts.get("logo"))
 
     for season in seasons:
         files = await D.season_files(show_id, season)
         print(f"== show {show_id} season {season}: {len(files)} files"
               f"{' (common)' if common else ''}{f' (after {after:g} s)' if after else ''}", flush=True)
         st = D.detect_season(files, force=force, common=common, after=after, only=only,
+                             wide=wide, logo=logo,
                              log=lambda m: print(m, flush=True))
         print(f"   done: {st}", flush=True)
 

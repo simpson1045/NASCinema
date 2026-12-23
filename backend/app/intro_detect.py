@@ -16,7 +16,11 @@ as Jellyfin's Intro Skipper).
 Per-show settings live in <data_dir>/intros/options.json (not in git — they're
 about Matt's library):
   {"3":  {"common": true},   # Animaniacs: keep the per-episode gag line OUT of the skip
-   "21": {"after": 15},      # MythBusters: ignore the FilmRise logo at 0:00
+   "21": {"after": 15,       # MythBusters: ignore the FilmRise logo at 0:00 ...
+          "logo": true,      # ... and save where it ends (<file_id>.start.json):
+                             #     the player starts there instead of 0:00
+          "wide": true},     # compare with EVERY episode of the season, not
+                             #     just neighbours (intro drifts; segment seasons)
    "50": {"skip": true}}     # Whose Line: nothing worth skipping
 
 Detection never touches the database (it runs on a worker thread; the app's
@@ -139,9 +143,28 @@ def pick_intro(hits: list[tuple[tuple[float, float], object]], common: bool):
     return found
 
 
+LOGO_WIN = 40.0     # seconds at the very start searched for a distributor logo
+LOGO_MIN, LOGO_MAX = 3.0, 30.0
+
+
+def logo_end(a: list[int], b: list[int]) -> float | None:
+    """The end (seconds) of a clip both files OPEN with at 0:00 — a distributor
+    logo like MythBusters' FilmRise bumper — or None. It must start within
+    1.5 s of the top in both files and run 3-30 s."""
+    n = int(LOGO_WIN / ITEM)
+    run = best_run(a[:n], b[:n])
+    if not run:
+        return None
+    items, s, e, shift = run
+    if s * ITEM > 1.5 or abs(shift) * ITEM > 1.5:
+        return None
+    end = (e + 1) * ITEM
+    return round(end, 2) if LOGO_MIN <= end - s * ITEM <= LOGO_MAX else None
+
+
 def detect_season(files: SeasonFiles, *, force: bool = False, common: bool = False,
-                  after: float = 0.0, only: set[int] | None = None,
-                  log: Callable[[str], None] = print) -> dict:
+                  after: float = 0.0, only: set[int] | None = None, wide: bool = False,
+                  logo: bool = False, log: Callable[[str], None] = print) -> dict:
     """Write intros/<file_id>.json for every episode file of one season that
     doesn't have one yet (all of them with force). Partners = the first file of
     the episodes 1 and 2 either side. after: ignore that many seconds at the
@@ -168,9 +191,30 @@ def detect_season(files: SeasonFiles, *, force: bool = False, common: bool = Fal
     for k, (en, fids) in enumerate(eps):
         if only and en not in only:
             continue
-        partners = [eps[j][1][0] for j in (k + 1, k - 1, k + 2, k - 2) if 0 <= j < len(eps)]
+        if wide:  # every other episode: segment-split seasons, shows whose intro drifts
+            partners = [eps[j][1][0] for j in range(len(eps)) if j != k]
+        else:
+            partners = [eps[j][1][0] for j in (k + 1, k - 1, k + 2, k - 2) if 0 <= j < len(eps)]
         for fid in fids:
             dest = out / f"{fid}.json"
+            logo_dest = out / f"{fid}.start.json"
+            need_logo = logo and (force or not logo_dest.exists())
+            if need_logo:
+                ends = []
+                for other in partners[:4]:
+                    try:
+                        e = logo_end(fp(fid), fp(other))
+                    except Exception:
+                        continue
+                    if e:
+                        ends.append((e, other))
+                if ends:
+                    e, other = max(ends)
+                    logo_dest.write_text(json.dumps({
+                        "start": e, "method": "logo", "pair": other, "episode": en,
+                        "made": time.strftime("%Y-%m-%dT%H:%M:%S")}), "utf-8")
+                    stats["logo"] = stats.get("logo", 0) + 1
+                    log(f"E{en} ({fid}): logo 0:00 -> {e:.2f} s, playback will start there")
             if dest.exists() and not force:
                 stats["skipped"] += 1
                 continue
@@ -262,7 +306,9 @@ def _run() -> None:
         _log_line(f"== show {show_id} season {season}: {len(files)} files {opts or ''}")
         try:
             st = detect_season(files, force=force, common=bool(opts.get("common")),
-                               after=float(opts.get("after") or 0), log=_log_line)
+                               after=float(opts.get("after") or 0),
+                               wide=bool(opts.get("wide")), logo=bool(opts.get("logo")),
+                               log=_log_line)
             _log_line(f"   done: {st}")
             state["done"] = (state["done"] + [{"show": show_id, "season": season, **st}])[-20:]
         except Exception as e:  # never kill the worker over one season
