@@ -195,8 +195,8 @@ opening, frame-check before trusting). Tests: backend/tests/test_intro_detect.py
   with redeploys). Orphan trailer caches (7 movie ids with no movie row) built up over
   months: Braveheart, Jurassic World: Rebirth, The Mask (re-added Oct 13 as id 1439), Star
   Wars: The Mandalorian and Grogu, Spider-Man: Brand New Day, ids 125/126 (Jun, unnamed).
-  **Braveheart + Jurassic World: Rebirth are on NO disk and not on the SSD loss list — asked
-  Matt if deliberate.** Orphan subs folder 9054 (Avengers: Infinity War, empty). Suggest:
+  Braveheart + Jurassic World: Rebirth: NOT lost — Matt moved them to ALPINE
+  `D:\Movies Archive\` to make room on the pool (not a NASCinema library folder). Orphan subs folder 9054 (Avengers: Infinity War, empty). Suggest:
   make the scanner log removed paths.
 - **"game→movie closed NASCinema" = Flutter ENGINE crash on GPU device loss**: ELKO's
   Application log has APPCRASH/BEX64 in `flutter_windows.dll` at the same offset (fb44e9)
