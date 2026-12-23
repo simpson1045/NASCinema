@@ -185,12 +185,26 @@ Per-show settings: `<data_dir>/intros/options.json` = {"3": common (Animaniacs g
 thin CLI wrapper (copy in /data/tools updated). Verified: B99 S3 queued → skipped 23 in <1 s;
 Whose Line refused; Police Squad! 6/6 found automatically (10–30 s windows — gag-heavy
 opening, frame-check before trusting). Tests: backend/tests/test_intro_detect.py.
-**IDEA (Matt OK'd planning it, 2026-12-22): auto-skip the FilmRise logo** instead of
-trimming files (trimming = rewriting ~0.7 TB on the 90%-full pool with the SMR drive, keyframe
-cut issues, and every speech-matched sub / resume point would shift). Plan: store a
-per-file "start at" (the logo window, ~0:00–0:12, found by plain find_intros on 21 without
---after) and have the player start there when playing from the beginning. Backend /api/play
-field + one app build. Not started. Matt is saving for new HDDs first (finance Claude).
+**DONE 2026-12-23 (Matt: "Go ahead", while at work): FilmRise logo auto-skip + whole-season
+detection.** Backend f112438 (deployed): intro_detect `logo` option → `logo_end()` finds a
+clip every file OPENS with (starts ≤1.5 s, 3–30 s) → `<file_id>.start.json`; `/api/play`
+returns `start_at` (0 = none). `wide` option compares each episode with EVERY episode of the
+season (segment-split Animaniacs reboot; MythBusters' drifting intro). options.json now
+{"3": common+wide, "21": after 15 + logo + wide, "23": common, "50": skip}. App **b85
+(74482a6) INSTALLED on ELKO** (backup C:\NASCinema\renderer.bak-b84): `_pastLogo()` — a start
+inside [0, start_at) begins at start_at for fresh play, "start over", the non-Windows resume
+seek and the Up Next in-place handoff (was hard-coded 0); later resume points and version
+switches untouched. Relaunched with NASCinemaLaunch only (not movie mode — TV/Denon stayed
+off), server shows "App: connected". Queued (POST /api/shows/3/intros and /21/intros) at
+~19:20 UTC: Animaniacs S1–S8 then MythBusters 2003–2014 — check `GET /api/intros/status` /
+data/intros/auto.log, then FRAME-CHECK MythBusters samples (and a few start_at values).
+Notes: (1) the deploy stalled ~150 s: the old uvicorn waited on ELKO's home-screen trailer
+connections, and the new one sat in `D` state (ZFS wait) while sdd had 10 s write waits —
+not a code fault. (2) ELKO's requests reach the NAS from its TAILSCALE IP (100.86.35.59)
+even though server_url is the LAN IP → ELKO probably routes 192.168.0.0/24 via the NAS
+subnet router (accept-routes) — untested; check if streaming ever acts up. (3) Two Flutter
+tests already FAIL on main without b85's changes (verified by stash): big_picture_back_test
+("Back on home opens the menu…") and hdr_prefs_test ("HDR trailers default to Auto…").
 **IN PROGRESS 2026-12-22: Skip Intro for MythBusters (show 21) — NOT done.** First plain run
 matched the **FilmRise logo at 0:00** (~12 s, identical on every file) instead of the theme
 → run stopped; its 34 bad intro jsons (ids 5141–5174) deleted (the id range 5140–5199 also
