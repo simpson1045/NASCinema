@@ -185,6 +185,38 @@ Per-show settings: `<data_dir>/intros/options.json` = {"3": common (Animaniacs g
 thin CLI wrapper (copy in /data/tools updated). Verified: B99 S3 queued → skipped 23 in <1 s;
 Whose Line refused; Police Squad! 6/6 found automatically (10–30 s windows — gag-heavy
 opening, frame-check before trusting). Tests: backend/tests/test_intro_detect.py.
+**DONE 2026-12-23: crash/freeze-proofing NASCinema on ELKO (Matt: "NASCinema should not be
+causing ANY crashes whatsoever").** Measured first:
+- GPU driver restart with the app idle on HOME → **crash**: ucrtbase.dll 0xc0000409 (Flutter's
+  fatal-log abort() → fail-fast). With a movie PLAYING → the app survives but its window
+  **freezes grey** (audio/mpv keep going). Plain display switch: inconclusive (TV/Denon off =
+  no screens to switch to) — re-test with the room on.
+- Research (background agent, sourced): NO Flutter release recovers from GPU device loss on
+  Windows (flutter#124194 open since 2023, #198615 Dec 2026 white window, #198127 dup);
+  Impeller (default since 3.47) still runs on ANGLE/D3D11, same behaviour; Skia too. The
+  community `windows_gpu_recovery` plugin (v0.1.0, unmaintained) only catches ACCESS
+  VIOLATIONS — a fail-fast 0xc0000409 can't be caught by any handler. Realistic fix =
+  relaunch + resume. Worth doing later: Flutter 3.47.1 → latest 3.47.x (3.47.2 fixed "external
+  textures on Windows can crash", maybe media_kit-related) and WER LocalDumps for
+  nascinema.exe to see what calls abort().
+- **Backend 9ea1e1a:** `_last` remembers each player's last PLAYING/PAUSED status across
+  disconnects (idle from the same socket session clears it; a relaunched app's first idle
+  doesn't); `POST /api/remote/players/{p}/resume_last` waits for the app to reconnect, writes
+  the last position −3 s as the resume point, replays that movie/episode file, re-pauses.
+- **ELKO watchdog** (repo copy `tools/elko/nascinema-watchdog.ps1`, bec131a): installed at
+  `C:\NASCinema\watchdog\`, scheduled task "NASCinema Watchdog" (at logon, matth, conhost
+  --headless), log `watchdog.log`, remote token `remote_token.txt` (ACL matth:R).
+  (1) app gone + Application Error 1000 for nascinema.exe → relaunch → front → resume_last;
+  (2) GPU `DEVPKEY_Device_LastArrivalDate` changed while the (older) app is still alive 8 s
+  later = frozen window → restart → resume. Normal quit / Stop-Process = no 1000 event = left
+  closed. Max 3 relaunches / 10 min. Gotchas: a `Global\` mutex needs elevation (use
+  `Local\`); PS 5.1 reads BOM-less UTF-8 as ANSI → em dashes broke parsing (keep it ASCII).
+  LIVE-TESTED: Wild Hogs at 6:07 → driver restart → restarted + resumed at 6:07 in ~14 s,
+  picture confirmed by screenshot; intentional close → stayed closed. Wild Hogs progress reset
+  to 0 afterwards.
+- Next (needs Matt): with the watchdog in place, ADMS's picture-check no longer needs to close
+  NASCinema before a driver restart (and could fix the paused case too) — ADMS change +
+  rebuild = ask first.
 **2026-12-23 afternoon (Matt at work, "go" on the quick batch):**
 - **Frontend tests 14/14 pass** (d949fc7) — both failures were TEST problems, measured:
   big_picture_back_test never mocked SharedPreferences, only advanced fake time while the
