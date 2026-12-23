@@ -243,10 +243,23 @@ prints `app in front: True/False (tries N, esc N)` (tested: Start menu open → 
 `_cinema_ready` (launch/play/resume_show) now ALWAYS runs it (also when the app was already
 open — it used to skip) and reports `App: in front ✅` or a ⚠️ line; then `_cinema_trumotion`:
 after a real game→movie swap the popup is ALWAYS sent, last; with no swap it reads HDMI_2's
-label (`tv/getExternalInputList`) and only pops it if the label isn't "Denon AVR". Still
-OPEN from the plan below: the SSINFSIGRES picture check + automatic close→recover→movie
-escalation (and the "game→movie killed the app" bug). Note: `_cinema_ready` still runs
-reload_audio after a swap when something is playing/paused — the Dec 13 black-screen trigger.
+label (`tv/getExternalInputList`) and only pops it if the label isn't "Denon AVR".
+**DONE 2026-12-23 (Matt: "Yes please", + "Music and Game modes should get the same
+treatment, minus the TruMotion"): PICTURE CHECK + AUTO-FIX in every mode switch** (ADMS
+backup `adms_mcp.py.bak-20261223-picture`, rebuilt detached). `_room_picture()` polls Denon
+`SSINFSIGRES ?` for the input format (≤25 s; '' = '---' no video; None = Denon didn't answer
+→ never act on a guess). `house_elko` movie/music/game end with `_elko_picture_check`: no
+picture → if NASCinema is playing/paused: "NOT FIXED", asks Matt (never closes it); else
+close NASCinema → `_elko_recover()` (NVIDIA driver restart) → redo the mode → check again →
+"STILL no video" points at the Denon power-cord pull (Oct 3) / ELKO reboot. Game mode
+bypasses the Denon, so its only witness is ELKO's own "LG TV lit" report (weaker; the C2
+refused webOS queries that night, so no TV-side signal check yet). `_cinema_ready`: when
+movie mode is "already set" it now checks the picture too (8 s) and redoes movie mode if
+none; the automatic reload_audio after a swap is REMOVED (Dec 13 black-screen trigger) —
+it just says "if there's no sound, say so". Tested in-process with fakes (5 scenarios) and
+LIVE 2026-12-23 08:45: Denon+TV were off → woke → "already set" → no video → driver
+restart → redo → ✅ 4K24 → app in front → TruMotion popup. (Claude's check woke the room
+unasked — expected it on.) Still open: the "game→movie killed the app" bug.
 **DECIDED 2026-12-20 (Matt):** movie mode = option 1 — switch → verify SSINFSIGRES → only if
 no picture: close app (spot saved) → recover → movie → verify → reopen + FOCUS; the
 sledgehammer stays available on demand. **Bake the TruMotion popup into every movie-mode
