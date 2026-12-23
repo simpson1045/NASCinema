@@ -18,6 +18,7 @@ How it fits together:
 
 from __future__ import annotations
 
+import asyncio
 import hmac
 import re
 import time
@@ -55,6 +56,10 @@ router = APIRouter(prefix="/api/remote", tags=["remote"], dependencies=[Depends(
 
 _sio: socketio.AsyncServer | None = None
 _players: dict[str, dict] = {}  # lower-case name -> {name, sid, version, since, status, status_at}
+# The last status each player reported, KEPT after it disconnects, so a
+# renderer that crashed can be put back where it was (resume_last; the ELKO
+# watchdog calls it after relaunching the app — 2026-12-23).
+_last: dict[str, dict] = {}     # lower-case name -> {name, status, at, gone_at}
 
 
 def attach(sio: socketio.AsyncServer) -> None:
@@ -75,15 +80,19 @@ def attach(sio: socketio.AsyncServer) -> None:
 
     @sio.on("player_status")
     async def player_status(sid, data):  # noqa: ANN001
-        for p in _players.values():
+        for key, p in _players.items():
             if p["sid"] == sid:
                 p["status"] = data if isinstance(data, dict) else {}
                 p["status_at"] = time.time()
+                _last[key] = {"name": p["name"], "status": p["status"],
+                              "at": p["status_at"], "gone_at": None}
 
     @sio.event
     async def disconnect(sid):  # noqa: ANN001
         for key in [k for k, p in _players.items() if p["sid"] == sid]:
             del _players[key]
+            if key in _last:
+                _last[key]["gone_at"] = time.time()
 
 
 def _player(name: str) -> dict:
@@ -332,6 +341,67 @@ class CommandReq(BaseModel):
     minutes: float | None = None
     after_current: bool = False
     cancel: bool = False
+
+
+@router.post("/players/{player}/resume_last")
+async def resume_last(player: str, max_age: float = 900, wait: float = 90,
+                      session: AsyncSession = Depends(get_session)) -> dict:
+    """Put back what a renderer was playing before its app died (the ELKO
+    watchdog calls this right after relaunching NASCinema after a crash):
+    same file, at the last reported position (the app's own periodic save can
+    lag a few seconds), paused again if it was paused. Does nothing when
+    nothing was playing, the last status is older than max_age seconds, or
+    something is already playing (someone restarted it by hand)."""
+    key = player.strip().lower()
+    last = _last.get(key) or next((v for k, v in _last.items() if key and key in k), None)
+    st = (last or {}).get("status") or {}
+    if not last or st.get("state") not in ("playing", "paused") or not st.get("file_id"):
+        return {"ok": True, "resumed": False, "reason": "nothing was playing"}
+    age = time.time() - last["at"]
+    if age > max_age:
+        return {"ok": True, "resumed": False, "reason": f"last status is {age:.0f} s old"}
+    t0 = time.time()
+    while True:  # wait for the relaunched app to reconnect
+        try:
+            _player(last["name"])
+            break
+        except HTTPException:
+            if time.time() - t0 > wait:
+                return {"ok": False, "resumed": False,
+                        "reason": f"{last['name']} didn't reconnect within {wait:.0f} s"}
+            await asyncio.sleep(2)
+    if _busy(last["name"]):
+        return {"ok": True, "resumed": False, "reason": "something is already playing"}
+    fid = int(st["file_id"])
+    mf = await session.get(MediaFile, fid)
+    if mf is None:
+        return {"ok": False, "resumed": False, "reason": f"file {fid} no longer exists"}
+    pos = max(0.0, float(st.get("position") or 0) - 3)
+    row = await session.scalar(select(WatchProgress).where(WatchProgress.media_file_id == fid))
+    if row is None:
+        row = WatchProgress(media_file_id=fid)
+        session.add(row)
+    row.position_seconds = pos  # resume exactly where it died (subtitle choice kept)
+    await session.commit()
+    if mf.movie_id:
+        reply = await _send(last["name"], "play_movie", timeout=45, movie_id=mf.movie_id,
+                            file_id=fid, from_start=False)
+    elif mf.episode_id:
+        ep = await session.get(Episode, mf.episode_id)
+        reply = await _send(last["name"], "play_episode", timeout=45, show_id=ep.show_id,
+                            episode_id=ep.id, from_start=False)
+    else:
+        return {"ok": False, "resumed": False, "reason": "not a movie or episode file"}
+    paused = False
+    if reply.get("ok") and st.get("state") == "paused":
+        try:
+            await _send(last["name"], "pause")
+            paused = True
+        except HTTPException:
+            pass
+    _last.pop(key, None)  # never resume the same thing twice
+    return {"ok": bool(reply.get("ok")), "resumed": bool(reply.get("ok")),
+            "title": st.get("title"), "position": round(pos), "paused": paused, "reply": reply}
 
 
 _ACTIONS = {"pause", "resume", "toggle", "stop", "seek", "tracks", "set_track",
