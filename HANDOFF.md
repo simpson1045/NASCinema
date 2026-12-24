@@ -185,6 +185,13 @@ Per-show settings: `<data_dir>/intros/options.json` = {"3": common (Animaniacs g
 thin CLI wrapper (copy in /data/tools updated). Verified: B99 S3 queued → skipped 23 in <1 s;
 Whose Line refused; Police Squad! 6/6 found automatically (10–30 s windows — gag-heavy
 opening, frame-check before trusting). Tests: backend/tests/test_intro_detect.py.
+**DONE 2026-12-23 evening: display-switch test with the room ON (Matt home, OK'd) - ALL PASSED.**
+NASCinema pid 32260 (up since 14:28) survived every switch, no Event 1000, watchdog never fired:
+idle game->movie->game (screenshots animating, Denon 4K24 in movie), then Wild Hogs PAUSED game->movie
+(paused frame shown, not grey; unpaused muted -> frames moving). So a plain mode switch does NOT kill or
+freeze the app; only a GPU driver restart does (watchdog covers that). Wild Hogs stopped + marked
+unwatched, Denon unmuted afterwards.
+
 **DONE 2026-12-23 15:20: movie-mode picture fix no longer closes NASCinema (ADMS, Matt OK'd + rebuild OK'd).**
 `_elko_picture_check` in ADMS adms_mcp.py (backup `.bak-20261223-watchdog`): when the Denon sees no video
 it now restarts ELKO's NVIDIA driver WITHOUT closing NASCinema first, and playing/paused no longer blocks
