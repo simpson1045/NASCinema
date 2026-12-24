@@ -185,6 +185,14 @@ Per-show settings: `<data_dir>/intros/options.json` = {"3": common (Animaniacs g
 thin CLI wrapper (copy in /data/tools updated). Verified: B99 S3 queued → skipped 23 in <1 s;
 Whose Line refused; Police Squad! 6/6 found automatically (10–30 s windows — gag-heavy
 opening, frame-check before trusting). Tests: backend/tests/test_intro_detect.py.
+**IN PROGRESS 2026-12-23 evening: b86 = Flutter 3.47.1 -> 3.47.9 (Matt OK'd).** release.yml pin only
+(+ pubspec 0.9.0+86, CHANGELOG line). Why: 3.47.6 "Windows production apps hang" fix (flutter#192513),
+3.47.2 external-texture paint crash on Windows (#190774). 3.47.8/.9 not in the Flutter changelog yet;
+3.50.4 is current stable but we stayed on the 3.47 patch line. ALPINE's local Flutter is still 3.44.1
+(builds are GitHub-only). Tag v0.9.0-b86 pushed, Actions run 51503675991. Next: deploy.sh --release
+v0.9.0-b86 on NASHOST, install on ELKO ONLY after Matt finishes watching (he's on B99), then WER
+LocalDumps for nascinema.exe on ELKO (also after he's done).
+
 **DONE 2026-12-23 evening: display-switch test with the room ON (Matt home, OK'd) - ALL PASSED.**
 NASCinema pid 32260 (up since 14:28) survived every switch, no Event 1000, watchdog never fired:
 idle game->movie->game (screenshots animating, Denon 4K24 in movie), then Wild Hogs PAUSED game->movie
