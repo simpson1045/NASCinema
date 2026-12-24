@@ -3,6 +3,7 @@
 The in-app updater shows the newest `## ` section below. Newest on top.
 
 ## 0.9.0 - 2026-09-26
+- **Sturdier on Windows:** built with the newest Flutter fix release (3.47.9), which fixes Windows apps that could hang and a crash while drawing video on Windows.
 - **No more FilmRise logo:** MythBusters (and any show that opens every episode with the same distributor logo) now starts right after it — when you press Play, choose Start Over, or the next episode rolls on by itself. Resuming partway through works exactly as before.
 - **Skip Intro:** when a show's theme song starts, a little **Skip Intro** box with the green **A** button pops up in the lower right. Press **A** to jump right past it, or just keep watching and it goes away by itself. Intros are found by listening for the part every episode shares, so it works for shows as their seasons are analyzed (Brooklyn Nine-Nine first).
 - **Finished episodes start from the top:** picking an episode that already played to the end now starts it from the beginning instead of opening on the end credits and jumping to Up Next.

@@ -49,7 +49,7 @@ permissions:
   contents: write
 
 env:
-  FLUTTER_VERSION: "3.47.1"
+  FLUTTER_VERSION: "3.47.9"
   TAG: ${{ github.event.inputs.tag || github.ref_name }}
 
 concurrency:
