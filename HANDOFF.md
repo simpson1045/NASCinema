@@ -185,7 +185,14 @@ Per-show settings: `<data_dir>/intros/options.json` = {"3": common (Animaniacs g
 thin CLI wrapper (copy in /data/tools updated). Verified: B99 S3 queued → skipped 23 in <1 s;
 Whose Line refused; Police Squad! 6/6 found automatically (10–30 s windows — gag-heavy
 opening, frame-check before trusting). Tests: backend/tests/test_intro_detect.py.
-**b86 BUILT + PUBLISHED 2026-12-23 19:58 (Actions success; NAS updater offers windows build 86); ELKO install + WER still pending until Matt's done watching. b86 = Flutter 3.47.1 -> 3.47.9 (Matt OK'd).** release.yml pin only
+**b86 INSTALLED ON ELKO 2026-12-24 7:54 PM (Matt asked; he skipped the update box by accident).**
+Manual install like the app's updater: /api/update/download/windows (37,302,306 B) -> robocopy over
+C:\NASCinema\renderer; backup of b85 = C:\NASCinema\renderer-b85-backup (107 files). flutter_windows.dll
+21,273,088 B (Aug 19) -> 21,289,472 B (Oct 29). Relaunched, in front, responding, no crash event.
+WER LocalDumps ON for nascinema.exe: minidumps (DumpType 1), max 10, C:\NASCinema\crashdumps.
+FOLLOW-UP: the update box shows the WHOLE 0.9.0 changelog (a wall of text Matt skipped past) - show only
+what's new since the installed build.
+(History: b86 = Flutter 3.47.1 -> 3.47.9, Matt OK'd.) release.yml pin only
 (+ pubspec 0.9.0+86, CHANGELOG line). Why: 3.47.6 "Windows production apps hang" fix (flutter#192513),
 3.47.2 external-texture paint crash on Windows (#190774). 3.47.8/.9 not in the Flutter changelog yet;
 3.50.4 is current stable but we stayed on the 3.47 patch line. ALPINE's local Flutter is still 3.44.1
