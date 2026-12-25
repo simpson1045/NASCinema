@@ -185,6 +185,13 @@ Per-show settings: `<data_dir>/intros/options.json` = {"3": common (Animaniacs g
 thin CLI wrapper (copy in /data/tools updated). Verified: B99 S3 queued → skipped 23 in <1 s;
 Whose Line refused; Police Squad! 6/6 found automatically (10–30 s windows — gag-heavy
 opening, frame-check before trusting). Tests: backend/tests/test_intro_detect.py.
+**WORKED FOR REAL 2026-12-24 11:27 PM: movie-mode no-picture fix + watchdog, end to end.** Room was off,
+house_cinema launch -> Denon saw no video -> driver restart WITHOUT closing NASCinema -> app froze (b86 too,
+as expected: no Flutter fix for GPU loss) -> watchdog relaunched + front in 15 s ("NASCinema back up") ->
+Denon 4K24. 0 crash events, 0 dumps. Also happened 5:40 PM (app wasn't open then). PATTERN: twice today the
+Denon saw NO video on the first movie-mode check after the room had been off - worth a look later (maybe
+wait longer for the HDMI handshake before calling it "no video").
+
 **b86 INSTALLED ON ELKO 2026-12-24 7:54 PM (Matt asked; he skipped the update box by accident).**
 Manual install like the app's updater: /api/update/download/windows (37,302,306 B) -> robocopy over
 C:\NASCinema\renderer; backup of b85 = C:\NASCinema\renderer-b85-backup (107 files). flutter_windows.dll
