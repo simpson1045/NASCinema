@@ -9,6 +9,9 @@
 #      running and the app is still alive 8 s later -> restart it, same resume.
 #   Vanished with NO crash logged = a normal quit / intentional close -> left closed.
 #   At most 3 relaunches per 10 minutes (no loops).
+#   After a GPU restart the relaunch WAITS until the displays + audio endpoints stop
+#   changing (2026-12-24: relaunching mid movie-mode redo left mpv's spdif output on a
+#   half-rebuilt HDMI audio endpoint = no sound until the app was reopened).
 # Resume = POST /api/remote/players/ELKO/resume_last (the server remembers the
 # last file + position + paused state). Runs hidden in matth's desktop session
 # (scheduled task "NASCinema Watchdog", at logon). Log: C:\NASCinema\watchdog\watchdog.log
@@ -36,6 +39,35 @@ function GpuStart {
     try { return (Get-PnpDeviceProperty -InstanceId $gpuId -KeyName 'DEVPKEY_Device_LastArrivalDate' -ErrorAction Stop).Data }
     catch { return $null }
 }
+# What "the room's wiring" looks like right now: audio endpoints (the Denon's HDMI
+# endpoint comes and goes with display changes), the NVIDIA mode (60 Hz safe mirror ->
+# 23.976 Hz movie), and the GPU's last start. WMI/PnP are re-queried every call.
+function Signature {
+    $ep = (Get-PnpDevice -Class AudioEndpoint -PresentOnly -ErrorAction SilentlyContinue |
+           Sort-Object FriendlyName | ForEach-Object { "$($_.Status):$($_.FriendlyName)" }) -join '|'
+    $vc = (Get-CimInstance Win32_VideoController -ErrorAction SilentlyContinue |
+           Where-Object { $_.Name -match 'NVIDIA' } | ForEach-Object {
+               "$($_.CurrentHorizontalResolution)x$($_.CurrentVerticalResolution)@$($_.CurrentRefreshRate)" }) -join '|'
+    return "$ep / $vc / $(GpuStart)"
+}
+
+# After a GPU restart, wait until it's at least 30 s old AND nothing has changed for
+# 20 s (movie mode's redo after a driver restart takes about a minute). Max 3 min.
+function WaitSettled {
+    $gpu = GpuStart
+    if (-not $gpu -or ((Get-Date) - $gpu).TotalMinutes -gt 5) { return }
+    $start = Get-Date; $last = Signature; $changed = Get-Date; $changes = 0
+    while ($true) {
+        Start-Sleep -Seconds 2
+        $sig = Signature
+        if ($sig -ne $last) { $last = $sig; $changed = Get-Date; $changes++ }
+        $now = Get-Date; $g = GpuStart; if (-not $g) { $g = $gpu }
+        if ((($now - $g).TotalSeconds -ge 30) -and (($now - $changed).TotalSeconds -ge 20)) { break }
+        if (($now - $start).TotalSeconds -ge 180) { Log "   still changing after 3 min - relaunching anyway"; break }
+    }
+    Log ("   waited {0:N0} s for the displays/audio to settle ({1} change(s) seen): {2}" -f ((Get-Date) - $start).TotalSeconds, $changes, $last)
+}
+
 $restarts = New-Object System.Collections.Generic.List[datetime]
 
 function Relaunch($why) {
@@ -44,7 +76,9 @@ function Relaunch($why) {
     if ($restarts.Count -ge 3) { Log "$why - NOT relaunching: already 3 relaunches in 10 min"; return }
     $restarts.Add($now)
     Log "$why - relaunching NASCinema"
-    Start-ScheduledTask -TaskName 'NASCinemaLaunch'
+    WaitSettled
+    if (Get-Process nascinema -ErrorAction SilentlyContinue) { Log "   someone already reopened it - not starting a second copy (still resuming)" }
+    else { Start-ScheduledTask -TaskName 'NASCinemaLaunch' }
     $up = $false
     for ($i = 0; $i -lt 30 -and -not $up; $i++) { Start-Sleep -Seconds 2; $up = [bool](Get-Process nascinema -ErrorAction SilentlyContinue) }
     if (-not $up) { Log "   relaunch FAILED: the app didn't start within 60 s"; return }

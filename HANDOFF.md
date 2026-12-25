@@ -190,7 +190,14 @@ NASCinema (23:27:05) WHILE _elko_picture_check was still redoing movie mode, so 
 WASAPI/spdif output on the half-rebuilt HDMI audio endpoint: app said spdif-ac3, Denon said STEREO/silence.
 Fixed live (Matt OK'd): pause (1:14) -> Stop-Process -> house_cinema resume_show S4E2 -> Denon DD+ (SSINFAISSIG 03),
 picture 4K24 held. Did NOT use reload_audio (blacked out the picture twice 12/13).
-TODO tomorrow: watchdog must wait for the display/audio to settle before relaunching (e.g. a NO-RELAUNCH flag
+FIXED 11:33 PM same night (Matt: "Fix it now?"): watchdog WaitSettled - after a GPU restart it relaunches only
+once the GPU restart is >=30 s old AND the signature (audio endpoints + NVIDIA res@Hz + GPU start) has been
+unchanged 20 s (max 3 min); if ADMS already reopened the app it skips the launch but still fronts + resumes.
+Deployed to ELKO (backup nascinema-watchdog.ps1.bak-20261224), parse 0 errors, pure ASCII, Signature tested
+live (586 ms). NOT yet exercised by a real driver restart (that interrupts playback) - test with the room ON
+and Matt's OK. Possible side effect: ADMS picture check's 80 s "NASCinema back up" wait may now say "not back
+yet" if the settle takes longer - check the message on the first real run.
+(Original TODO: watchdog must wait for the display/audio to settle before relaunching (e.g. a NO-RELAUNCH flag
 file ADMS writes during _elko_picture_check / house_elko and clears after, or wait for the Denon HDMI audio
 endpoint to be stable) - then re-test with the room ON.
 
