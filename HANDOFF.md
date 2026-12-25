@@ -185,6 +185,15 @@ Per-show settings: `<data_dir>/intros/options.json` = {"3": common (Animaniacs g
 thin CLI wrapper (copy in /data/tools updated). Verified: B99 S3 queued → skipped 23 in <1 s;
 Whose Line refused; Police Squad! 6/6 found automatically (10–30 s windows — gag-heavy
 opening, frame-check before trusting). Tests: backend/tests/test_intro_detect.py.
+**BUG FOUND 2026-12-24 ~11:35 PM: NO AUDIO after the 11:27 watchdog relaunch.** The watchdog reopened
+NASCinema (23:27:05) WHILE _elko_picture_check was still redoing movie mode, so mpv opened its exclusive
+WASAPI/spdif output on the half-rebuilt HDMI audio endpoint: app said spdif-ac3, Denon said STEREO/silence.
+Fixed live (Matt OK'd): pause (1:14) -> Stop-Process -> house_cinema resume_show S4E2 -> Denon DD+ (SSINFAISSIG 03),
+picture 4K24 held. Did NOT use reload_audio (blacked out the picture twice 12/13).
+TODO tomorrow: watchdog must wait for the display/audio to settle before relaunching (e.g. a NO-RELAUNCH flag
+file ADMS writes during _elko_picture_check / house_elko and clears after, or wait for the Denon HDMI audio
+endpoint to be stable) - then re-test with the room ON.
+
 **WORKED FOR REAL 2026-12-24 11:27 PM: movie-mode no-picture fix + watchdog, end to end.** Room was off,
 house_cinema launch -> Denon saw no video -> driver restart WITHOUT closing NASCinema -> app froze (b86 too,
 as expected: no Flutter fix for GPU loss) -> watchdog relaunched + front in 15 s ("NASCinema back up") ->
