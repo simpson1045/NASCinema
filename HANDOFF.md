@@ -185,6 +185,28 @@ Per-show settings: `<data_dir>/intros/options.json` = {"3": common (Animaniacs g
 thin CLI wrapper (copy in /data/tools updated). Verified: B99 S3 queued → skipped 23 in <1 s;
 Whose Line refused; Police Squad! 6/6 found automatically (10–30 s windows — gag-heavy
 opening, frame-check before trusting). Tests: backend/tests/test_intro_detect.py.
+**2026-12-26 afternoon (Matt on the Roku, NASCinema idle):**
+- **#2 DONE in code, b87 building:** friendlier update box (library_screen.dart UpdateDialog rewrite +
+  services/update_notes.dart): headline, build + size, only unseen What's-new lines (headline + first
+  sentence; newest 3 + "N more" when nothing stored), "closes, updates, reopens ~1 min", Update now (A,
+  focus ring) / Not now. Seen keys in shared prefs `update_seen_notes` (marked on install + whenever up to
+  date). 22/22 frontend tests; test_preview/ renders build/preview/*.png with real fonts (run with
+  --dart-define=FONT_DIR=<flutter>/bin/cache/artifacts/material_fonts). NOTE: b86 shows the OLD box for b87;
+  the new box first appears for b88.
+- **#4 READY, NOT LIVE (Matt: "don't restart ADMS yet"):** ADMS _cinema_ready: "movie mode already set" +
+  Denon no video -> full game->15 s->movie re-handshake instead of re-running "movie" (a no-op that always
+  fell through to the driver restart). Driver restart stays as the fallback inside house_elko's picture
+  check. Backup adms_mcp.py.bak-20261226-fullswap. Needs the ADMS rebuild WITH Matt's OK.
+- **#3 Skip Intro night shift (12/25 01:15-01:37):** queue emptied; MythBusters 2006-2014 = 24 new
+  chromaprint intros + ~109 logo starts. Frame check of 3: 1 right (theme ending on the logo), 1 partial
+  (logo + chalkboard title only), 1 WRONG (skips the "coming up" teaser). Matt: MythBusters episodes all
+  differ - he wasn't sure how to handle it. Nothing changed yet; options to propose: hold the 24 (move, not
+  delete) and/or a MythBusters rule "segment must end on the MYTHBUSTERS logo card". Night 12/24 did
+  nothing (ended in 5 s with 15 left - unexplained).
+- **#1 "still watching?" PARKED** - Matt is thinking it over. My proposal: keep playing (no creepy
+  silence) but don't mark auto-played episodes watched after 3 with no input; offer "you dozed off - pick
+  up at SxEy?". (Christmas night B99 auto-played S4E3..E13 until 3:48 AM.)
+
 **BUG FOUND 2026-12-24 ~11:35 PM: NO AUDIO after the 11:27 watchdog relaunch.** The watchdog reopened
 NASCinema (23:27:05) WHILE _elko_picture_check was still redoing movie mode, so mpv opened its exclusive
 WASAPI/spdif output on the half-rebuilt HDMI audio endpoint: app said spdif-ac3, Denon said STEREO/silence.
