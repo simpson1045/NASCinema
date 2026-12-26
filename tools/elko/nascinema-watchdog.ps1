@@ -53,6 +53,10 @@ function Signature {
 
 # After a GPU restart, wait until it's at least 30 s old AND nothing has changed for
 # 20 s (movie mode's redo after a driver restart takes about a minute). Max 3 min.
+# 2026-12-26: also never while BOTH the LG TV and DENON-AVR audio endpoints exist =
+# the 60 Hz safe mirror ADMS shows between a driver restart and redoing the mode
+# (it relaunched there after 27 s, before movie mode was back). Movie = Denon only,
+# game = TV only.
 function WaitSettled {
     $gpu = GpuStart
     if (-not $gpu -or ((Get-Date) - $gpu).TotalMinutes -gt 5) { return }
@@ -62,8 +66,9 @@ function WaitSettled {
         $sig = Signature
         if ($sig -ne $last) { $last = $sig; $changed = Get-Date; $changes++ }
         $now = Get-Date; $g = GpuStart; if (-not $g) { $g = $gpu }
-        if ((($now - $g).TotalSeconds -ge 30) -and (($now - $changed).TotalSeconds -ge 20)) { break }
-        if (($now - $start).TotalSeconds -ge 180) { Log "   still changing after 3 min - relaunching anyway"; break }
+        $mirror = ($last -match 'DENON-AVR') -and ($last -match 'LG TV')
+        if ((($now - $g).TotalSeconds -ge 30) -and (($now - $changed).TotalSeconds -ge 20) -and -not $mirror) { break }
+        if (($now - $start).TotalSeconds -ge 180) { Log ("   not settled after 3 min (" + $(if ($mirror) { "still in the safe mirror" } else { "still changing" }) + ") - relaunching anyway"); break }
     }
     Log ("   waited {0:N0} s for the displays/audio to settle ({1} change(s) seen): {2}" -f ((Get-Date) - $start).TotalSeconds, $changes, $last)
 }
