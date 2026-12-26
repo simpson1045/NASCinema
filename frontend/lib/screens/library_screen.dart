@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -6,6 +7,7 @@ import '../services/api_service.dart';
 import '../services/cast_controller.dart';
 import '../services/flag_service.dart';
 import '../services/fullscreen.dart';
+import '../services/update_notes.dart';
 import '../services/update_service.dart';
 import '../theme/app_theme.dart';
 import 'big_picture/big_picture_screen.dart';
@@ -95,7 +97,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
               const Icon(Icons.system_update, color: NasColors.amber, size: 20),
               const SizedBox(width: 12),
               Expanded(
-                child: Text('Update available — v${u.version}',
+                child: Text('Update available — build ${u.buildNumber}',
                     style: const TextStyle(
                         color: NasColors.text,
                         fontSize: 13,
@@ -337,7 +339,11 @@ class _Message extends StatelessWidget {
   }
 }
 
-/// Update prompt: shows the changelog + size, downloads with progress, installs.
+/// The update box. 2026-12-26 redesign (Matt: "a big ass box of plain text and
+/// I'm not sure what to do with it as a new user"): a clear headline, only the
+/// What's-new lines this device hasn't seen (UpdateNotes), one plain sentence
+/// on what happens, and two obvious buttons. "Update now" has focus, so the
+/// controller's A installs and B / Esc closes.
 class UpdateDialog extends StatefulWidget {
   const UpdateDialog({super.key, required this.baseUrl, required this.info});
 
@@ -351,11 +357,36 @@ class UpdateDialog extends StatefulWidget {
 class UpdateDialogState extends State<UpdateDialog> {
   double? _progress;
   bool _busy = false;
+  bool _installing = false;
   String? _error;
+  late final List<UpdateNote> _all = UpdateNotes.parse(widget.info.changelog);
+  List<UpdateNote>? _show; // null until the seen-list has loaded (no flicker)
+  int _more = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    UpdateNotes.loadSeen().then((seen) {
+      if (!mounted) return;
+      final p = UpdateNotes.pick(_all, seen);
+      setState(() {
+        _show = p.show;
+        _more = p.more;
+      });
+    }, onError: (_) {
+      if (!mounted) return;
+      final p = UpdateNotes.pick(_all, null);
+      setState(() {
+        _show = p.show;
+        _more = p.more;
+      });
+    });
+  }
 
   Future<void> _start() async {
     setState(() {
       _busy = true;
+      _installing = false;
       _progress = 0;
       _error = null;
     });
@@ -366,78 +397,267 @@ class UpdateDialogState extends State<UpdateDialog> {
           if (mounted) setState(() => _progress = p);
         },
       );
+      if (mounted) setState(() => _installing = true);
+      // These notes are now on this device: the next update box won't
+      // repeat them.
+      try {
+        await UpdateNotes.markSeen(_all);
+      } catch (_) {}
       await UpdateService.applyUpdate(path);
       // Android: the system installer takes over (we stay). Windows: exits.
       if (mounted) Navigator.pop(context);
     } catch (e) {
       if (mounted) {
         setState(() {
-          _error = 'Update failed: $e';
+          _error = '$e';
           _busy = false;
+          _installing = false;
         });
       }
     }
   }
 
+  bool get _android =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
+  String get _subtitle {
+    final mb = widget.info.sizeBytes / 1024 / 1024;
+    return [
+      'NASCinema ${widget.info.version}',
+      'build ${widget.info.buildNumber}',
+      if (mb > 0) '${mb.toStringAsFixed(0)} MB',
+    ].join('  \u00b7  ');
+  }
+
   @override
   Widget build(BuildContext context) {
-    final mb = widget.info.sizeBytes / 1024 / 1024;
-    return AlertDialog(
-      backgroundColor: NasColors.surface,
-      title: Text('Update to v${widget.info.version}',
-          style: const TextStyle(color: NasColors.text)),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (widget.info.changelog.isNotEmpty)
-              Text(widget.info.changelog,
-                  style:
-                      const TextStyle(color: NasColors.muted, fontSize: 13)),
-            if (mb > 0)
-              Padding(
-                padding: const EdgeInsets.only(top: 10),
-                child: Text('Download size: ${mb.toStringAsFixed(1)} MB',
-                    style:
-                        const TextStyle(color: NasColors.muted, fontSize: 12)),
-              ),
-            if (_busy)
-              Padding(
-                padding: const EdgeInsets.only(top: 16),
-                child: Column(
-                  children: [
-                    LinearProgressIndicator(
-                        value: _progress,
+    final show = _show;
+    return PopScope(
+      canPop: !_busy,
+      child: Dialog(
+        backgroundColor: NasColors.surface,
+        insetPadding: const EdgeInsets.all(24),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 700, maxHeight: 760),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(34, 30, 34, 28),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _header(),
+                const SizedBox(height: 24),
+                const Text("WHAT'S NEW",
+                    style: TextStyle(
                         color: NasColors.amber,
-                        backgroundColor: NasColors.surfaceRaised),
-                    const SizedBox(height: 6),
-                    Text('${((_progress ?? 0) * 100).toStringAsFixed(0)}%',
-                        style: const TextStyle(
-                            color: NasColors.muted, fontSize: 12)),
-                  ],
-                ),
-              ),
-            if (_error != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Text(_error!,
-                    style: const TextStyle(color: NasColors.bad, fontSize: 12)),
-              ),
-          ],
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.6)),
+                const SizedBox(height: 12),
+                if (show == null)
+                  const SizedBox(height: 40)
+                else if (show.isEmpty)
+                  const Text('Small fixes and improvements.',
+                      style: TextStyle(color: NasColors.text, fontSize: 18))
+                else
+                  Flexible(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (final n in show) _note(n),
+                          if (_more > 0)
+                            Padding(
+                              padding: const EdgeInsets.only(left: 28, top: 2),
+                              child: Text(
+                                  '+ $_more more improvement${_more == 1 ? '' : 's'}',
+                                  style: const TextStyle(
+                                      color: NasColors.muted, fontSize: 15)),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                const SizedBox(height: 20),
+                _whatHappens(),
+                const SizedBox(height: 22),
+                if (_busy) _progressArea() else _buttons(),
+              ],
+            ),
+          ),
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: _busy ? null : () => Navigator.pop(context),
-          child: const Text('Later', style: TextStyle(color: NasColors.muted)),
+    );
+  }
+
+  Widget _header() => Row(
+        children: [
+          Container(
+            width: 60,
+            height: 60,
+            decoration: BoxDecoration(
+                color: NasColors.amber.withValues(alpha: 0.16),
+                shape: BoxShape.circle),
+            child: const Icon(Icons.system_update_alt_rounded,
+                color: NasColors.amber, size: 32),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('A new update is ready',
+                    style: TextStyle(
+                        color: NasColors.text,
+                        fontSize: 27,
+                        fontWeight: FontWeight.w700)),
+                const SizedBox(height: 4),
+                Text(_subtitle,
+                    style:
+                        const TextStyle(color: NasColors.muted, fontSize: 15)),
+              ],
+            ),
+          ),
+        ],
+      );
+
+  Widget _note(UpdateNote n) => Padding(
+        padding: const EdgeInsets.only(bottom: 14),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Padding(
+              padding: EdgeInsets.only(top: 2),
+              child: Icon(Icons.auto_awesome_rounded,
+                  color: NasColors.amber, size: 19),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (n.title.isNotEmpty)
+                    Text(n.title,
+                        style: const TextStyle(
+                            color: NasColors.text,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600)),
+                  if (n.summary.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 3),
+                      child: Text(n.summary,
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              color: NasColors.muted,
+                              fontSize: 15.5,
+                              height: 1.35)),
+                    ),
+                ],
+              ),
+            ),
+          ],
         ),
-        TextButton(
-          autofocus: true, // big picture: Enter installs straight away
-          onPressed: _busy ? null : _start,
-          child: Text(_busy ? 'Downloading…' : 'Download & install',
-              style: const TextStyle(color: NasColors.amber)),
+      );
+
+  Widget _whatHappens() => Container(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        decoration: BoxDecoration(
+            color: NasColors.surfaceRaised,
+            borderRadius: BorderRadius.circular(12)),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(Icons.info_outline_rounded,
+                color: NasColors.muted, size: 21),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                  _android
+                      ? 'Android will ask you to confirm the install. Your watch progress is saved.'
+                      : 'NASCinema closes, updates and reopens by itself \u2014 about a minute. Your watch progress is saved.',
+                  style: const TextStyle(
+                      color: NasColors.muted, fontSize: 15.5, height: 1.35)),
+            ),
+          ],
         ),
+      );
+
+  static final _focusRing = WidgetStateProperty.resolveWith<BorderSide?>(
+      (s) => s.contains(WidgetState.focused)
+          ? const BorderSide(color: Colors.white, width: 3)
+          : null);
+
+  Widget _buttons() => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (_error != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: Text(
+                  "The update didn't download. Check that the NAS is on, then try again.\n($_error)",
+                  style: const TextStyle(color: NasColors.bad, fontSize: 13)),
+            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              OutlinedButton(
+                onPressed: () => Navigator.pop(context),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: NasColors.text,
+                  side: BorderSide(
+                      color: NasColors.muted.withValues(alpha: 0.5)),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 28, vertical: 18),
+                  shape: const StadiumBorder(),
+                ).copyWith(side: WidgetStateProperty.resolveWith((s) =>
+                    s.contains(WidgetState.focused)
+                        ? const BorderSide(color: Colors.white, width: 3)
+                        : BorderSide(
+                            color: NasColors.muted.withValues(alpha: 0.5)))),
+                child: const Text('Not now', style: TextStyle(fontSize: 18)),
+              ),
+              const SizedBox(width: 12),
+              FilledButton.icon(
+                autofocus: true, // big picture: A installs straight away
+                onPressed: _start,
+                style: FilledButton.styleFrom(
+                  backgroundColor: NasColors.amber,
+                  foregroundColor: Colors.black,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 30, vertical: 18),
+                  shape: const StadiumBorder(),
+                ).copyWith(side: _focusRing),
+                icon: const Icon(Icons.download_rounded, size: 23),
+                label: Text(_error != null ? 'Try again' : 'Update now',
+                    style: const TextStyle(
+                        fontSize: 18, fontWeight: FontWeight.w700)),
+              ),
+            ],
+          ),
+        ],
+      );
+
+  Widget _progressArea() {
+    final pct = ((_progress ?? 0) * 100).clamp(0, 100).toStringAsFixed(0);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: LinearProgressIndicator(
+              value: _installing ? null : _progress,
+              minHeight: 8,
+              color: NasColors.amber,
+              backgroundColor: NasColors.surfaceRaised),
+        ),
+        const SizedBox(height: 10),
+        Text(
+            _installing
+                ? 'Installing \u2014 NASCinema will reopen in a moment\u2026'
+                : 'Downloading\u2026 $pct%',
+            style: const TextStyle(color: NasColors.muted, fontSize: 13)),
       ],
     );
   }

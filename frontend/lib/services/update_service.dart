@@ -8,6 +8,8 @@ import 'package:open_filex/open_filex.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'update_notes.dart';
+
 /// Info about an available update.
 class UpdateInfo {
   UpdateInfo({
@@ -50,6 +52,12 @@ class UpdateService {
       final info = await PackageInfo.fromPlatform();
       final currentBuild = int.tryParse(info.buildNumber) ?? 0;
       if (!_isNewer(serverVersion, serverBuild, info.version, currentBuild)) {
+        // Up to date: everything in the current notes is already installed
+        // here, so the next update box only lists what's actually new.
+        try {
+          await UpdateNotes.markSeen(
+              UpdateNotes.parse((data['changelog'] ?? '').toString()));
+        } catch (_) {}
         return null;
       }
 
