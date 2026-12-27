@@ -3,6 +3,7 @@
 The in-app updater shows the newest `## ` section below. Newest on top.
 
 ## 0.5.0 - 2026-12-26
+- **Quitting closes cleanly:** NASCinema could crash on its way out because the home screen's trailer player was still running. Closing the app now ends everything at once.
 - **An honest version number:** NASCinema is now 0.5.0 instead of 0.9.0. Nothing was removed: the old number climbed too fast in September, and this one fits where the app really is.
 - **Updates go by build number:** the app now looks only at the build number, which goes up with every build, to decide if there's something newer.
 

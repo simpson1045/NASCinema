@@ -192,7 +192,7 @@ opening, frame-check before trusting). Tests: backend/tests/test_intro_detect.py
   address flutter_windows.dll+0x88979b, matched to the string in the DLL) -> abort (0xc0000409, param 7).
   So the VM was already shut down: the app was QUITTING. Not the GPU, not HDR.
 - Why: Quit -> windowManager.close() -> onWindowClose only does MpvController.killSync() (the movie mpv). The
-  trailer Player is never stopped, so its thread races the engine teardown. exit(0) in update_service is the same.
+  trailer Player is never stopped, so its thread races the engine teardown. (The updater is fine: it already ends the process hard.)
 - Side effect since 12/23: the ELKO watchdog sees Event 1000 and REOPENS the app Matt just quit (4:19:46 AM;
   it then sat open until the afternoon).
 - Earlier flutter_windows.dll 0xc0000409 crashes (11/21, 12/14, 12/17, 12/18: all +fb44e9) have no dump. Same

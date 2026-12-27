@@ -1,5 +1,6 @@
 #include "flutter_window.h"
 
+#include <cstdlib>
 #include <optional>
 
 #include "flutter/generated_plugin_registrant.h"
@@ -41,6 +42,12 @@ bool FlutterWindow::OnCreate() {
 
 void FlutterWindow::OnDestroy() {
   if (flutter_controller_) {
+    // The window is closing for good: end the process here instead of tearing
+    // the engine down. The home trailers' libmpv runs its own threads in this
+    // process and calls back into Dart; once the Dart VM has shut down that
+    // aborts ("GetFfiCallbackMetadata called after shutdown", 0xc0000409).
+    // The movie player (mpv.exe) dies with us: it's in a kill-on-close job.
+    ::TerminateProcess(::GetCurrentProcess(), EXIT_SUCCESS);
     flutter_controller_ = nullptr;
   }
 

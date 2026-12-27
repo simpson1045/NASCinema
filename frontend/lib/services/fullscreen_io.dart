@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show Directory, File, pid;
 import 'dart:ui' show Rect, Size;
 
 import 'package:flutter/foundation.dart';
@@ -79,9 +80,17 @@ Future<void> setFullscreen(bool on) async {
   }
 }
 
-/// Close the app window (big picture's Quit). The close listener kills mpv.
+/// Close the app window (big picture's Quit). Closing the window ends the
+/// process at once (windows/runner/flutter_window.cpp), so stop mpv first.
 Future<void> quitApp() async {
   if (!isDesktop) return;
+  MpvController.killSync();
+  try {
+    // Says "this close is on purpose", so a renderer PC's crash watchdog
+    // (tools/elko/nascinema-watchdog.ps1) never reopens an app that was quit.
+    File('${Directory.systemTemp.path}/nascinema-quitting')
+        .writeAsStringSync('$pid');
+  } catch (_) {}
   await windowManager.close();
 }
 

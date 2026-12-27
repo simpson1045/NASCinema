@@ -137,6 +137,14 @@ while ($true) {
                  Where-Object { $_.Message -match 'nascinema\.exe' } | Select-Object -First 1
     }
     if ((Get-Process nascinema -ErrorAction SilentlyContinue) -or -not $crash) { $lastSeen = Get-Date; continue }
+    # Crashed while being QUIT (the app writes this file when Quit is chosen): leave it
+    # closed. 2026-12-26: it reopened an app that had just been closed.
+    $quit = Get-Item (Join-Path $env:TEMP 'nascinema-quitting') -ErrorAction SilentlyContinue
+    if ($quit -and [Math]::Abs(($crash.TimeCreated - $quit.LastWriteTime).TotalSeconds) -le 60) {
+        Log "CRASH while quitting - leaving it closed"
+        $lastSeen = Get-Date
+        continue
+    }
     $what = (($crash.Message -split "`n") | Where-Object { $_ -match 'Faulting module name|Exception code' }) -join ' / '
     Relaunch ("CRASH (" + $what.Trim() + ")")
     $lastSeen = Get-Date
