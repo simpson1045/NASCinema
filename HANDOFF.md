@@ -185,7 +185,13 @@ Per-show settings: `<data_dir>/intros/options.json` = {"3": common (Animaniacs g
 thin CLI wrapper (copy in /data/tools updated). Verified: B99 S3 queued → skipped 23 in <1 s;
 Whose Line refused; Police Squad! 6/6 found automatically (10–30 s windows — gag-heavy
 opening, frame-check before trusting). Tests: backend/tests/test_intro_detect.py.
-**2026-12-27 1:50 AM: SECOND skip source found: Microsoft Edge in the background (likely, not proven).**
+**2026-12-27 2 AM CORRECTION: the trigger was XBOX GAME BAR, not Edge.** ELKO's event logs: Game Bar
+(Microsoft.XboxGamingOverlay) started 1:05:28.5 AM and loaded its widgets (Armoury Crate, Xbox, Spotify, Edge Game Assist);
+Game Assist's Edge came up at 1:05:29; drops began by 1:05:33. Game Bar logged again at 1:10:29 and the drops stopped at
+1:10:30. Most likely opened by the controller's Xbox button (asked Matt). PROPOSED instead of the Edge change: turn off "open Game
+Bar with the controller's Xbox button" on ELKO. TEST: open Game Bar during a film with the logger on, count skips.
+
+**2026-12-27 1:50 AM: second skip source, FIRST GUESS (superseded by the correction above): Microsoft Edge.**
 - Rest of Die Hard on b90 (59 min): the tile's 1-per-20 s beat is gone, BUT 1:05:33-1:10:30 AM dropped ~1 frame/SECOND
   for 5 min (about 290), matching the unexplained ~1/s from 12/16. Outside that: about one single per 5 min (9 total).
 - Edge relaunched itself hidden at 1:05:29 AM (`msedge --no-startup-window /prefetch:5`, no window). Browsers let hidden
