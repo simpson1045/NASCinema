@@ -100,7 +100,7 @@ if not plats and cur:  # pre-"platforms" manifest: every platform was at its bui
 plats.update(new.get("platforms") or {
     p: {"version": new["version"], "build": new["build_number"], "size": new[f"{p}_size"]}
     for p in ("windows", "android") if new.get(f"{p}_size")})
-low = min(plats.values(), key=lambda e: (tuple(int(x) for x in e["version"].split(".")), e["build"]))
+low = min(plats.values(), key=lambda e: e["build"])  # builds only go up; versions can be reset
 out = {"released_at": new["released_at"], "version": low["version"],
        "build_number": low["build"], "platforms": plats}
 for p, e in plats.items():

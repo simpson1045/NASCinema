@@ -25,6 +25,8 @@ Gradle; hard resets). Now:
 - *Version* (a finished, meaningful feature set — ask Matt if unsure): bump
   X.Y.Z (+ build), new `## X.Y.Z - date` section, tag `vX.Y.Z`.
 Never bump the version just to ship a build (0.5 → 0.9 in two days, 2026-09-26).
+**Reset 2026-12-26 (Matt): 0.9.0+87 → 0.5.0+88.** The examples above still say 0.9.0;
+use the current version. The CHANGELOG has two `## 0.5.0` sections: the TOP one is current.
 
 1. Update pubspec + CHANGELOG as above, commit, push.
 2. `git tag <tag> && git push origin <tag>` → `.github/workflows/release.yml`

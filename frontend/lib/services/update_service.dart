@@ -51,7 +51,7 @@ class UpdateService {
       final serverBuild = (data['build_number'] as num?)?.toInt() ?? 0;
       final info = await PackageInfo.fromPlatform();
       final currentBuild = int.tryParse(info.buildNumber) ?? 0;
-      if (!_isNewer(serverVersion, serverBuild, info.version, currentBuild)) {
+      if (!isNewer(serverBuild: serverBuild, currentBuild: currentBuild)) {
         // Up to date: everything in the current notes is already installed
         // here, so the next update box only lists what's actually new.
         try {
@@ -79,22 +79,12 @@ class UpdateService {
     }
   }
 
-  /// Semver first; build number breaks ties (same X.Y.Z, higher +BUILD = update).
-  static bool _isNewer(String sv, int sb, String cv, int cb) {
-    final s = sv.split('.').map((p) => int.tryParse(p) ?? 0).toList();
-    final c = cv.split('.').map((p) => int.tryParse(p) ?? 0).toList();
-    while (s.length < 3) {
-      s.add(0);
-    }
-    while (c.length < 3) {
-      c.add(0);
-    }
-    for (var i = 0; i < 3; i++) {
-      if (s[i] > c[i]) return true;
-      if (s[i] < c[i]) return false;
-    }
-    return sb > cb;
-  }
+  /// The build number alone decides: it goes up on every build and never down,
+  /// while the version is only a label that can move either way. (It used to compare
+  /// the version first, so the 0.9.0 -> 0.5.0 reset would have stopped updates.)
+  @visibleForTesting
+  static bool isNewer({required int serverBuild, required int currentBuild}) =>
+      serverBuild > currentBuild;
 
   /// Download the artifact for this platform, reporting 0..1 progress.
   static Future<String> downloadUpdate(

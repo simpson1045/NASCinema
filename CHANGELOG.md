@@ -2,6 +2,12 @@
 
 The in-app updater shows the newest `## ` section below. Newest on top.
 
+## 0.5.0 - 2026-12-26
+- **An honest version number:** NASCinema is now 0.5.0 instead of 0.9.0. Nothing was removed: the old number climbed too fast in September, and this one fits where the app really is.
+- **Updates go by build number:** the app now looks only at the build number, which goes up with every build, to decide if there's something newer.
+
+> Versions below use the old numbering, so 0.5.0 to 0.9.0 from September 2026 are older than this one. The build number (88 and up) always tells you which is newer.
+
 ## 0.9.0 - 2026-09-26
 - **A friendlier update box:** it lists just what's new since your last update, with a headline and one line each. It also tells you what will happen (NASCinema closes, updates and reopens by itself in about a minute) and has two clear buttons: **Update now** (press **A**) or **Not now**.
 - **Sturdier on Windows:** built with the newest Flutter fix release (3.47.9), which fixes Windows apps that could hang and a crash while drawing video on Windows.

@@ -9,7 +9,7 @@ The working checklist. Phases are roughly sequential, but the fun stuff gets **s
 > 1. **Multi-user & config-driven.** No host/path/port/key/device name in code — ever. Server settings → `.env`/admin UI; per-user settings → the user's account. Every feature is built for many users on one server.
 > 2. **Versioning is earned.** Start pre-v1.0; bump only for real features or critical fixes; `v1.0.0` ships only when NASCinema is truly remarkable. One-liners don't move the number.
 
-> **Where we are (2026-12-26): 0.9.0 build 87.** Phases 1–4 are largely done (native player, Big Picture couch mode, phone remote, Chromecast, TV shows with Up Next); current work is **Phase 9** (Skip Intro: auto-detection after scans, MythBusters by logo card) and polish/ops (crash watchdog on ELKO, friendlier update box). Ticks below were re-checked against CHANGELOG on 2026-12-26.
+> **Where we are (2026-12-26): 0.5.0 build 88** (reset from 0.9.0). Phases 1–4 are largely done (native player, Big Picture couch mode, phone remote, Chromecast, TV shows with Up Next); current work is **Phase 9** (Skip Intro: auto-detection after scans, MythBusters by logo card) and polish/ops (crash watchdog on ELKO, friendlier update box). Ticks below were re-checked against CHANGELOG on 2026-12-26.
 
 ---
 
