@@ -185,6 +185,18 @@ Per-show settings: `<data_dir>/intros/options.json` = {"3": common (Animaniacs g
 thin CLI wrapper (copy in /data/tools updated). Verified: B99 S3 queued → skipped 23 in <1 s;
 Whose Line refused; Police Squad! 6/6 found automatically (10–30 s windows — gag-heavy
 opening, frame-check before trusting). Tests: backend/tests/test_intro_detect.py.
+**2026-12-26 late (light work while the NAS is busy):**
+- **ADMS (READY, rides the pending rebuild):** _elko_picture_check now waits up to 4 min (was 80 s) for
+  "NASCinema back up", since the watchdog can wait up to 3 min. Backup adms_mcp.py.bak-20261226-backwait.
+  PENDING REBUILD now carries: picswap (house_elko re-handshake before driver restart) + backwait.
+- **October subtitle TODOs checked:** (1) timing adjuster EXISTS: subtitle menu -> "Adjust timing" opens the
+  sync bar (-0.5/-0.1/+0.1/+0.5, Reset, Done), saved per file; NOT verified with the controller in Big
+  Picture (test next time Matt watches with subs). (2) remember a downloaded sub as default: DONE (22f99fe).
+  (3) Track Manager "check subtitle timing"/drift map: NOT built (only a PAL-drift penalty in subtitle search).
+- **ROADMAP refreshed** against CHANGELOG: 33 -> 51 ticked, "where we are" line added (Phases 1-4 largely
+  done; current = Phase 9 + polish). Partials annotated, not ticked.
+- Releases: last GitHub release = v0.9.0-b87 (12/26 2:17 PM PST); last non-beta version tag = v0.9.0 (9/26).
+
 **2026-12-26 night (Matt: "Go on all"):**
 - **ELKO Tailscale accept-routes OFF** (`tailscale set --accept-routes=false`): before, 192.168.0.0/24 (advertised
   by truenas-scale) won on metric 5 vs 281, so every NAS stream went through the tunnel. Now the NAS route is

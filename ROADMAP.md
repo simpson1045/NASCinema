@@ -9,9 +9,11 @@ The working checklist. Phases are roughly sequential, but the fun stuff gets **s
 > 1. **Multi-user & config-driven.** No host/path/port/key/device name in code — ever. Server settings → `.env`/admin UI; per-user settings → the user's account. Every feature is built for many users on one server.
 > 2. **Versioning is earned.** Start pre-v1.0; bump only for real features or critical fixes; `v1.0.0` ships only when NASCinema is truly remarkable. One-liners don't move the number.
 
+> **Where we are (2026-12-26): 0.9.0 build 87.** Phases 1–4 are largely done (native player, Big Picture couch mode, phone remote, Chromecast, TV shows with Up Next); current work is **Phase 9** (Skip Intro: auto-detection after scans, MythBusters by logo card) and polish/ops (crash watchdog on ELKO, friendlier update box). Ticks below were re-checked against CHANGELOG on 2026-12-26.
+
 ---
 
-## Phase 0 — Foundation ← *we are here*
+## Phase 0 — Foundation
 
 - [x] Study the NAS family DNA (NASRadio stack, theme, conventions)
 - [x] Lock design identity — **Blockbuster cyberpunk**: navy `#0a0e27` base, amber `#ffb020` + violet `#b46bff` accents
@@ -53,14 +55,14 @@ The end-to-end vertical slice: a movie on disk becomes a playable, good-looking 
 - [x] **Playback decision engine** — Direct Play → Remux → Transcode with a per-stream reason ⭐
 - [x] **"Why am I transcoding?" badge** — shown live on the player ⭐
 - [x] **HLS transcode/remux + range serve** — ffmpeg→HLS, uniform-segment VOD playlist (real runtime), self-hosted hls.js web player
-- [ ] **Native player** (media_kit/libmpv) — bundles ffmpeg's decoders + uses the GPU's hardware decode → direct-play 4K HEVC/HDR/TrueHD, no server transcode ⭐ 🔁
+- [x] **Native player** (media_kit/libmpv) — bundles ffmpeg's decoders + uses the GPU's hardware decode → direct-play 4K HEVC/HDR/TrueHD, no server transcode ⭐ 🔁
 - [ ] **In-browser direct play where the hardware allows** — detect WebCodecs HEVC/HDR support (hardware-backed) and skip the server transcode on capable browsers; WASM software decode as a ≤1080p fallback 🟡
 - [x] **Smart seek** — a seek past the transcode head restarts ffmpeg at that point (`-ss` + `-start_number`); ~14s to jump anywhere vs minutes of sequential grind ⭐
 - [x] **Persistent transcode cache** — segments kept across sessions (LRU eviction at a configurable GiB cap); reopen resumes at the first gap, seek-back is served from disk. Orphaned transcodes reaped on startup via recorded PIDs; ffmpeg runs below-normal priority so one stream never starves the server ⭐
 - [ ] **Background pre-transcode** ("Optimize") — opt-in, per-title or whole-library, with a disk + time estimate up front; largely moot once direct-play clients land 🟡
-- [ ] **Watch progress / resume** + watched/unwatched state 🟢
+- [x] **Watch progress / resume** + watched/unwatched state 🟢
 - [ ] **Auth + scoped media tokens** wired into the endpoints 🔁
-- [ ] **Remote access** verified through a reverse proxy (HTTPS) 🟢 🔁
+- [x] **Remote access** verified through a reverse proxy (HTTPS) — NPM on the NAS, long send timeout for movies 🟢 🔁
 
 ---
 
@@ -68,8 +70,8 @@ The end-to-end vertical slice: a movie on disk becomes a playable, good-looking 
 
 The flagship differentiator. (Full design in [README](README.md#subtitles-done-right).)
 
-- [ ] Subtitle track inventory from the scan-time probe 🟢
-- [ ] **Native render of embedded MKV subs** (PGS/ASS/SRT) via libmpv — no burn-in ⭐ 🟡
+- [x] Subtitle track inventory from the scan-time probe 🟢
+- [x] **Native render of embedded MKV subs** (PGS/ASS/SRT) via libmpv — no burn-in (native app; web still separate) ⭐ 🟡
 - [x] **OpenSubtitles → WebVTT** (Phase 1 ✅) — search by file-hash then title/year, download, SRT→WebVTT, cached, rendered natively (no burn-in); in-player menu with track select + Off
 - [ ] **ASS styling preserved** (libass / JASSUB on web clients) 🟡
 - [ ] **Bitmap sub (PGS/VOBSUB) → OCR to SRT** background worker, cached forever ⭐ 🔴
@@ -77,31 +79,31 @@ The flagship differentiator. (Full design in [README](README.md#subtitles-done-r
 - [x] **Per-file sync offset** (Phase 2 ✅) — live nudge bar (±0.1/±0.5s) while watching, shifts cues client-side, remembered per file
 - [ ] **Subtitle appearance customizer** (web client) — user-controlled: box on/off, font, size, color, outline, position; persisted. Browser-only; the native app will style subs via media_kit. (Default for now: no box, white text + outline/shadow. A true single-panel box needs custom rendering, which the PGS overlay below sets up.) ⭐ ← next
 - [ ] **PGS overlay** — extract .sup, render over the video in-browser (libpgs); switchable, no re-transcode ← Phase 3 (the Blu-ray bitmap subs); also unlocks a real custom-rendered sub box ⭐
-- [ ] Forced / default / language track selection 🟢
-- [ ] **In-player audio + subtitle track switching** 🟡
+- [ ] Forced / default / language track selection 🟢 *(partly: all-"default" releases start in English; picked subs are remembered)*
+- [x] **In-player audio + subtitle track switching** 🟡
 - [ ] **Whisper auto-generated subtitles** for content with none — speech-to-text + alignment (Whisper, not Essentia — Essentia is audio-features, not speech) ⭐ 🔴
 
 ---
 
 ## Phase 3 — The living room ⭐
 
-- [ ] **Phone-as-remote → PC renderer** ("Play on \<renderer\>" — devices discovered & named per user, never hardcoded) over socket.io ⭐ 🔴 🔁
-- [ ] **10-foot "couch mode"** UI on desktop (reuse Fire-TV shell) 🟡 🔁
+- [x] **Phone-as-remote → PC renderer** ("Play on \<renderer\>" — devices discovered & named per user, never hardcoded) over socket.io ⭐ 🔴 🔁
+- [x] **10-foot "couch mode"** UI on desktop — **Big Picture mode** 🟡 🔁
 - [ ] Device picker + handoff (pause here, resume there) 🟡 🔁
-- [ ] **Chromecast** receiver for video (reuse NASRadio receiver) 🟡 🔁
+- [x] **Chromecast** receiver for video — custom NASCinema receiver 🟡 🔁
 - [ ] **C2 web app** — HLS + VTT in the TV browser, no sideload 🟢
-- [ ] Gamepad / air-mouse navigation in couch mode 🟢
-- [ ] Roku private HLS channel 🔴 *(later)*
+- [x] Gamepad navigation in couch mode — Xbox controller, real button prompts 🟢
+- [ ] Roku private HLS channel 🔴 *(a sideload channel exists in `roku/`, but it isn't in use — the Roku won't take the install)*
 - [ ] webOS native app via Dev Mode 🔴 *(much later)*
 
 ---
 
 ## Phase 4 — TV shows
 
-- [ ] Series → season → episode model + scanner 🔴
-- [ ] Per-episode watched state + progress 🟢
-- [ ] **Auto-play next episode** + "still watching?" 🟢 ⭐
-- [ ] **On Deck / Up Next** rows 🟢
+- [x] Series → season → episode model + scanner 🔴
+- [x] Per-episode watched state + progress 🟢
+- [x] **Auto-play next episode** 🟢 ⭐ — "still watching?" still open (Matt is weighing a version that keeps playing but stops counting episodes as watched)
+- [x] **On Deck / Up Next** rows 🟢
 - [ ] Season packs, special-episode handling, absolute ordering 🟡
 - [ ] Default audio/sub track remembered per show 🟢
 
@@ -109,7 +111,7 @@ The flagship differentiator. (Full design in [README](README.md#subtitles-done-r
 
 ## Phase 5 — Discovery & personalization
 
-- [ ] **Recommendations** — "More like this" / "Because you watched" 🟡 🔁
+- [ ] **Recommendations** — "More like this" ✅ on the movie page; "Because you watched" still open 🟡 🔁
 - [ ] **Trakt sync** — scrobble watches, sync watchlist/ratings from Letterboxd/IMDb/Trakt ⭐ 🟡 🔁
 - [ ] **Smart / dynamic collections** — "4K HDR unwatched," "under 90 min," "leaving soon" 🟡
 - [ ] **Trickplay** — sprite thumbnails on the seek bar, generated at scan 🟡 🔁
@@ -164,28 +166,28 @@ The soul of the app — what makes it NASCinema and not a sterile grid.
 ## Phase 9 — Advanced playback
 
 - [x] **Skip Intro** via audio fingerprinting (Chromaprint, `tools/intro/find_intros.py`) — Windows player shows a "Skip Intro — Ⓐ" box (b83/b84, Dec 2026); B99 S1–S2 analyzed ⭐
-- [ ] **Skip Recap / Credits** + run intro detection automatically after scans 🟡 🔁
+- [ ] **Skip Recap / Credits** 🟡 🔁 *(intro detection now runs automatically after scans + a nightly queue; MythBusters uses the logo card)*
 - [x] **HDR → SDR tone-mapping** — libplacebo (Vulkan, GPU) tone-maps HDR10/PQ/BT.2020 → BT.709 SDR in the transcode pass; verified output is bt709, no more washed-out grey ⭐
-- [ ] **Multi-version picker** — same title in 4K HDR + 1080p 🟡
+- [x] **Multi-version picker** — same title in 4K HDR + 1080p, switchable mid-movie 🟡
 - [ ] **Offline downloads** on mobile 🟡
 - [x] **GPU transcode (NVENC/NVDEC)** — config-driven (`auto`/`nvenc`/`cpu`, `NASCINEMA_TRANSCODE_HWACCEL`) with auto-probe + CPU fallback. GPU decode→HDR tonemap→NVENC encode, all on the card; live pipeline ~5× realtime, CPU off the hot path. SDR uses scale_cuda, HDR uses libplacebo ⭐
 
 ### Player experience
 - [x] **Unmuted on tap** — the detail-screen Play tap's transient user activation carries to the video's play(), so it starts with sound (no muted autoplay, no overlay)
-- [ ] **Custom player controls** — Flutter overlay replacing native HTML5 → unlocks everything below 🟡
+- [x] **Custom player controls** — Flutter overlay replacing native HTML5 → unlocks everything below 🟡
 - [ ] **Trickplay thumbnails** — frame previews on the scrubber (the video-native "waveform"); optional subtle audio waveform for family flavor 🟡 🔁
 - [ ] **Actor popups** — tap a cast member mid-playback for info (TMDB cast) 🟡
 - [ ] **"Did You Know" facts** — trivia cards during playback (TMDB/IMDb) 🟢
 - [ ] **Paused clearlogo** — movie logo in the corner when paused, Jellyfin-style (Fanart.tv/TMDB) 🟢
-- [ ] **Stats for nerds** — "More Info" overlay: codecs, bitrate, transcode/decode path, buffer health 🟢
+- [x] **Stats for nerds** — "More Info" overlay: codecs, bitrate, transcode/decode path, buffer health 🟢
 
 ---
 
 ## Phase 10 — Polish, ops & health
 
 - [ ] **Transcode / HW-accel dashboard** — what's transcoding, why, on which encoder 🟢 🔁
-- [ ] **Storage & library health** — disk space, orphans, failed scans 🟢
-- [ ] **In-app auto-update** system 🟡 🔁
+- [ ] **Storage & library health** — disk space, orphans, failed scans 🟢 *(Track Manager covers foreign dubs/subs space savings)*
+- [x] **In-app auto-update** system — per-platform builds, friendlier "What's new" box (b87) 🟡 🔁
 - [ ] **Backup** of DB + metadata/artwork 🟢 🔁
 - [ ] System log viewer with service health 🟢 🔁
 - [ ] `.nfo` / local-artwork import (preserve Plex/JF work on migration) 🟡
