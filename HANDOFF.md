@@ -1,9 +1,34 @@
 # NASCinema — Handoff (honest current state)
 
-*Last updated: 2026-12-13. This is the truthful state of the project for the next
-session. The vision and full plan live in [README.md](README.md) and
-[ROADMAP.md](ROADMAP.md) — **read those first**; this file is just "where we
-actually are and what's next." Current version: **0.9.0+81 (b81) installed on ELKO** (the header's old "v0.8.0+35 / ELKO 0.5.5 / Roku 0.1.7" line was stale).*
+*Last updated: 2026-12-27, 2:05 AM. The vision and full plan live in [README.md](README.md) and
+[ROADMAP.md](ROADMAP.md) — **read those first**; this file is just "where we actually are and what's next."
+Current version: **0.5.0+90 (b90)**, live on ELKO and on the NAS updater. (The version was reset from 0.9.0 on
+2026-12-26; older entries below use the old numbers.)*
+
+## START HERE (2026-12-27, 2:05 AM)
+
+**Just finished (details in the 12-26 / 12-27 entries below):**
+- b88: version reset to 0.5.0, updater compares build numbers only. b89: crash on quit fixed (proven from a minidump).
+- b90: home screen holds still under a film (franchise tile's 4 s slideshow = the 1-skip-per-20 s), HDR turns itself on
+  for HDR films and comes back after a mid-film close.
+- ADMS rebuilt 9:22 PM (movie mode tries the gentle re-handshake before a driver restart). ELKO: Xbox Game Bar
+  uninstalled, Logitech Options+ restarted, Tailscale accept-routes off.
+
+**In progress:**
+- MythBusters 2010-2014 logo scan runs by itself 2:30 AM Sun 12/27 -> data/intros/logo-scan/ (ALLDONE when finished).
+  Then: measure each era's theme length from frames, dry run, show Matt, write only on his go. He hasn't tried
+  Skip Intro on 2009 yet.
+- Frame-drop logger on ELKO, restarted 2 AM 12/27, 7 days (it stops itself after 90+ min of playback + 10 min idle, so
+  RESTART it after each film: C:\NASCinema\diag\framedrop_watch.ps1).
+
+**Not proven yet / still broken:**
+- Both skip fixes need one more 4K HDR film on b90, opened FROM a franchise tile: expect no 1-per-20 s beat and no
+  one-per-second stretch. About one stray skip per 5 min is still unexplained.
+- ADMS's "HDR on" line counts wide color as HDR (use mpv.log). Fix = type 15 activeColorMode; needs a rebuild (ask Matt).
+- Every Track Manager strip fails while the SSD pool is dead (strip worker stages there). Die Hard waits on it.
+- The GPU driver restart still freezes the app; the watchdog reopens it.
+
+**Next / waiting on Matt:** "still watching?" (parked, he's thinking), Skip Intro check on MythBusters 2009, new 14 TB drive.
 
 ---
 
@@ -314,7 +339,7 @@ safe-mirror rule (8bcb335), which only runs after a driver restart.
   192.168.1.0/24) - not needed there. Undo: --accept-routes=true.
 - **b87 confirmed on ELKO**, NASCinema left closed. Matt had already pressed Download & Install on the old box at
   2:46 PM (exe stamped then); my quiet re-install was the same build. b86 backup: C:\NASCinema\renderer-b86-backup.
-- **MythBusters 2010-2014 logo scan STOPPED** (by me): NAS IO pressure 53-62% from something else (main pool
+- **MythBusters 2010-2014 logo scan STOPPED (since rescheduled)** (by me): NAS IO pressure 53-62% from something else (main pool
   nearly idle, other services restarting); my one-frame grab waited 16 s+. Rerun when quiet:
   `docker exec -d nascinema sh -c 'for s in 2010 2011 2012 2013 2014; do nice -n 19 ionice -c3 python /tmp/logo_season.py $s; done'`
   (/tmp/logo_season.py is also tools/intro/mythbusters_logo_scan.py). Nothing written for 2010+.
