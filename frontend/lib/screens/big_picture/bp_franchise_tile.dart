@@ -58,7 +58,12 @@ class _BpFranchiseTileState extends State<BpFranchiseTile> {
     _timer = null;
     if (widget.focused && _images.length > 1) {
       _timer = Timer.periodic(_slide, (_) {
-        if (mounted) setState(() => _index = (_index + 1) % _images.length);
+        // Not while a movie (or any page) covers home: every Flutter frame
+        // makes DWM re-compose the window over mpv and can cost the film a
+        // frame. A film opened from a focused tile lost one every ~20 s, all
+        // on this 4 s beat (ELKO, 2026-12-27).
+        if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
+        setState(() => _index = (_index + 1) % _images.length);
       });
     } else if (!widget.focused && _index != 0) {
       setState(() => _index = 0);

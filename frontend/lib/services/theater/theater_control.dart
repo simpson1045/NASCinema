@@ -32,8 +32,35 @@ class TheaterControl {
   bool _refreshWanted = false;
   bool _hdrMatchWanted = true;
   // Displays whose HDR we switched off for an SDR film — switched back on
-  // when the player stops (or the next film is HDR).
+  // when the player stops (or the next film is HDR). Also noted on disk, so
+  // an app closed or crashed mid-film puts HDR back when it next starts.
   final _hdrRestore = <HdrTarget>[];
+  // Displays we switched HDR ON for (an HDR film with Windows HDR off).
+  final _hdrOffAgain = <HdrTarget>[];
+  static const _hdrOffByUsKey = 'hdr_off_by_us';
+
+  static Future<void> _noteHdrOff(bool off) async {
+    try {
+      final p = await SharedPreferences.getInstance();
+      if (off) {
+        await p.setBool(_hdrOffByUsKey, true);
+      } else if (p.containsKey(_hdrOffByUsKey)) {
+        await p.remove(_hdrOffByUsKey);
+      }
+    } catch (_) {}
+  }
+
+  /// At app start: if the last run ended mid-film with HDR switched off by
+  /// us, switch it back on.
+  static Future<void> restoreHdrFromLastRun() async {
+    if (!Platform.isWindows) return;
+    final p = await SharedPreferences.getInstance();
+    if (!(p.getBool(_hdrOffByUsKey) ?? false)) return;
+    for (final d in HdrMode.displays()) {
+      if (!d.on) HdrMode.set(d.target, true);
+    }
+    await _noteHdrOff(false);
+  }
 
   /// Fire the AVR/TV hooks. Called as mpv launches; runs in the background.
   Future<void> onPlayStarted({void Function(String line)? diag}) async {
@@ -96,18 +123,29 @@ class TheaterControl {
 
   /// Match the signal to the film's dynamic range. Call once mpv reports
   /// the source's transfer curve. SDR film → Windows HDR off on every display
-  /// that has it on; HDR film → put back any we switched off. Returns true if
+  /// that has it on; HDR film → on wherever it's off. Returns true if
   /// a display changed (HDMI renegotiates — the caller re-checks audio).
   bool onDynamicRangeKnown(bool sourceHdr, {void Function(String line)? diag}) {
     if (!Platform.isWindows || !_hdrMatchWanted) return false;
-    if (sourceHdr) return _restoreHdr(diag);
+    if (sourceHdr) {
+      var on = _restoreHdr(diag);
+      for (final d in HdrMode.displays(onDiag: diag)) {
+        if (!d.on && HdrMode.set(d.target, true, onDiag: diag)) {
+          _hdrOffAgain.add(d.target);
+          on = true;
+        }
+      }
+      return on;
+    }
     var changed = false;
     for (final d in HdrMode.displays(onDiag: diag)) {
       if (d.on && HdrMode.set(d.target, false, onDiag: diag)) {
-        _hdrRestore.add(d.target);
+        // HDR we had switched on ourselves just goes back to off.
+        if (!_hdrOffAgain.remove(d.target)) _hdrRestore.add(d.target);
         changed = true;
       }
     }
+    if (_hdrRestore.isNotEmpty) unawaited(_noteHdrOff(true));
     return changed;
   }
 
@@ -116,6 +154,7 @@ class TheaterControl {
     for (final t in _hdrRestore) {
       changed = HdrMode.set(t, true, onDiag: diag) || changed;
     }
+    if (_hdrRestore.isNotEmpty) unawaited(_noteHdrOff(false));
     _hdrRestore.clear();
     return changed;
   }
@@ -127,5 +166,9 @@ class TheaterControl {
     _restoreMode = null;
     if (mode != null) RefreshRate.restore(mode, onDiag: diag);
     _restoreHdr(diag);
+    for (final t in _hdrOffAgain) {
+      HdrMode.set(t, false, onDiag: diag);
+    }
+    _hdrOffAgain.clear();
   }
 }

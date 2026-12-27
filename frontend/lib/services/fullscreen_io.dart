@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:window_manager/window_manager.dart';
 
 import 'mpv/mpv_controller.dart';
+import 'theater/theater_control.dart';
 
 /// True only on real desktop targets — window_manager is a no-op elsewhere, so
 /// every call below guards on this.
@@ -63,6 +64,7 @@ Future<void> initWindowForDesktop() async {
   }
 
   windowManager.addListener(_WindowStateSaver());
+  unawaited(TheaterControl.restoreHdrFromLastRun().catchError((_) {}));
 }
 
 /// Toggle borderless fullscreen (hides the title bar + window chrome).

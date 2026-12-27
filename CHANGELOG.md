@@ -3,6 +3,8 @@
 The in-app updater shows the newest `## ` section below. Newest on top.
 
 ## 0.5.0 - 2026-12-26
+- **Smoother movies from the Franchises row:** the tile you opened a movie from kept changing its picture behind the movie, which could make the film skip a frame every 20 seconds or so. The home screen now holds completely still while something is playing.
+- **HDR takes care of itself:** an HDR movie now turns Windows HDR on if it's off, and if NASCinema is closed in the middle of a non-HDR movie, it puts HDR back the next time it opens.
 - **Quitting closes cleanly:** NASCinema could crash on its way out because the home screen's trailer player was still running. Closing the app now ends everything at once.
 - **An honest version number:** NASCinema is now 0.5.0 instead of 0.9.0. Nothing was removed: the old number climbed too fast in September, and this one fits where the app really is.
 - **Updates go by build number:** the app now looks only at the build number, which goes up with every build, to decide if there's something newer.

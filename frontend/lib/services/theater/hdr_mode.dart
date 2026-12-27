@@ -2,7 +2,9 @@
 /// the signal to the movie: an SDR film in Windows HDR goes out as PQ/BT.2020
 /// with mpv mapping it inside, and the TV tone-maps a picture that was never
 /// HDR (Van Halen - Live Without a Net, 2026-10-09). Same calls as ELKO's
-/// elko-display.ps1 (DisplayConfigGet/SetDeviceInfo types 9/10). Must run in
+/// elko-display.ps1 (DisplayConfigGet/SetDeviceInfo). Types 15/16 (Windows 11
+/// 24H2+) tell HDR from wide color; the old 9/10 call WCG "on" as well, which
+/// is how an HDR film once played tone-mapped to SDR. 9/10 = fallback. Must run in
 /// the interactive session. Every failure is a logged no-op.
 library;
 
@@ -37,6 +39,8 @@ const _offTargetAdapter = 20; // targetInfo.adapterId (LUID)
 const _offTargetId = 28; // targetInfo.id
 const _typeGetAdvancedColor = 9;
 const _typeSetAdvancedColor = 10;
+const _typeGetAdvancedColor2 = 15;
+const _typeSetHdrState = 16;
 
 /// One active display's target, as DisplayConfig addresses it.
 class HdrTarget {
@@ -44,6 +48,16 @@ class HdrTarget {
   final int adapterLow;
   final int adapterHigh;
   final int id;
+
+  @override
+  bool operator ==(Object other) =>
+      other is HdrTarget &&
+      other.adapterLow == adapterLow &&
+      other.adapterHigh == adapterHigh &&
+      other.id == id;
+
+  @override
+  int get hashCode => Object.hash(adapterLow, adapterHigh, id);
 }
 
 class HdrMode {
@@ -70,9 +84,9 @@ class HdrMode {
             (p + _offTargetAdapter + 4).cast<Int32>().value,
             (p + _offTargetId).cast<Uint32>().value,
           );
-          final v = _advancedColor(t);
-          if (v == null || v & 1 == 0) continue; // not HDR-capable
-          out.add((target: t, on: v & 2 != 0));
+          final s = _state(t);
+          if (s == null || !s.supported) continue; // not HDR-capable
+          out.add((target: t, on: s.on));
         }
       } finally {
         calloc.free(paths);
@@ -87,12 +101,27 @@ class HdrMode {
     return out;
   }
 
-  /// DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO.value (bit0 supported, bit1 on).
-  static int? _advancedColor(HdrTarget t) {
-    final b = calloc<Uint8>(32);
+  /// DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO_2: bit 4 = HDR supported;
+  /// activeColorMode 0 = SDR, 1 = wide color, 2 = HDR.
+  static ({bool supported, bool on}) decodeInfo2(int value, int colorMode) =>
+      (supported: value & 0x10 != 0, on: colorMode == 2);
+
+  /// DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO: bit 0 supported, bit 1 on.
+  static ({bool supported, bool on}) decodeInfo(int value) =>
+      (supported: value & 1 != 0, on: value & 2 != 0);
+
+  static ({bool supported, bool on})? _state(HdrTarget t) {
+    final b = calloc<Uint8>(36);
     try {
+      _header(b, _typeGetAdvancedColor2, 36, t);
+      if (_getDeviceInfo(b) == 0) {
+        return decodeInfo2(
+            (b + 20).cast<Uint32>().value, (b + 32).cast<Uint32>().value);
+      }
       _header(b, _typeGetAdvancedColor, 32, t);
-      return _getDeviceInfo(b) == 0 ? (b + 20).cast<Uint32>().value : null;
+      return _getDeviceInfo(b) == 0
+          ? decodeInfo((b + 20).cast<Uint32>().value)
+          : null;
     } finally {
       calloc.free(b);
     }
@@ -102,9 +131,13 @@ class HdrMode {
   static bool set(HdrTarget t, bool on, {void Function(String line)? onDiag}) {
     final b = calloc<Uint8>(24);
     try {
-      _header(b, _typeSetAdvancedColor, 24, t);
       (b + 20).cast<Uint32>().value = on ? 1 : 0;
-      final r = _setDeviceInfo(b);
+      _header(b, _typeSetHdrState, 24, t);
+      var r = _setDeviceInfo(b);
+      if (r != 0) {
+        _header(b, _typeSetAdvancedColor, 24, t);
+        r = _setDeviceInfo(b);
+      }
       onDiag?.call('hdr: target ${t.id} → ${on ? 'on' : 'off'} (rc $r)');
       return r == 0;
     } catch (e) {
