@@ -193,8 +193,10 @@ opening, frame-check before trusting). Tests: backend/tests/test_intro_detect.py
 - PROPOSED (asked Matt): turn off Edge's Startup boost + "keep running background extensions and apps" on ELKO, then
   watch another 4K film with the logger. The singles every ~5 min are unexplained (asus_framework runs a PowerShell
   every 5 min; the phase doesn't clearly match).
-- Die Hard strip queued 1:45 AM (job 8): drops 74 non-English subs, keeps 9 English + 4 audio. Original kept until
-  Confirm & free space.
+- Die Hard strip (job 8) FAILED at staging, file untouched (28,524,376,890 B): the strip worker's /scratch is
+  /mnt/scratch/nascinema-strip = the SUSPENDED SSD pool, so EVERY Track Manager strip fails until that mount moves
+  (docker-compose.yml nascinema-strip volumes). Staging on the main pool = heavy writes on the SMR drive, so wait for the new
+  drive unless Matt says otherwise. Matt OK'd dropping the 74 non-English subs; keep all 9 English + 4 audio.
 - Logitech Options+ agent on ELKO restarted (had used a full core since 12/13).
 
 **2026-12-27 12:51 AM: b90 LIVE ON ELKO mid-film; skips went to ZERO (so far).** Die Hard resumed at 1:10:23 on b90,
