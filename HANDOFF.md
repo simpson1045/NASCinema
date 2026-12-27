@@ -185,12 +185,24 @@ Per-show settings: `<data_dir>/intros/options.json` = {"3": common (Animaniacs g
 thin CLI wrapper (copy in /data/tools updated). Verified: B99 S3 queued → skipped 23 in <1 s;
 Whose Line refused; Police Squad! 6/6 found automatically (10–30 s windows — gag-heavy
 opening, frame-check before trusting). Tests: backend/tests/test_intro_detect.py.
+**2026-12-26 11:20 PM: TWO HDR BUGS FOUND (not fixed yet - Matt is watching Die Hard, 4K HDR, logger running).**
+1. Closing NASCinema mid-way through an SDR film leaves Windows HDR OFF: the app turns HDR off for SDR
+   (theater_control.dart) and only turns it back on when the player stops normally. The next HDR film then plays
+   tone-mapped to SDR. Fix: restore HDR in quitApp / on window close, AND when an HDR film starts with HDR off
+   turn it on (today only displays WE switched off are restored, and that memory dies with the app). b89's instant exit
+   doesn't run Dart cleanup; not checked whether older builds restored it.
+2. The HDR status lies: DisplayConfigGetDeviceInfo type 9 "advanced color enabled" is also true for WCG
+   (wide color, not HDR). ADMS house_elko/house_cinema said "HDR on" while the real mode was WCG. The truth =
+   type 15 (GET_ADVANCED_COLOR_INFO_2) activeColorMode at byte 32: 0 SDR, 1 WCG, 2 HDR; set HDR = type 16. Check
+   hdr_mode.dart (also types 9/10) and ADMS's display script. mpv.log "Queried output ... colorspace" is a good
+   independent check (G2084_NONE_P2020 = HDR, G22_NONE_P709 = SDR).
+
 **2026-12-26 11:15 PM: b89 (0.5.0+89) LIVE ON ELKO - quitting ends the process at once.**
 - windows/runner/flutter_window.cpp OnDestroy -> TerminateProcess (no engine teardown for the trailers' libmpv to
   race). quitApp also writes %TEMP%\nascinema-quitting; the watchdog leaves the app closed if a crash event is
   within 60 s of it (live on ELKO; that path itself is NOT exercised, there was no crash to trigger it).
 - Tested on ELKO: 8 window closes + the Quit menu + a close mid-movie: all gone in ~0.2 s, exit 0, no crash
-  events, no leftover mpv, HDR still on. Backup renderer-b88-backup.
+  events, no leftover mpv. ("HDR still on" was WRONG, see the entry above.) Backup renderer-b88-backup.
 - Could NOT reproduce the crash on b88 (7 closes, then ~4 min of rapid ones, 0 crashes): it's a rare race. The
   proof is the minidump + the teardown no longer running, not a before/after.
 - Test gotcha: short-lived 0-thread "nascinema.exe" children with no command line appear on a new build (likely the
