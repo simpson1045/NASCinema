@@ -185,6 +185,12 @@ Per-show settings: `<data_dir>/intros/options.json` = {"3": common (Animaniacs g
 thin CLI wrapper (copy in /data/tools updated). Verified: B99 S3 queued → skipped 23 in <1 s;
 Whose Line refused; Police Squad! 6/6 found automatically (10–30 s windows — gag-heavy
 opening, frame-check before trusting). Tests: backend/tests/test_intro_detect.py.
+**2026-12-26 9:22 PM: ADMS REBUILT (Matt OK'd) - nothing pending any more.** Live code = file on disk. Now live:
+picswap (house_elko movie/music tries game -> 15 s -> mode before a driver restart) + backwait (waits up to
+4 min for "NASCinema back up"). Entries below that say "READY, NOT LIVE" for these two are done. Not exercised
+for real yet: both only run when the Denon sees no video after a movie/music switch. Ditto the watchdog's
+safe-mirror rule (8bcb335), which only runs after a driver restart.
+
 **2026-12-26 7:30 PM: VERSION RESET 0.9.0+87 -> 0.5.0+88 (Matt: "0.5.0 is fine with me"). DONE, on ELKO.**
 - Next beta = 0.5.0+89, tag v0.5.0-b89, notes in the TOP `## 0.5.0 - 2026-12-26` CHANGELOG section (an older
   `## 0.5.0 - 2026-09-24` exists further down). The build number never goes down. Old v0.9.0-* releases kept.
