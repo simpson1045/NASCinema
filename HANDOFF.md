@@ -185,6 +185,23 @@ Per-show settings: `<data_dir>/intros/options.json` = {"3": common (Animaniacs g
 thin CLI wrapper (copy in /data/tools updated). Verified: B99 S3 queued → skipped 23 in <1 s;
 Whose Line refused; Police Squad! 6/6 found automatically (10–30 s windows — gag-heavy
 opening, frame-check before trusting). Tests: backend/tests/test_intro_detect.py.
+**2026-12-26 evening:**
+- **ADMS rebuilt 2:41 PM** with the _cinema_ready full-swap fix (#4) - live.
+- **Watchdog: never relaunch during the safe mirror** (both LG TV + DENON-AVR audio endpoints) - live
+  3:44 PM, commit 8bcb335. Real run 2:43 PM had relaunched after 27 s mid-mirror.
+- **READY, NOT LIVE (needs another ADMS rebuild, Matt's OK):** _elko_picture_check (house_elko movie/music)
+  tries game -> 15 s -> mode re-handshake before the driver restart, skipped if a game switch happened
+  < 90 s ago (_ELKO_LAST_GAME). Backup adms_mcp.py.bak-20261226-picswap.
+- Matt: "I thought I said DON'T start NASCinema?" - house_elko movie restarted the driver, the watchdog
+  relaunched the already-open app onto the TV. Memory dont-start-nascinema-means-off-screen.
+- **MythBusters Skip Intro by LOGO CARD - Season 2009 WRITTEN (Matt OK'd):** tools/intro/mythbusters_logo_scan.py.
+  Logo found 20/20 regular eps (0.94-1.0), specials E01/E02 none (0.66). Theme starts 40-42 s before the logo
+  (frames checked E08/E12/E21). Wrote 21 intros [logo-40, logo+1.5], method "logo_card"; old 8 files backed
+  up in data/intros/backup-20261226-mb2009. /api/play/5275 (E12) -> intro 47.5-89.0 OK. Auto-detection
+  never overwrites existing files (no force). NEXT: Matt tries a few 2009 eps; then 2010-2014 the same way
+  (scan, measure each era's theme length from frames, dry run, ask). 2011-12 logo card has a different
+  background (score ~0.87, verified real); 2013's theme is short (logo ~3 s after the teaser).
+
 **2026-12-26 afternoon (Matt on the Roku, NASCinema idle):**
 - **#2 DONE in code, b87 building:** friendlier update box (library_screen.dart UpdateDialog rewrite +
   services/update_notes.dart): headline, build + size, only unseen What's-new lines (headline + first
