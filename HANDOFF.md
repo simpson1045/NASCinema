@@ -185,6 +185,12 @@ Per-show settings: `<data_dir>/intros/options.json` = {"3": common (Animaniacs g
 thin CLI wrapper (copy in /data/tools updated). Verified: B99 S3 queued → skipped 23 in <1 s;
 Whose Line refused; Police Squad! 6/6 found automatically (10–30 s windows — gag-heavy
 opening, frame-check before trusting). Tests: backend/tests/test_intro_detect.py.
+**2026-12-27 12:51 AM: b90 LIVE ON ELKO mid-film; skips went to ZERO (so far).** Die Hard resumed at 1:10:23 on b90,
+real HDR (G2084/P2020): 2 drops in the first 20 s of startup, then 0 in 5 min 19 s (b89, same film, tonight: ~1 per 16-24 s =
+~15 expected). CAVEAT: it was started by remote on a freshly opened app, so the Christmas tile was NOT highlighted under it.
+Final proof = open a 4K HDR film FROM a franchise tile on b90 and count again. Logger still running. Backup
+renderer-b89-backup.
+
 **2026-12-27 ~12:30 AM: SKIPPING - strongest suspect found, b90 building (Matt still watching Die Hard on b89).**
 - Die Hard (file 1197, 4K HDR) lost 1 frame every 16-24 s, nearly all at the same phase of a 4.0 s WALL-CLOCK beat (the
   phase stayed put across a pause that moved the film's own phase). Display mode is right: 296.7 MHz, 23.97576 Hz, so
