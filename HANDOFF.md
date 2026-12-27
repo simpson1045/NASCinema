@@ -185,6 +185,29 @@ Per-show settings: `<data_dir>/intros/options.json` = {"3": common (Animaniacs g
 thin CLI wrapper (copy in /data/tools updated). Verified: B99 S3 queued → skipped 23 in <1 s;
 Whose Line refused; Police Squad! 6/6 found automatically (10–30 s windows — gag-heavy
 opening, frame-check before trusting). Tests: backend/tests/test_intro_detect.py.
+**2026-12-26 ~11 PM: CRASH ON QUIT, root cause PROVEN from a minidump. Fix proposed, NOT built (waiting for Matt).**
+- Dump: ELKO C:\NASCinema\crashdumps\nascinema.exe.38668.dmp (12/26 4:19:32 AM, b86). Faulting thread = the
+  in-process libmpv core thread (media_kit = the TRAILER player, hero_trailer_native.dart), calling its Dart
+  wakeup callback -> Dart VM FATAL "GetFfiCallbackMetadata called after shutdown" (runtime_entry.cc; return
+  address flutter_windows.dll+0x88979b, matched to the string in the DLL) -> abort (0xc0000409, param 7).
+  So the VM was already shut down: the app was QUITTING. Not the GPU, not HDR.
+- Why: Quit -> windowManager.close() -> onWindowClose only does MpvController.killSync() (the movie mpv). The
+  trailer Player is never stopped, so its thread races the engine teardown. exit(0) in update_service is the same.
+- Side effect since 12/23: the ELKO watchdog sees Event 1000 and REOPENS the app Matt just quit (4:19:46 AM;
+  it then sat open until the afternoon).
+- Earlier flutter_windows.dll 0xc0000409 crashes (11/21, 12/14, 12/17, 12/18: all +fb44e9) have no dump. Same
+  abort spot, so LIKELY the same bug, not proven (12/17's came 21 s after the frame logger's last playback row).
+  12/23 1:47 PM (ucrtbase) was the GPU driver restart: a different bug.
+- PROPOSED FIX: on quit (and before the updater's exit) stop the trailer players, then end the process directly
+  instead of the normal teardown. Plus the watchdog must not reopen the app when it crashes while quitting.
+
+**2026-12-26 ~11 PM: frame-drop log from 12/16-17 analyzed (8.3 h played, 76 drops).**
+- B99 (1080p SDR, 8.2 h, 25 episodes): ZERO drops during normal playback. Every drop was at a resume from pause or
+  in the last seconds (Up Next shrinking the picture; the app's GPU use jumps to 10-26%).
+- Home Alone 2 (4K HDR, DTS-HD bitstream): only 6 min logged, ~1 drop per 25-40 s the whole time.
+- So the player aging over hours is NOT it (3.7 h and 6 h runs stayed clean). Suspect = 4K HDR and/or bitstream audio
+  after a pause. The bad state (~1/s) was never captured. NEXT: run the logger through one full 4K HDR movie.
+
 **2026-12-26 9:22 PM: ADMS REBUILT (Matt OK'd) - nothing pending any more.** Live code = file on disk. Now live:
 picswap (house_elko movie/music tries game -> 15 s -> mode before a driver restart) + backwait (waits up to
 4 min for "NASCinema back up"). Entries below that say "READY, NOT LIVE" for these two are done. Not exercised
