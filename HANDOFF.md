@@ -185,6 +185,10 @@ Per-show settings: `<data_dir>/intros/options.json` = {"3": common (Animaniacs g
 thin CLI wrapper (copy in /data/tools updated). Verified: B99 S3 queued → skipped 23 in <1 s;
 Whose Line refused; Police Squad! 6/6 found automatically (10–30 s windows — gag-heavy
 opening, frame-check before trusting). Tests: backend/tests/test_intro_detect.py.
+**2026-12-27: XBOX GAME BAR UNINSTALLED on ELKO (Matt's order).** All users, no provisioned copy; background recording off;
+ms-gamebar/ms-gamingoverlay links go nowhere (no "get an app" popup, tested). Undo: Microsoft Store. NEXT: confirm on the next 4K
+film with the logger (no one-per-second stretch), ideally opened from a franchise tile. Controller pairing: Matt said DROP IT.
+
 **2026-12-27 2 AM CORRECTION: the trigger was XBOX GAME BAR, not Edge.** ELKO's event logs: Game Bar
 (Microsoft.XboxGamingOverlay) started 1:05:28.5 AM and loaded its widgets (Armoury Crate, Xbox, Spotify, Edge Game Assist);
 Game Assist's Edge came up at 1:05:29; drops began by 1:05:33. Game Bar logged again at 1:10:29 and the drops stopped at
