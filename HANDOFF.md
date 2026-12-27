@@ -185,6 +185,16 @@ Per-show settings: `<data_dir>/intros/options.json` = {"3": common (Animaniacs g
 thin CLI wrapper (copy in /data/tools updated). Verified: B99 S3 queued → skipped 23 in <1 s;
 Whose Line refused; Police Squad! 6/6 found automatically (10–30 s windows — gag-heavy
 opening, frame-check before trusting). Tests: backend/tests/test_intro_detect.py.
+**2026-12-26 7:30 PM: VERSION RESET 0.9.0+87 -> 0.5.0+88 (Matt: "0.5.0 is fine with me"). DONE, on ELKO.**
+- Next beta = 0.5.0+89, tag v0.5.0-b89, notes in the TOP `## 0.5.0 - 2026-12-26` CHANGELOG section (an older
+  `## 0.5.0 - 2026-09-24` exists further down). The build number never goes down. Old v0.9.0-* releases kept.
+- The updater compared the VERSION first despite README/CLAUDE.md/release.yml saying build only: fixed
+  (UpdateService.isNewer + update_service_test). deploy.sh's "lowest platform" pick had the same flaw: fixed in
+  the repo and on the NAS (backup deploy.sh.bak-20261226-buildonly).
+- Published to the NAS (windows 0.5.0 b88, android still 0.9.0 b71). ELKO installed by hand, 96/96 file hashes
+  match, NASCinema left closed (not yet opened on b88). Backup C:\NASCinema\renderer-b87-backup.
+- An Android app still on b71-b87 would never see 0.5.0 (old compare); Matt says ELKO is the only install.
+
 **2026-12-26 late (light work while the NAS is busy):**
 - **ADMS (READY, rides the pending rebuild):** _elko_picture_check now waits up to 4 min (was 80 s) for
   "NASCinema back up", since the watchdog can wait up to 3 min. Backup adms_mcp.py.bak-20261226-backwait.
