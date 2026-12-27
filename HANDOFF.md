@@ -196,6 +196,9 @@ opening, frame-check before trusting). Tests: backend/tests/test_intro_detect.py
   nearly idle, other services restarting); my one-frame grab waited 16 s+. Rerun when quiet:
   `docker exec -d nascinema sh -c 'for s in 2010 2011 2012 2013 2014; do nice -n 19 ionice -c3 python /tmp/logo_season.py $s; done'`
   (/tmp/logo_season.py is also tools/intro/mythbusters_logo_scan.py). Nothing written for 2010+.
+  -> SCHEDULED one-shot: systemd timer mb-logo-scan-20261227b on NASHOST, Sun 12/27 2:30 AM (after the 1:15 night
+  shift; ~6 other Claudes use the NAS by day). Results copied to data/intros/logo-scan/logo_<season>.out + ALLDONE
+  (Watchtower recreates containers Sunday 4 AM, wiping /tmp). Read-only; then measure theme lengths + dry run.
 
 **2026-12-26 evening:**
 - **ADMS rebuilt 2:41 PM** with the _cinema_ready full-swap fix (#4) - live.
