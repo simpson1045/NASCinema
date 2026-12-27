@@ -185,7 +185,20 @@ Per-show settings: `<data_dir>/intros/options.json` = {"3": common (Animaniacs g
 thin CLI wrapper (copy in /data/tools updated). Verified: B99 S3 queued → skipped 23 in <1 s;
 Whose Line refused; Police Squad! 6/6 found automatically (10–30 s windows — gag-heavy
 opening, frame-check before trusting). Tests: backend/tests/test_intro_detect.py.
-**2026-12-26 ~11 PM: CRASH ON QUIT, root cause PROVEN from a minidump. Fix proposed, NOT built (waiting for Matt).**
+**2026-12-26 11:15 PM: b89 (0.5.0+89) LIVE ON ELKO - quitting ends the process at once.**
+- windows/runner/flutter_window.cpp OnDestroy -> TerminateProcess (no engine teardown for the trailers' libmpv to
+  race). quitApp also writes %TEMP%\nascinema-quitting; the watchdog leaves the app closed if a crash event is
+  within 60 s of it (live on ELKO; that path itself is NOT exercised, there was no crash to trigger it).
+- Tested on ELKO: 8 window closes + the Quit menu + a close mid-movie: all gone in ~0.2 s, exit 0, no crash
+  events, no leftover mpv, HDR still on. Backup renderer-b88-backup.
+- Could NOT reproduce the crash on b88 (7 closes, then ~4 min of rapid ones, 0 crashes): it's a rare race. The
+  proof is the minidump + the teardown no longer running, not a before/after.
+- Test gotcha: short-lived 0-thread "nascinema.exe" children with no command line appear on a new build (likely the
+  antivirus cloning it to scan). Pick the process with a MainWindowHandle.
+- Frame-drop logger RUNNING on ELKO since 10:51 PM (C:\NASCinema\diag\framedrops-20261226-225145.csv; stops after 72 h,
+  or 10 min after playback ends once 90+ min is logged). Waiting for a full 4K HDR movie.
+
+**2026-12-26 ~11 PM: CRASH ON QUIT, root cause PROVEN from a minidump. FIXED in b89 (see above).**
 - Dump: ELKO C:\NASCinema\crashdumps\nascinema.exe.38668.dmp (12/26 4:19:32 AM, b86). Faulting thread = the
   in-process libmpv core thread (media_kit = the TRAILER player, hero_trailer_native.dart), calling its Dart
   wakeup callback -> Dart VM FATAL "GetFfiCallbackMetadata called after shutdown" (runtime_entry.cc; return
