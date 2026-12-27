@@ -185,6 +185,19 @@ Per-show settings: `<data_dir>/intros/options.json` = {"3": common (Animaniacs g
 thin CLI wrapper (copy in /data/tools updated). Verified: B99 S3 queued → skipped 23 in <1 s;
 Whose Line refused; Police Squad! 6/6 found automatically (10–30 s windows — gag-heavy
 opening, frame-check before trusting). Tests: backend/tests/test_intro_detect.py.
+**2026-12-27 ~12:30 AM: SKIPPING - strongest suspect found, b90 building (Matt still watching Die Hard on b89).**
+- Die Hard (file 1197, 4K HDR) lost 1 frame every 16-24 s, nearly all at the same phase of a 4.0 s WALL-CLOCK beat (the
+  phase stayed put across a pause that moved the film's own phase). Display mode is right: 296.7 MHz, 23.97576 Hz, so
+  it is NOT a clock mismatch.
+- Paused one at a time, no change (4-5 skips/100 s each): my watchdog + logger, Logitech Options+, 23 ASUS processes,
+  DPS, then 77 other user apps at once. Tools: ELKO C:\NASCinema\diag\skipwho.ps1 / skiptest.ps1 / skiprun*.ps1.
+- Cause (likely): BpFranchiseTile's 4 s slideshow kept running under the player (Matt opened it from the Christmas
+  tile). covered_home_still_test: old code redraws 8x in 20 s while covered, new code 0. NOT yet confirmed on ELKO: the app's
+  CPU didn't stand out at the skips. CONFIRM on b90: open Die Hard from the Christmas tile, count skips for 5 min.
+- b90 also has both HDR fixes below (app side). ADMS's own HDR status line is still wrong (needs a rebuild).
+- After the film: strip Die Hard's 74 non-English sub tracks (Matt OK'd; keep all 9 English incl. SDH, all 4 audio).
+- Separate: logioptionsplus_agent on ELKO has burned a full CPU core since 12/13 (320 CPU-hours): restart it.
+
 **2026-12-26 11:20 PM: TWO HDR BUGS FOUND (not fixed yet - Matt is watching Die Hard, 4K HDR, logger running).**
 1. Closing NASCinema mid-way through an SDR film leaves Windows HDR OFF: the app turns HDR off for SDR
    (theater_control.dart) and only turns it back on when the player stops normally. The next HDR film then plays
