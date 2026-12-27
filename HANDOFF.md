@@ -185,6 +185,18 @@ Per-show settings: `<data_dir>/intros/options.json` = {"3": common (Animaniacs g
 thin CLI wrapper (copy in /data/tools updated). Verified: B99 S3 queued → skipped 23 in <1 s;
 Whose Line refused; Police Squad! 6/6 found automatically (10–30 s windows — gag-heavy
 opening, frame-check before trusting). Tests: backend/tests/test_intro_detect.py.
+**2026-12-26 night (Matt: "Go on all"):**
+- **ELKO Tailscale accept-routes OFF** (`tailscale set --accept-routes=false`): before, 192.168.0.0/24 (advertised
+  by truenas-scale) won on metric 5 vs 281, so every NAS stream went through the tunnel. Now the NAS route is
+  Ethernet 3; backend HTTP 200 from ELKO; tailscale still up. ELKO loses the shop subnet (pc-reps-firewall
+  192.168.1.0/24) - not needed there. Undo: --accept-routes=true.
+- **b87 confirmed on ELKO**, NASCinema left closed. Matt had already pressed Download & Install on the old box at
+  2:46 PM (exe stamped then); my quiet re-install was the same build. b86 backup: C:\NASCinema\renderer-b86-backup.
+- **MythBusters 2010-2014 logo scan STOPPED** (by me): NAS IO pressure 53-62% from something else (main pool
+  nearly idle, other services restarting); my one-frame grab waited 16 s+. Rerun when quiet:
+  `docker exec -d nascinema sh -c 'for s in 2010 2011 2012 2013 2014; do nice -n 19 ionice -c3 python /tmp/logo_season.py $s; done'`
+  (/tmp/logo_season.py is also tools/intro/mythbusters_logo_scan.py). Nothing written for 2010+.
+
 **2026-12-26 evening:**
 - **ADMS rebuilt 2:41 PM** with the _cinema_ready full-swap fix (#4) - live.
 - **Watchdog: never relaunch during the safe mirror** (both LG TV + DENON-AVR audio endpoints) - live
