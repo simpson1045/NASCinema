@@ -13,6 +13,7 @@ import '../services/cast/cast_device.dart';
 import '../services/cast_actions.dart';
 import '../services/cast_controller.dart';
 import '../services/flag_service.dart';
+import '../services/mpv/subtitle_menu.dart';
 import '../services/gamepad/pad_dispatch.dart';
 import '../services/mpv/skip_intro_box.dart';
 import '../services/remote/remote_control.dart';
@@ -81,6 +82,7 @@ class PlayerScreen extends StatefulWidget {
     this.externalSubtitle,
     this.popOnEnd = false,
     this.upNext,
+    this.onSubtitleDownloaded,
   });
 
   final int fileId;
@@ -108,6 +110,10 @@ class PlayerScreen extends StatefulWidget {
   /// now · B cancel · Y back to fullscreen), and at the end the next title
   /// loads in place — no close, no bounce back to the page.
   final Future<UpNextInfo?> Function()? upNext;
+
+  /// A subtitle was found online while watching: the file playing and the
+  /// subtitle's id, for the page to remember with that title.
+  final void Function(int fileId, String subtitle)? onSubtitleDownloaded;
 
   @override
   State<PlayerScreen> createState() => _PlayerScreenState();
@@ -216,6 +222,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     PadDispatch.add(_onPad);
     _hooksOwner = this;
     setPlayerMessageHandler(_onPlayerMessage);
+    setSubtitlesHandler(_openSubtitles);
     setVersionsHandler(_versions.length > 1 ? _openVersions : null);
     FlagService.register(this, 'player', widget.baseUrl, () => {
           'kind': 'movie',
@@ -272,6 +279,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     PadDispatch.remove(_onPad);
     if (_hooksOwner == this) {
       setPlayerMessageHandler(null);
+      setSubtitlesHandler(null);
       setVersionsHandler(null);
       _hooksOwner = null;
     }
@@ -312,11 +320,124 @@ class _PlayerScreenState extends State<PlayerScreen> {
       _openVersions();
       return;
     }
+    if (args.contains('nascinema-subsearch')) {
+      unawaited(_searchSubtitles());
+      return;
+    }
+    if (args.contains('nascinema-subclosed')) {
+      _subSearch++; // backed out: a search still running is stale
+      if (!_subDownloading) _resumeAfterSubtitles();
+      return;
+    }
+    final track = args.indexOf('nascinema-subtrack');
+    if (track >= 0 && track + 1 < args.length) {
+      _chooseSubtitleTrack(args[track + 1]);
+      return;
+    }
+    final pick = args.indexOf('nascinema-subpick');
+    if (pick >= 0 && pick + 1 < args.length) {
+      final n = int.tryParse(args[pick + 1]);
+      if (n != null) unawaited(_downloadSubtitle(n));
+      return;
+    }
     final i = args.indexOf('nascinema-version');
     if (i >= 0 && i + 1 < args.length) {
       final id = int.tryParse(args[i + 1]);
       if (id != null) _switchVersion(id);
     }
+  }
+
+  // Subtitles over the video (Y): the tracks, and the online search. Menus are
+  // mpv's (subtitle_menu.dart); the choice arrives in _onPlayerMessage. No
+  // setState in here: a Flutter frame under the video can drop one of its.
+  List<Map<dynamic, dynamic>> _subTracks = const [];
+  List<Map<String, dynamic>> _subResults = const [];
+  int _subSearch = 0; // which search is current
+  bool _subPaused = false; // the search paused the movie, so it un-pauses it
+  bool _subDownloading = false;
+
+  Future<void> _openSubtitles() async {
+    final list = await playerGetProp('track-list');
+    if (!mounted) return;
+    _subTracks = subtitleTracks(list);
+    playerOpenMenu(subtitleMenu(_subTracks));
+  }
+
+  void _chooseSubtitleTrack(String id) {
+    playerCommand(['set', 'sid', id]);
+    final t = _subTracks.where((t) => '${t['id']}' == id).firstOrNull;
+    _activeSub = t == null ? null : serverSubtitleId(t);
+    _saveProgress();
+  }
+
+  Future<void> _searchSubtitles() async {
+    final search = ++_subSearch;
+    final file = _fileId;
+    if (!playerPaused()) {
+      _subPaused = true;
+      playerSetProp('pause', true);
+    }
+    playerOpenMenu(subtitleSearchMenu());
+    Map<String, Object?> menu;
+    try {
+      final r = await ApiService(widget.baseUrl).searchSubtitles(file, 'en');
+      if (search != _subSearch) return;
+      _subResults = r;
+      menu = subtitleSearchMenu(
+          results: r, have: {for (final s in _subs) '${s['id']}'});
+    } catch (e) {
+      menu = subtitleSearchMenu(
+          message: '$e'.contains('503')
+              ? 'Online subtitles aren\'t set up on this server.'
+              : 'Couldn\'t reach OpenSubtitles. Try again in a bit.');
+    }
+    if (!mounted || search != _subSearch || file != _fileId) return;
+    playerUpdateMenu(menu);
+  }
+
+  Future<void> _downloadSubtitle(int n) async {
+    if (_subDownloading || n < 0 || n >= _subResults.length) return;
+    _subDownloading = true;
+    final file = _fileId;
+    final r = _subResults[n];
+    final id = subtitleResultId(r);
+    try {
+      if (_subs.any((s) => s['id'] == id)) {
+        // Already here: just turn it on (downloads are limited per day).
+        final t = subtitleTracks(await playerGetProp('track-list'))
+            .where((t) => serverSubtitleId(t) == id)
+            .firstOrNull;
+        if (t != null) playerCommand(['set', 'sid', '${t['id']}']);
+      } else {
+        playerShowText('Downloading subtitles...', ms: 15000);
+        final sub = await ApiService(widget.baseUrl).downloadSubtitle(
+            file, (r['os_file_id'] as num).toInt(), '${r['language'] ?? 'und'}',
+            release: r['release']?.toString());
+        if (!mounted || file != _fileId) return;
+        _subs = [..._subs, sub];
+        playerAddSubtitle('${widget.baseUrl}${sub['url']}',
+            'Downloaded: ${sub['release'] ?? sub['label'] ?? ''}',
+            lang: '${sub['lang'] ?? 'und'}', select: true);
+      }
+      if (!mounted) return;
+      _activeSub = id;
+      _saveProgress();
+      widget.onSubtitleDownloaded?.call(file, id);
+      playerShowText('Subtitles on: ${r['release'] ?? 'downloaded'}');
+    } catch (_) {
+      if (mounted) {
+        playerShowText('That one didn\'t download. Press Y to try another.', ms: 5000);
+      }
+    } finally {
+      _subDownloading = false;
+      if (mounted) _resumeAfterSubtitles();
+    }
+  }
+
+  void _resumeAfterSubtitles() {
+    if (!_subPaused) return;
+    _subPaused = false;
+    playerSetProp('pause', false);
   }
 
   /// An episode ended: load the next one into this same player (with an

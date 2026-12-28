@@ -75,6 +75,16 @@ void setPlayerMessageHandler(void Function(List<String> args)? h) =>
 void Function()? _versionsHandler;
 void setVersionsHandler(void Function()? h) => _versionsHandler = h;
 
+// What Y opens (the player screen's own menu, with the online search).
+void Function()? _subtitlesHandler;
+void setSubtitlesHandler(void Function()? h) => _subtitlesHandler = h;
+
+/// Tests only: stand in for the running mpv, and send what its menus send.
+@visibleForTesting
+void debugSetPlayer(MpvController? c) => _mpv = c;
+@visibleForTesting
+void debugPlayerMessage(List<String> args) => _messageHandler?.call(args);
+
 /// Append a diagnostic line next to the running exe. ELKO (the renderer) has
 /// no remote shell, so this is how we read player failures — over the C$
 /// share. Best-effort; never throws into playback.
@@ -801,7 +811,8 @@ bool playerPad(PadButton b) {
       c.uosc('audio');
     case PadButton.y:
       _menuHint = true;
-      c.uosc('subtitles');
+      final open = _subtitlesHandler;
+      open == null ? c.uosc('subtitles') : open();
     case PadButton.start:
       _menuHint = true;
       c.uosc('menu');
@@ -816,6 +827,7 @@ void playerUosc(String binding) => _mpv?.uosc(binding);
 
 /// Open a custom uosc menu on the live player (see MpvController.openMenu).
 void playerOpenMenu(Map<String, Object?> menu) => _mpv?.openMenu(menu);
+void playerUpdateMenu(Map<String, Object?> menu) => _mpv?.updateMenu(menu);
 
 /// Language of the audio track playing now, if known.
 Future<String?> playerCurrentAudioLang() async =>

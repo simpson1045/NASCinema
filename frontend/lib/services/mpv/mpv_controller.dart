@@ -501,6 +501,10 @@ class MpvController {
   void openMenu(Map<String, Object?> menu) =>
       _ipc?.command(['script-message-to', 'uosc', 'open-menu', jsonEncode(menu)]);
 
+  /// New contents for a custom menu that's open (ignored if it was closed).
+  void updateMenu(Map<String, Object?> menu) =>
+      _ipc?.command(['script-message-to', 'uosc', 'update-menu', jsonEncode(menu)]);
+
   /// The button legend, drawn by mpv just above the timeline — the only way
   /// to put anything over the native video. Buttons are the Kenney Xbox
   /// prompt font (bundled in mpv-config/fonts, CC0) tinted Xbox colors; a few

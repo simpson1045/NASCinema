@@ -7,6 +7,15 @@ Current version: **0.5.0+92 (b92)**, live on ELKO and on the NAS updater. (The v
 
 ## START HERE (2026-12-27, 2:05 AM; b91 added that night)
 
+**b93 (0.5.0+93): SEARCH ONLINE IN THE PLAYER'S Y MENU (movies + episodes; Matt's X press during playback showed the gap).**
+- Y now opens OUR uosc menu (services/mpv/subtitle_menu.dart): Off, the tracks, Search online. The search pauses, the
+  pick downloads + sub-adds + resumes; B at any point resumes. Messages: nascinema-subtrack / -subsearch / -subpick /
+  -subclosed, handled in player_screen._onPlayerMessage. Episodes remember it (onSubtitleDownloaded -> bp_pick_e<id>).
+- Tests: test/online_subtitles_test.dart (real PlayerScreen + a fake mpv, Windows only). Also run against the REAL mpv
+  (ELKO's build) + uosc on ALPINE with key presses: C:\Temp\nc-mpvtest (drive.lua; safe to delete).
+- NOT tested: on ELKO with a real download. "Adjust timing" still isn't reachable with the controller during playback
+  (the Flutter sync bar can't draw over mpv): offer it as the next step if a download is off.
+
 **b92 (0.5.0+92): ONLINE SUBTITLES FOR EPISODES (backlog #7). SERVER LIVE 12/28 12:07 PM (5fd7aca); APP LIVE ON ELKO 12/28 12:24 PM (96/96 hashes, home screen seen; backup renderer-b91-backup).**
 - Server: /api/subtitles/{id}/search sent OpenSubtitles nothing for an episode (0 results). Now show TMDB id + season +
   number; shows_scanner.tmdb_episode_numbers maps year seasons (MythBusters, by title + air date) and merged shows

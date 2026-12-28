@@ -190,6 +190,7 @@ class _BpShowScreenState extends State<BpShowScreen> {
           externalSubtitle: pick == null ? null : (pick.external ?? ''),
           versions: ep.files,
           popOnEnd: true,
+          onSubtitleDownloaded: _rememberDownload,
           upNext: () async {
             final n = _after(current);
             if (n == null || n.files.isEmpty) return null;
@@ -241,6 +242,19 @@ class _BpShowScreenState extends State<BpShowScreen> {
   static Future<int?> _defaultSub(MovieFile f) async =>
       (await TrackPick.subtitlesHabit() ? TrackPick.preferredSubtitle(f) : null) ??
       (TrackPick.autoSubtitle(f) == null ? 0 : null);
+
+  /// Found while watching (Y, Search online): that episode's pick from now on.
+  Future<void> _rememberDownload(int fileId, String subtitle) async {
+    final e = _d?.episodes
+        .where((e) => e.files.any((f) => f.id == fileId))
+        .firstOrNull;
+    if (e == null) return;
+    final pick = await TrackPick.loadEpisode(e.id, e.files) ??
+        await TrackPick.defaults(e.files);
+    await pick
+        ?.copyWith(fileId: fileId, external: subtitle, subtitle: 0)
+        .saveEpisode(e.id);
+  }
 
   /// An episode with a downloaded subtitle: if another one was chosen in the
   /// player's own menu (or subtitles were turned off), remember that instead.
