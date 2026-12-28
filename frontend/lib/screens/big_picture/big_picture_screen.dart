@@ -68,7 +68,9 @@ class _BigPictureScreenState extends State<BigPictureScreen> {
   final _heroKey = GlobalKey<BpHeroState>();
 
   HomeData? _data;
-  Object? _error;
+  Object? _error; // why the last load failed (null = fine so far)
+  bool _loading = false;
+  Timer? _retry; // runs only while the home couldn't be loaded
   List<HomeRail> _rails = const [];
   _Zone _zone = _Zone.rails;
   int _rail = 0;
@@ -93,6 +95,7 @@ class _BigPictureScreenState extends State<BigPictureScreen> {
     PadDispatch.remove(_onPad);
     FlagService.unregister(this);
     if (RemoteControl.opener == _remoteOpen) RemoteControl.opener = null;
+    _retry?.cancel();
     _focus.dispose();
     super.dispose();
   }
@@ -111,19 +114,35 @@ class _BigPictureScreenState extends State<BigPictureScreen> {
     };
   }
 
+  /// Loads the home, and keeps trying until it works: a server that was slow
+  /// or restarting at startup left the app on an error screen until it was
+  /// closed and reopened (2026-12-27).
   Future<void> _load() async {
+    if (_loading) return; // one request at a time - don't pile onto a slow server
+    _loading = true;
+    _retry?.cancel();
+    if (_error != null) setState(() {}); // show that it's trying
     try {
       final data = widget.initialData ?? await _api.getHome();
       final tv = await _tv();
       if (!mounted) return;
       setState(() {
+        _error = null;
         _data = data;
         _rails = _railsOf(data, tv);
         _zone = _rails.isEmpty ? _Zone.hero : _Zone.rails;
       });
       _replayScriptedKeys();
     } catch (e) {
-      if (mounted) setState(() => _error = e);
+      if (!mounted) return;
+      setState(() => _error = e);
+      // Not while something is open over home: a movie started by remote
+      // control must not have the home (and its trailers) load underneath it.
+      _retry = Timer.periodic(const Duration(seconds: 5), (_) {
+        if (ModalRoute.of(context)?.isCurrent ?? true) _load();
+      });
+    } finally {
+      _loading = false;
     }
   }
 
@@ -306,7 +325,17 @@ class _BigPictureScreenState extends State<BigPictureScreen> {
     // (NVIDIA Alt+Z) takes the view's keyboard focus and Windows hands the
     // window back without it — the pad went dead until an alt-tab
     // (2026-10-01, foreground logged on ELKO). Take focus back as we go.
-    if (_data == null || !(ModalRoute.of(context)?.isCurrent ?? true)) return false;
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return false;
+    if (_data == null) {
+      // Couldn't load (yet): A tries again now, B / Start open the menu.
+      if (_error == null) return false;
+      if (b == PadButton.a) {
+        _load();
+      } else if (b == PadButton.b || b == PadButton.start) {
+        _openMenu();
+      }
+      return true;
+    }
     if (!_focus.hasPrimaryFocus) _focus.requestFocus();
     switch (b) {
       case PadButton.up:
@@ -355,6 +384,7 @@ class _BigPictureScreenState extends State<BigPictureScreen> {
       _heroKey.currentState?.advance(dir);
       return;
     }
+    if (_rails.isEmpty) return; // home hasn't loaded
     final n = _rails[_rail].length;
     final next = (_itemOf(_rail) + dir).clamp(0, n - 1);
     if (next != _itemOf(_rail)) setState(() => _item[_rail] = next);
@@ -362,6 +392,10 @@ class _BigPictureScreenState extends State<BigPictureScreen> {
   }
 
   void _select() {
+    if (_data == null) {
+      if (_error != null) _load(); // try again now
+      return;
+    }
     if (_zone == _Zone.hero) {
       final m = _heroKey.currentState?.current;
       if (m != null) _openMovie(m);
@@ -405,7 +439,7 @@ class _BigPictureScreenState extends State<BigPictureScreen> {
     if (!mounted) return;
     hero?.resumeAfterPage();
     _focus.requestFocus();
-    unawaited(_refreshRails());
+    unawaited(_data == null ? _load() : _refreshRails());
   }
 
   Future<void> _push(Widget page) async {
@@ -551,9 +585,7 @@ class _BigPictureScreenState extends State<BigPictureScreen> {
   }
 
   Widget _canvas() {
-    if (_error != null) {
-      return _message('Could not load the library:\n$_error');
-    }
+    if (_error != null) return _loadFailed();
     final data = _data;
     if (data == null) {
       return const ColoredBox(
@@ -742,6 +774,44 @@ class _BigPictureScreenState extends State<BigPictureScreen> {
       ],
     );
   }
+
+  /// The home couldn't be loaded; [_load] keeps trying behind this.
+  Widget _loadFailed() => ColoredBox(
+        color: NasColors.bg,
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: 48,
+                height: 48,
+                child: _loading
+                    ? const CircularProgressIndicator(color: NasColors.amber)
+                    : null,
+              ),
+              const SizedBox(height: 36),
+              Text(
+                _error is TimeoutException
+                    ? 'The server is slow to answer right now.'
+                    : 'Could not load the library:\n$_error',
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.white, fontSize: 36),
+              ),
+              const SizedBox(height: 14),
+              const Text(
+                'Still trying. Your movies will show up here by themselves.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: NasColors.muted, fontSize: 28),
+              ),
+              const SizedBox(height: 44),
+              const PadHints([
+                (PadGlyph.a, 'Try now'),
+                (PadGlyph.menu, 'Menu'),
+              ], size: 34, fontSize: 24),
+            ],
+          ),
+        ),
+      );
 
   Widget _message(String text) => ColoredBox(
         color: NasColors.bg,

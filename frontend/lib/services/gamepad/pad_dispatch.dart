@@ -73,6 +73,10 @@ class PadDispatch {
 
   static void remove(PadHandler h) => _handlers.remove(h);
 
+  /// Tests only: press a controller button.
+  @visibleForTesting
+  static void dispatch(PadButton b) => _dispatch(b);
+
   static void _dispatch(PadButton b) {
     final pf = FocusManager.instance.primaryFocus;
     final last = _lastFocus;
