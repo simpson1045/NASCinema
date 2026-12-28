@@ -42,6 +42,8 @@ class UpNextInfo {
     this.meta = '',
     this.overview,
     this.autoPlay = true,
+    this.subtitleTrack,
+    this.externalSubtitle,
   });
 
   final int fileId;
@@ -60,6 +62,10 @@ class UpNextInfo {
   // Episodes roll on after the countdown; a movie waits on the Up Next
   // screen for A (Matt, 2026-10-26: movie → movie should ask first).
   final bool autoPlay;
+  // Its own subtitle choice, as on [PlayerScreen]. A null track leaves the
+  // player on what was showing (an embedded pick carries over by itself).
+  final int? subtitleTrack;
+  final String? externalSubtitle;
 }
 
 class PlayerScreen extends StatefulWidget {
@@ -89,6 +95,7 @@ class PlayerScreen extends StatefulWidget {
   // mid-movie at the same timestamp.
   final List<MovieFile> versions;
   // A downloaded subtitle (sidecar id) picked before Play — loaded at start.
+  // '' = picked "no downloaded one": don't bring back the last one used.
   final String? externalSubtitle;
 
   /// TV episodes: at the end of the file, save it as watched and close with
@@ -678,9 +685,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
       _handoffAt = DateTime.now();
       final url = p.path ?? '${widget.baseUrl}${p.url}';
       playerLoadMedia(url, start: p.startAt, alang: lang, play: true); // past any logo
+      _resumeSubtitle = next.externalSubtitle ?? p.resumeSubtitle;
       setState(() {
         _fileId = next.fileId;
         _title = next.title;
+        _activeSub = null; // the last episode's
         _versions = next.versions;
         _intro = p.intro;
         if (_introPrompt) _hideIntroBox(); // the box is mpv's — take it down
@@ -703,7 +712,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       });
       if (_pip) _setPip(false);
       setVersionsHandler(_versions.length > 1 ? _openVersions : null);
-      unawaited(_loadSubsAfterSwitch(url, next.fileId));
+      unawaited(_loadSubsAfterSwitch(url, next.fileId, track: next.subtitleTrack));
     } catch (_) {
       if (mounted) Navigator.of(context).pop('ended');
     }
@@ -714,7 +723,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   /// dropped with it — Brooklyn Nine-Nine S1E5 had no subs (mpv.log: sub-add
   /// 21 ms after loadfile, the .vtt never fetched; 2026-12-17). So wait until
   /// mpv is really on the new file, then add them.
-  Future<void> _loadSubsAfterSwitch(String url, int fileId) async {
+  Future<void> _loadSubsAfterSwitch(String url, int fileId, {int? track}) async {
     if (_nativeVideo) {
       for (var i = 0; i < 50; i++) {
         await Future<void>.delayed(const Duration(milliseconds: 300));
@@ -726,6 +735,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
       playerDiag('subs: loading for file $fileId after the in-place switch');
     }
     if (!mounted || _fileId != fileId) return;
+    if (_nativeVideo && track != null) {
+      playerCommand(['set', 'sid', track == 0 ? 'no' : '$track']);
+    }
     await _loadSubs();
   }
 
@@ -1181,6 +1193,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   /// matched track waiting in the Y menu (2026-10-27). [_resumeSubtitle] is
   /// also the previous episode's after an in-place handoff, hence the check.
   String? _wantedSub() {
+    if (_resumeSubtitle == '') return null; // picked "no downloaded one"
     if (_subs.any((s) => s['id'] == _resumeSubtitle)) return _resumeSubtitle;
     return _subs.any((s) => s['id'] == 'en-matched') ? 'en-matched' : null;
   }

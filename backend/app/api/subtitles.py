@@ -16,11 +16,13 @@ from fastapi.responses import Response
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from .. import opensubtitles as osub
 from ..config import get_settings
 from ..db import get_session
-from ..models import MediaFile, Movie
+from ..models import Episode, MediaFile, Movie
+from ..shows_scanner import tmdb_episode_numbers
 
 router = APIRouter(prefix="/api/subtitles", tags=["subtitles"])
 
@@ -39,6 +41,28 @@ async def _file_and_movie(file_id: int, session: AsyncSession):
     if mf.movie_id:
         movie = await session.scalar(select(Movie).where(Movie.id == mf.movie_id))
     return mf, movie
+
+
+async def _search_terms(mf: MediaFile, movie: Movie | None, session: AsyncSession) -> dict:
+    """What to ask OpenSubtitles for: the movie by title/year, or the TV
+    episode by its show and numbers. Episodes used to be searched with
+    nothing at all, so they always came back empty (2026-12-27)."""
+    if movie:
+        return {"query": movie.title, "year": movie.year}
+    ep = None
+    if mf.episode_id:
+        ep = await session.scalar(select(Episode).where(Episode.id == mf.episode_id)
+                                  .options(selectinload(Episode.show)))
+    if not ep:
+        return {"query": None, "year": None}
+    numbers = await tmdb_episode_numbers(ep.show, ep)
+    if numbers:
+        return {"query": ep.show.title, "year": None, "episode": numbers}
+    # No TMDB match, or a file without a number: go by the names.
+    if ep.episode_number is not None and ep.season_number < 1900:
+        return {"query": ep.show.title, "year": None,
+                "episode": {"season": ep.season_number, "number": ep.episode_number}}
+    return {"query": f"{ep.show.title} {ep.title or ''}".strip(), "year": None}
 
 
 def _read_offset(file_id: int) -> float:
@@ -100,14 +124,13 @@ async def search_subtitles(
     if not get_settings().opensubtitles_api_key:
         raise HTTPException(status_code=503, detail="OpenSubtitles not configured")
     moviehash = await asyncio.to_thread(osub.compute_moviehash, mf.path)
-    results = await osub.search(
-        query=movie.title if movie else None,
-        year=movie.year if movie else None,
-        languages=lang,
-        moviehash=moviehash,
-    )
-    results = osub.rank(results, file_height=mf.height,
-                        title=movie.title if movie else None)
+    terms = await _search_terms(mf, movie, session)
+    results = await osub.search(languages=lang, moviehash=moviehash, **terms)
+    # Found by the show's id = certainly this show, whatever the release is
+    # called; found by name = check the name.
+    by_id = bool((terms.get("episode") or {}).get("tmdb_id"))
+    results = osub.rank(results, file_height=mf.height, file_name=Path(mf.path).name,
+                        title=None if by_id else terms["query"])
     return {"results": results, "moviehash_matched": bool(moviehash)}
 
 

@@ -43,15 +43,30 @@ class TrackPick {
         external: clearExternal ? null : (external ?? this.external),
       );
 
+  bool same(TrackPick o) =>
+      fileId == o.fileId &&
+      audio == o.audio &&
+      subtitle == o.subtitle &&
+      external == o.external;
+
   static String _key(int movieId) => 'bp_pick_$movieId';
+  static String _episodeKey(int episodeId) => 'bp_pick_e$episodeId';
 
   /// The remembered pick for a movie, if it still matches its versions —
   /// else the default: best version, its default English (or first) audio.
-  static Future<TrackPick?> load(int movieId, List<MovieFile> files) async {
+  static Future<TrackPick?> load(int movieId, List<MovieFile> files) async =>
+      await _saved(_key(movieId), files) ?? await defaults(files);
+
+  /// What was picked for this one episode - null when nothing ever was (it
+  /// then just follows the habit, like every other episode).
+  static Future<TrackPick?> loadEpisode(int episodeId, List<MovieFile> files) =>
+      _saved(_episodeKey(episodeId), files);
+
+  static Future<TrackPick?> _saved(String key, List<MovieFile> files) async {
     if (files.isEmpty) return null;
     try {
       final p = await SharedPreferences.getInstance();
-      final raw = p.getString(_key(movieId));
+      final raw = p.getString(key);
       if (raw != null) {
         final j = jsonDecode(raw) as Map<String, dynamic>;
         final f = files.where((f) => f.id == j['file']).firstOrNull;
@@ -75,8 +90,13 @@ class TrackPick {
         }
       }
     } catch (_) {}
-    // Never set up: follow the habit — subtitles on last time → the plain
-    // English track; otherwise the file's own forced/default, else off.
+    return null;
+  }
+
+  /// Never set up: follow the habit — subtitles on last time → the plain
+  /// English track; otherwise the file's own forced/default, else off.
+  static Future<TrackPick?> defaults(List<MovieFile> files) async {
+    if (files.isEmpty) return null;
     final f = files.first;
     final habitOn = await subtitlesHabit();
     final preferred = habitOn ? preferredSubtitle(f) : null;
@@ -133,10 +153,13 @@ class TrackPick {
   static bool defaultFlagMeans(List<MediaTrack> ts) =>
       ts.where((t) => t.isDefault).length <= 1;
 
-  Future<void> save(int movieId) async {
+  Future<void> save(int movieId) => _save(_key(movieId));
+  Future<void> saveEpisode(int episodeId) => _save(_episodeKey(episodeId));
+
+  Future<void> _save(String key) async {
     try {
       final p = await SharedPreferences.getInstance();
-      await p.setString(_key(movieId),
+      await p.setString(key,
           jsonEncode({
             'file': fileId,
             'audio': audio,
@@ -284,7 +307,8 @@ class _BpTrackPickerState extends State<BpTrackPicker> {
           for (var i = 0; i < _externals.length; i++)
             _Item(-(i + 1),
                 'Downloaded · ${(_externals[i]['label'] ?? '').toString()}',
-                desc: 'From OpenSubtitles',
+                // The release it was made for tells two downloads apart.
+                desc: (_externals[i]['release'] ?? 'From OpenSubtitles').toString(),
                 tags: const ['ONLINE']),
           const _Item(_searchOnline, 'Search online…',
               desc: 'Find subtitles on OpenSubtitles for this version'),

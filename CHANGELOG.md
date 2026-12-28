@@ -3,6 +3,7 @@
 The in-app updater shows the newest `## ` section below. Newest on top.
 
 ## 0.5.0 - 2026-12-26
+- **Online subtitles for TV episodes:** highlight an episode and press **X** for its audio and subtitles, then choose **Search online**. What you download stays with that episode, including when it starts by itself after the one before. Searching from an episode used to find nothing. The list now puts Blu-ray and streaming versions ahead of TV recordings, and SDH first when two fit equally well.
 - **No more getting stuck when the server is slow:** if your library takes too long to load at startup, the home screen now keeps trying and fills in by itself. Before, it sat on an error until you closed and reopened the app. Press **A** to try right away, or open the menu, which didn't work on that screen before.
 - **Smoother movies from the Franchises row:** the tile you opened a movie from kept changing its picture behind the movie, which could make the film skip a frame every 20 seconds or so. The home screen now holds completely still while something is playing.
 - **HDR takes care of itself:** an HDR movie now turns Windows HDR on if it's off, and if NASCinema is closed in the middle of a non-HDR movie, it puts HDR back the next time it opens.

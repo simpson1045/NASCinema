@@ -7,6 +7,19 @@ Current version: **0.5.0+91 (b91)**, live on ELKO and on the NAS updater. (The v
 
 ## START HERE (2026-12-27, 2:05 AM; b91 added that night)
 
+**b92 (0.5.0+92): ONLINE SUBTITLES FOR EPISODES (backlog #7). COMMITTED ON ALPINE, NOT PUSHED / DEPLOYED / INSTALLED: waiting for Matt's OK.**
+- Server: /api/subtitles/{id}/search sent OpenSubtitles nothing for an episode (0 results). Now show TMDB id + season +
+  number; shows_scanner.tmdb_episode_numbers maps year seasons (MythBusters, by title + air date) and merged shows
+  (Whose Line). Ranking: Blu-ray/WEB over HDTV (reversed when the file itself is HDTV), SDH = +5 tiebreak (was -10).
+- App: X on an episode = BpTrackPicker. Picks saved per episode (bp_pick_e<id>); UpNextInfo carries externalSubtitle +
+  subtitleTrack so an in-place next episode gets its own. externalSubtitle '' = picked none, don't restore the old one.
+- Tests: backend 57 (11 new), app 38 (7 new). Dry run on the real library: MythBusters 237/237 mapped, but 4 pairs of
+  episodes land on the same number (4x16, 6x5, 7x18, 7x2), so one of each pair may get the other's subtitles. The 824
+  with no number are extras and loose cartoons: searched by name.
+- NOT tested: a real download playing in mpv on ELKO, and the in-place switch with a downloaded subtitle.
+- Go live: push, deploy.sh (restarts the server), tag v0.5.0-b92, deploy.sh --release, install on ELKO.
+- MythBusters FilmRise cuts will still be out of sync with any download (speech matching is the fix).
+
 **b91 (0.5.0+91) LIVE ON ELKO 12/27 11:04 PM, and on GitHub + the NAS updater.** 96/96 file hashes match, home screen loaded, episode resumed at its spot. Backup renderer-b90-backup; download in update-b91.
 - Seen 12/27 5:50 PM on ELKO: /api/home took over 25 s at startup, so big picture sat on "Could not load the library:
   TimeoutException" for good (one try only) and the controller was dead there. A minute later the same call took 0.7-2 s.

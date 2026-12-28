@@ -12,6 +12,7 @@ from __future__ import annotations
 import difflib
 import os
 import re
+import time
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -222,6 +223,52 @@ async def _year_season_meta(cache: dict, tmdb_id: int, year: int) -> dict | None
             "by_number": first.get("episodes") or {},
         } if seasons else None
     return cache[key]
+
+
+_numbers_cache: dict = {}
+_numbers_cache_at = 0.0
+
+
+async def tmdb_episode_numbers(show: Show, episode: Episode) -> dict | None:
+    """Where TMDB (and so OpenSubtitles) files this episode: {"tmdb_id",
+    "season", "number"}. The folder's own numbers, except for merged shows
+    (season_map) and year-numbered seasons - MythBusters "S2009E1" is TMDB's
+    7x1 - which are looked up by title and air date. None = can't tell."""
+    global _numbers_cache, _numbers_cache_at
+    season, number = episode.season_number, episode.episode_number
+    tmdb_id, tmdb_season = _tmdb_season(show, season)
+    if not tmdb_id:
+        return None
+    if not (season >= _YEAR_SEASON and tmdb_season == season):
+        if number is None:
+            return None
+        return {"tmdb_id": tmdb_id, "season": tmdb_season, "number": number}
+    # Every TMDB season is a request each: keep them for a day.
+    if time.monotonic() - _numbers_cache_at > 86400:
+        _numbers_cache, _numbers_cache_at = {}, time.monotonic()
+    seasons = await _all_tmdb_seasons(_numbers_cache, tmdb_id)
+    if not seasons:
+        _numbers_cache = {}  # TMDB didn't answer - ask again next time
+        return None
+
+    def at(pick) -> dict | None:
+        for n, sm in seasons:
+            for num, em in (sm.get("episodes") or {}).items():
+                if pick(em):
+                    return {"tmdb_id": tmdb_id, "season": n, "number": num}
+        return None
+
+    # The scan stored TMDB's own title and date: both agreeing is certain
+    # (titles alone repeat).
+    key = _title_key(episode.title)
+    if key and episode.air_date:
+        found = at(lambda em: _title_key(em.get("title")) == key
+                   and em.get("air_date") == episode.air_date)
+        if found:
+            return found
+    meta = _episode_meta(await _year_season_meta(_numbers_cache, tmdb_id, season),
+                         number, episode.title)
+    return at(lambda em: em is meta) if meta else None
 
 
 # Words too common in MythBusters-style titles to tie two titles together alone.

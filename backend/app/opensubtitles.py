@@ -72,9 +72,10 @@ def _normalize(item: dict) -> dict | None:
     }
 
 
-_HD_SRC = re.compile(r"blu-?ray|bd-?rip|br-?rip|bd-?remux|remux|web-?dl|web-?rip|webrip|"
-                     r"\b(720|1080|2160)p\b|\buhd\b|hdtv", re.I)
-_SD_SRC = re.compile(r"\bdvd|xvid|divx|\bvhs\b|\(v\)|tv-?rip|\bntsc\b|\bpal\b|"
+_DISC_SRC = re.compile(r"blu-?ray|bd-?rip|br-?rip|remux|web-?dl|web-?rip|\bweb\b", re.I)
+_TV_SRC = re.compile(r"hdtv|pdtv|\bdsr\b", re.I)
+_HD_RES = re.compile(r"\b(720|1080|2160)p\b|\buhd\b", re.I)
+_SD_SRC = re.compile(r"\bdvd|xvid|divx|\bvhs|\(v\)|tv-?rip|\bntsc\b|\bpal\b|"
                      r"\b(480|576)p\b|vcd", re.I)
 
 
@@ -86,13 +87,17 @@ def _words(s: str) -> set[str]:
 
 
 def rank(results: list[dict], *, file_height: int | None,
-         title: str | None = None) -> list[dict]:
+         title: str | None = None, file_name: str | None = None) -> list[dict]:
     """Order title-search results by how likely each is synced to THIS file,
     not by popularity: OpenSubtitles' download_count put a VHS-era SDH file
     on top for a Blu-ray of Lion King II (off by 15-45 s), while a trusted
     Blu-ray release ten rows down was perfect (2026-10-02). Adds `tags` and
-    `best` for the UI. Exact moviehash matches always lead."""
+    `best` for the UI. Exact moviehash matches always lead.
+
+    A TV recording (HDTV) is cut and timed differently from the Blu-ray/WEB
+    version of the same episode, so whichever kind this file is goes first."""
     hd_file = (file_height or 0) >= 700
+    tv_file = bool(_TV_SRC.search(file_name or ""))
     want = {w for w in _words(title or "") if len(w) >= 3}
     for r in results:
         rel = r.get("release") or ""
@@ -107,12 +112,18 @@ def rank(results: list[dict], *, file_height: int | None,
         if r.get("exact"):
             tags.append("Exact match")
             score += 1000
-        if _HD_SRC.search(rel):
-            tags.append("Blu-ray/WEB" if re.search(r"blu|bd|remux|web", rel, re.I) else "HD")
-            score += 40 if hd_file else -10
+        if _DISC_SRC.search(rel):
+            tags.append("Blu-ray/WEB")
+            score += (15 if tv_file else 40) if hd_file else -10
         elif _SD_SRC.search(rel):
             tags.append("DVD/TV")
             score += -40 if hd_file else 20
+        elif _TV_SRC.search(rel):
+            tags.append("TV recording")
+            score += (40 if tv_file else 10) if hd_file else -10
+        elif _HD_RES.search(rel):
+            tags.append("HD")
+            score += 30 if hd_file else -10
         fps = r.get("fps")
         if hd_file and fps and abs(float(fps) - 25.0) < 0.1:
             tags.append("25 fps")
@@ -122,7 +133,7 @@ def rank(results: list[dict], *, file_height: int | None,
             score += 15
         if r.get("hearing_impaired"):
             tags.append("SDH")
-            score -= 10
+            score += 5  # a tiebreak: of two that fit equally well, the fuller one
         if r.get("machine_translated"):
             tags.append("Machine-translated")
             score -= 100
@@ -150,9 +161,12 @@ async def search(
     year: int | None,
     languages: str = "en",
     moviehash: str | None = None,
+    episode: dict | None = None,
 ) -> list[dict]:
     """Exact file-hash match first (synced to this exact rip); fall back to
-    title/year if the hash isn't in their DB (common for specific 4K rips)."""
+    title/year if the hash isn't in their DB (common for specific 4K rips).
+    [episode] = {"tmdb_id", "season", "number"} looks up a TV episode by its
+    show's TMDB id (or by [query], the show's title, when it has none)."""
     if not get_settings().opensubtitles_api_key:
         return []
     async with httpx.AsyncClient(timeout=20, follow_redirects=True) as client:
@@ -163,8 +177,15 @@ async def search(
                     h["exact"] = True
                 return hashed
         params: dict = {"languages": languages, "order_by": "download_count"}
-        if query:
-            params["query"] = query
+        if episode:
+            params["season_number"] = episode["season"]
+            params["episode_number"] = episode["number"]
+            if episode.get("tmdb_id"):
+                params["parent_tmdb_id"] = episode["tmdb_id"]
+                return await _query(client, params)
+        if not query:
+            return []  # nothing to look for - never ask for "any subtitle"
+        params["query"] = query
         if year:
             params["year"] = year
         return await _query(client, params)

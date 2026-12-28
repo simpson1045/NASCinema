@@ -10,6 +10,8 @@ import '../../services/flag_service.dart';
 import '../../services/gamepad/pad_dispatch.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/pad_hints.dart';
+import '../player/player_view.dart'
+    show playerLastServerSubtitle, playerLastSubtitle, playerResetLastSubtitle;
 import '../player_screen.dart';
 import 'bp_hero.dart' show bpLogoOver;
 import 'bp_read_more.dart';
@@ -171,10 +173,11 @@ class _BpShowScreenState extends State<BpShowScreen> {
     var restart = fromStart;
     while (mounted) {
       if (ep.files.isEmpty) return;
-      final f = ep.files.first;
-      final habitOn = await TrackPick.subtitlesHabit();
-      final sub = habitOn ? TrackPick.preferredSubtitle(f) : null;
+      final pick = await TrackPick.loadEpisode(ep.id, ep.files);
+      final f = ep.files.where((x) => x.id == pick?.fileId).firstOrNull ?? ep.files.first;
+      final sub = await _defaultSub(f);
       if (!mounted) return;
+      playerResetLastSubtitle();
       var current = ep; // advances as the player moves on in place
       final result = await Navigator.of(context).push<Object?>(MaterialPageRoute(
         builder: (_) => PlayerScreen(
@@ -182,15 +185,25 @@ class _BpShowScreenState extends State<BpShowScreen> {
           baseUrl: widget.baseUrl,
           title: '${_show.title} · ${ep.code} · ${ep.displayTitle}',
           startAt: restart ? 0 : null,
-          audioTrack: TrackPick.defaultAudio(f),
-          subtitleTrack: sub ?? (TrackPick.autoSubtitle(f) == null ? 0 : null),
+          audioTrack: pick?.audio ?? TrackPick.defaultAudio(f),
+          subtitleTrack: pick != null ? pick.subtitle : sub,
+          externalSubtitle: pick == null ? null : (pick.external ?? ''),
           versions: ep.files,
           popOnEnd: true,
           upNext: () async {
             final n = _after(current);
             if (n == null || n.files.isEmpty) return null;
+            final np = await TrackPick.loadEpisode(n.id, n.files);
+            final nf = n.files.where((x) => x.id == np?.fileId).firstOrNull ?? n.files.first;
+            // Embedded subtitles carry over by themselves. Say which one only
+            // when this episode has its own pick - or the one ending has a
+            // downloaded subtitle, which can't carry over.
+            final own = np != null ||
+                (await TrackPick.loadEpisode(current.id, current.files))?.external != null;
             return UpNextInfo(
-              fileId: n.files.first.id,
+              fileId: nf.id,
+              subtitleTrack: !own ? null : np != null ? np.subtitle : await _defaultSub(nf),
+              externalSubtitle: np == null ? null : (np.external ?? ''),
               title: '${_show.title} · ${n.code} · ${n.displayTitle}',
               heading: _show.title,
               subtitle: n.season == 0
@@ -208,6 +221,7 @@ class _BpShowScreenState extends State<BpShowScreen> {
         ),
       ));
       ep = current;
+      if (result != 'ended') await _keepSubtitleChoice(ep);
       if (!mounted) return;
       _focus.requestFocus();
       await _load();
@@ -222,6 +236,64 @@ class _BpShowScreenState extends State<BpShowScreen> {
       ep = next;
       restart = true;
     }
+  }
+
+  static Future<int?> _defaultSub(MovieFile f) async =>
+      (await TrackPick.subtitlesHabit() ? TrackPick.preferredSubtitle(f) : null) ??
+      (TrackPick.autoSubtitle(f) == null ? 0 : null);
+
+  /// An episode with a downloaded subtitle: if another one was chosen in the
+  /// player's own menu (or subtitles were turned off), remember that instead.
+  static Future<void> _keepSubtitleChoice(Episode e) async {
+    final pick = await TrackPick.loadEpisode(e.id, e.files);
+    final sid = playerLastSubtitle();
+    if (pick?.external == null || sid == null) return;
+    final server = playerLastServerSubtitle();
+    final f = e.files.where((f) => f.id == pick!.fileId).firstOrNull;
+    final TrackPick next;
+    if (server != null) {
+      next = pick!.copyWith(external: server, subtitle: 0);
+    } else if (sid == 0 || (f?.subtitleTracks.any((t) => t.id == sid) ?? false)) {
+      next = pick!.copyWith(subtitle: sid, clearExternal: true);
+    } else {
+      return;
+    }
+    if (!next.same(pick)) await next.saveEpisode(e.id);
+  }
+
+  /// X on an episode: its audio and subtitles, with the online search.
+  bool _openTracks() {
+    final e = _focusedEp;
+    if (e == null || e.files.isEmpty) return false;
+    unawaited(_pickTracks(e));
+    return true;
+  }
+
+  Future<void> _pickTracks(Episode e) async {
+    var now = await TrackPick.loadEpisode(e.id, e.files);
+    if (now == null) {
+      now = await TrackPick.defaults(e.files);
+      // A subtitle matched to this file turns itself on - show it as chosen.
+      try {
+        final subs = (await _api.getSubtitles(now!.fileId)).subtitles;
+        if (subs.any((s) => s['id'] == 'en-matched')) {
+          now = now.copyWith(subtitle: 0, external: 'en-matched');
+        }
+      } catch (_) {}
+    }
+    if (!mounted || now == null) return;
+    final result = await Navigator.of(context).push<TrackPick>(MaterialPageRoute(
+      builder: (_) => BpTrackPicker(
+        title: '${_show.title} · ${e.code} · ${e.displayTitle}',
+        files: e.files,
+        initial: now!,
+        baseUrl: widget.baseUrl,
+      ),
+    ));
+    if (!mounted) return;
+    _focus.requestFocus();
+    // Just looking (nothing changed) isn't a choice.
+    if (result != null && !result.same(now)) await result.saveEpisode(e.id);
   }
 
   /// The episode after [e] in watch order (specials last), if any.
@@ -305,18 +377,24 @@ class _BpShowScreenState extends State<BpShowScreen> {
         _activate();
       case PadButton.y:
         if (!_episodeDetails()) return false;
+      case PadButton.x:
+        if (!_openTracks()) return false;
       default:
         return false;
     }
     return true;
   }
 
-  /// The focused episode with something to read, or null.
-  Episode? get _detailsEp {
+  Episode? get _focusedEp {
     final eps = _eps;
     if (_row != _Row.episodes || eps.isEmpty) return null;
-    final e = eps[_episodeIdx.clamp(0, eps.length - 1)];
-    return (e.overview ?? '').isNotEmpty ? e : null;
+    return eps[_episodeIdx.clamp(0, eps.length - 1)];
+  }
+
+  /// The focused episode with something to read, or null.
+  Episode? get _detailsEp {
+    final e = _focusedEp;
+    return (e?.overview ?? '').isNotEmpty ? e : null;
   }
 
   /// Y: the focused episode's whole description — the line under the cards
@@ -344,6 +422,7 @@ class _BpShowScreenState extends State<BpShowScreen> {
       LogicalKeyboardKey.backspace: PadButton.b,
       LogicalKeyboardKey.pageUp: PadButton.lb,
       LogicalKeyboardKey.pageDown: PadButton.rb,
+      LogicalKeyboardKey.keyX: PadButton.x,
     }[e.logicalKey];
     if (b == null) return KeyEventResult.ignored;
     _onPad(b);
@@ -427,7 +506,7 @@ class _BpShowScreenState extends State<BpShowScreen> {
           Positioned(
             left: 90,
             top: _railTop + _cardH + _cardTextH + 12,
-            width: 1250, // clear of the pad hints, bottom right
+            width: 1000, // clear of the pad hints, bottom right
             child: Text(
               focusedEp.overview ?? '',
               maxLines: 1,
@@ -442,6 +521,7 @@ class _BpShowScreenState extends State<BpShowScreen> {
             if (_seasons.length > 1) (PadGlyph.lb, 'Season'),
             if (_seasons.length > 1) (PadGlyph.rb, ''),
             (PadGlyph.a, _row == _Row.overview ? 'Read more' : 'Play'),
+            if (_focusedEp?.files.isNotEmpty ?? false) (PadGlyph.x, 'Audio & Subtitles'),
             if (_detailsEp != null) (PadGlyph.y, 'Details'),
             (PadGlyph.b, 'Back'),
           ], size: 30, fontSize: 20),
