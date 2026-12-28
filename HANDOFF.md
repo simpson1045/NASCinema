@@ -2,17 +2,17 @@
 
 *Last updated: 2026-12-27, 2:05 AM. The vision and full plan live in [README.md](README.md) and
 [ROADMAP.md](ROADMAP.md) — **read those first**; this file is just "where we actually are and what's next."
-Current version: **0.5.0+92 (b92)**, live on ELKO and on the NAS updater. (The version was reset from 0.9.0 on
+Current version: **0.5.0+93 (b93)**, live on ELKO and on the NAS updater. (The version was reset from 0.9.0 on
 2026-12-26; older entries below use the old numbers.)*
 
 ## START HERE (2026-12-27, 2:05 AM; b91 added that night)
 
-**b93 (0.5.0+93): SEARCH ONLINE IN THE PLAYER'S Y MENU (movies + episodes; Matt's X press during playback showed the gap).**
+**b93 (0.5.0+93): SEARCH ONLINE IN THE PLAYER'S Y MENU (movies + episodes; Matt's X press during playback showed the gap). LIVE ON ELKO 12/28 12:51 PM (96/96 hashes; backup renderer-b92-backup).**
 - Y now opens OUR uosc menu (services/mpv/subtitle_menu.dart): Off, the tracks, Search online. The search pauses, the
   pick downloads + sub-adds + resumes; B at any point resumes. Messages: nascinema-subtrack / -subsearch / -subpick /
   -subclosed, handled in player_screen._onPlayerMessage. Episodes remember it (onSubtitleDownloaded -> bp_pick_e<id>).
 - Tests: test/online_subtitles_test.dart (real PlayerScreen + a fake mpv, Windows only). Also run against the REAL mpv
-  (ELKO's build) + uosc on ALPINE with key presses: C:\Temp\nc-mpvtest (drive.lua; safe to delete).
+  (ELKO's build) + uosc on ALPINE with key presses (temp folder removed after).
 - NOT tested: on ELKO with a real download. "Adjust timing" still isn't reachable with the controller during playback
   (the Flutter sync bar can't draw over mpv): offer it as the next step if a download is off.
 
