@@ -12,9 +12,10 @@ Current version: **0.5.0+94 (b94)**, live on ELKO and on the NAS updater. (The v
   BpSubtitleSearch the show page uses; then the video comes back at the same frame. This REPLACES b93's uosc results menu
   (-subpick / -subclosed are gone; only nascinema-subtrack and nascinema-subsearch remain).
 - Release names are cleaned everywhere (services/release_name.dart), tested on the ten real S4E22 results.
-- NOT tested: hide/show of the video on ELKO, and a real download (b93's search did run there: 10 results).
+- TESTED ON ELKO by Matt 12/28 1:03 PM ("all working great"): S5E1 paused, real download, sub on, played on, then back to
+  the embedded English from Y (seen in mpv.log). Still unseen live: a downloaded sub following an episode that starts by itself.
 
-**b93 (0.5.0+93): SEARCH ONLINE IN THE PLAYER'S Y MENU (movies + episodes; Matt's X press during playback showed the gap). LIVE ON ELKO 12/28 12:51 PM (96/96 hashes; backup renderer-b92-backup).**
+**b93 (0.5.0+93): SEARCH ONLINE IN THE PLAYER'S Y MENU (movies + episodes; Matt's X press during playback showed the gap). LIVE ON ELKO 12/28 12:51 PM (96/96 hashes).**
 - Y now opens OUR uosc menu (services/mpv/subtitle_menu.dart): Off, the tracks, Search online. The search pauses, the
   pick downloads + sub-adds + resumes; B at any point resumes. Messages: nascinema-subtrack / -subsearch / -subpick /
   -subclosed, handled in player_screen._onPlayerMessage. Episodes remember it (onSubtitleDownloaded -> bp_pick_e<id>).
@@ -23,7 +24,7 @@ Current version: **0.5.0+94 (b94)**, live on ELKO and on the NAS updater. (The v
 - NOT tested: on ELKO with a real download. "Adjust timing" still isn't reachable with the controller during playback
   (the Flutter sync bar can't draw over mpv): offer it as the next step if a download is off.
 
-**b92 (0.5.0+92): ONLINE SUBTITLES FOR EPISODES (backlog #7). SERVER LIVE 12/28 12:07 PM (5fd7aca); APP LIVE ON ELKO 12/28 12:24 PM (96/96 hashes, home screen seen; backup renderer-b91-backup).**
+**b92 (0.5.0+92): ONLINE SUBTITLES FOR EPISODES (backlog #7). SERVER LIVE 12/28 12:07 PM (5fd7aca); APP LIVE ON ELKO 12/28 12:24 PM (96/96 hashes, home screen seen).**
 - Server: /api/subtitles/{id}/search sent OpenSubtitles nothing for an episode (0 results). Now show TMDB id + season +
   number; shows_scanner.tmdb_episode_numbers maps year seasons (MythBusters, by title + air date) and merged shows
   (Whose Line). Ranking: Blu-ray/WEB over HDTV (reversed when the file itself is HDTV), SDH = +5 tiebreak (was -10).
@@ -42,7 +43,7 @@ Current version: **0.5.0+94 (b94)**, live on ELKO and on the NAS updater. (The v
   drew NOTHING (desktop showed). Close + launch fixed it. house_cinema's front check can't see that; a screenshot can.
 - MythBusters FilmRise cuts will still be out of sync with any download (speech matching is the fix).
 
-**b91 (0.5.0+91) LIVE ON ELKO 12/27 11:04 PM, and on GitHub + the NAS updater.** 96/96 file hashes match, home screen loaded, episode resumed at its spot. Backup renderer-b90-backup; download in update-b91.
+**b91 (0.5.0+91) LIVE ON ELKO 12/27 11:04 PM, and on GitHub + the NAS updater.** 96/96 file hashes match, home screen loaded, episode resumed at its spot. (b90-b92 backups removed 12/28; renderer-b93-backup is the one to roll back to.)
 - Seen 12/27 5:50 PM on ELKO: /api/home took over 25 s at startup, so big picture sat on "Could not load the library:
   TimeoutException" for good (one try only) and the controller was dead there. A minute later the same call took 0.7-2 s.
   Likely the SMR drive (sdd ~94% busy, ~365 ms a write, the other three under 2 ms), not caught in the act.
@@ -188,7 +189,7 @@ replacement checklist — the next session should add them (they're in local Cla
 2. Which 7 media files Dec 12's scan removed (unchecked).
 3. *Blue Collar Comedy Tour Rides Again* — ffprobe found no tracks (bad file?).
 4. Two dead Grinch torrent entries in Transmission (log noise in place_cron.log).
-5. ELKO black-screen root cause (above). 6. Credits glitch test. 7. Episode subtitle search +
+5. ELKO black-screen root cause (above). 6. Credits glitch test. 7. ~~Episode subtitle search +~~ (DONE b92-b94)
    picker for shows. 8. MythBusters `conform_audio.py` (committed as WIP, unfinished).
 9. The 312 lost SSD movies (drives/space decision first; pool 90%, 1.22 TB free).
 10. **DONE + DEPLOYED 2026-12-14 (789dc47, Matt's go mid-movie; playback never dropped,
