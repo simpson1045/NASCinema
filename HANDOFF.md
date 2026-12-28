@@ -2,18 +2,18 @@
 
 *Last updated: 2026-12-27, 2:05 AM. The vision and full plan live in [README.md](README.md) and
 [ROADMAP.md](ROADMAP.md) — **read those first**; this file is just "where we actually are and what's next."
-Current version: **0.5.0+90 (b90)**, live on ELKO and on the NAS updater. (The version was reset from 0.9.0 on
+Current version: **0.5.0+91 (b91)**, live on ELKO and on the NAS updater. (The version was reset from 0.9.0 on
 2026-12-26; older entries below use the old numbers.)*
 
 ## START HERE (2026-12-27, 2:05 AM; b91 added that night)
 
-**b91 (0.5.0+91) PUBLISHED 12/27 10:53 PM (GitHub + NAS updater). NOT INSTALLED on ELKO yet: Matt says when (he's watching B99).**
+**b91 (0.5.0+91) LIVE ON ELKO 12/27 11:04 PM, and on GitHub + the NAS updater.** 96/96 file hashes match, home screen loaded, episode resumed at its spot. Backup renderer-b90-backup; download in update-b91.
 - Seen 12/27 5:50 PM on ELKO: /api/home took over 25 s at startup, so big picture sat on "Could not load the library:
   TimeoutException" for good (one try only) and the controller was dead there. A minute later the same call took 0.7-2 s.
   Likely the SMR drive (sdd ~94% busy, ~365 ms a write, the other three under 2 ms), not caught in the act.
 - Fix (big_picture_screen.dart): _load retries every 5 s, one request at a time, never while a page or menu is open over
   home; plain message; A = try now, Start/B = menu. test/home_retry_test.dart: 4 tests, all failed on b90. Suite 31/31.
-- Next: install on ELKO when nothing plays (in-app Update now), then check the home screen really loads on b91.
+- Not proven yet: the retry itself on ELKO (needs a really slow start; the NAS answered fast this time).
 - Not changed: the TV rows are best-effort, so a slow server can still load home without them until a page is closed.
 
 **Just finished (details in the 12-26 / 12-27 entries below):**
