@@ -25,6 +25,15 @@ from player_info.episode_info) and show Matt how often it's right, before anythi
 never a wrong name. No whole-library runs until the 14 TB drive is in (sdd is slow), then one title at a time, overnight, with
 his OK. Weak spots: animation, makeup, dark scenes, old headshots. If it works: those people go first in the cast row.
 
+**X-RAY TRIAL RESULTS (12/28, ALPINE, tools/xray-trial, data in C:\Temp\nascinema-xray)**
+- YuNet finds faces, ArcFace w600k_r50 (insightface buffalo_l) compares them with the episode's TMDB photos. CPU only.
+- Whole S5E1, a frame every 2 s: 647 frames in 152 s. 1155 faces, 715 named, 440 not (most small or blurry). Cutoff 0.35.
+  Of 693 big faces (200 px+) 97 stayed unnamed, the closest ones mostly side views. 23 of the 24 listed people named at least once.
+- Matt checked the 13 names in the first 12 frames: all right. The full run is NOT checked by him yet (weakest.png = the 12
+  lowest scores that got a name). Accuracy on anything else (movies, dark films, animation, old headshots) is unknown.
+- Idea, untested: keep a name up for some seconds after it was last seen, to cover side views and backs of heads.
+- The buffalo_l model is for non-commercial use: fine at home, check before it ships in a public release.
+
 **THE PLAYER UI, as built (12/28)**
 - Buttons: any press (up/down, A, skip, chapter) = main screen; it goes 5 s after the last press, stays while paused. Up again =
   panel (up/down move, LB/RB tab, A pause, B close). Down again = Versions when a film has several. X/Y/Menu take it down.
