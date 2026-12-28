@@ -81,7 +81,10 @@ void setSubtitlesHandler(void Function()? h) => _subtitlesHandler = h;
 
 /// Tests only: stand in for the running mpv, and send what its menus send.
 @visibleForTesting
-void debugSetPlayer(MpvController? c) => _mpv = c;
+void debugSetPlayer(MpvController? c) {
+  _menuHint = false;
+  _mpv = c;
+}
 @visibleForTesting
 void debugPlayerMessage(List<String> args) => _messageHandler?.call(args);
 @visibleForTesting
@@ -210,6 +213,7 @@ class _MpvEmbedViewState extends State<_MpvEmbedView> {
   Future<void> _create() async {
     if (_launching || !mounted) return;
     _launching = true;
+    _menuHint = false; // a menu left open in the last player isn't open in this one
     // Assemble the theater in parallel with the launch: Denon input/power,
     // C2 PC-label guard. (Refresh-rate match waits for the container fps.)
     unawaited(TheaterControl.instance.onPlayStarted(diag: _diag));

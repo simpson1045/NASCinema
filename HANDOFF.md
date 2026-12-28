@@ -7,6 +7,15 @@ Current version: **0.5.0+94 (b94)**, live on ELKO and on the NAS updater. (The v
 
 ## START HERE (2026-12-27, 2:05 AM; b91 added that night)
 
+**b95 (0.5.0+95): SUBTITLE TIMING WITH THE CONTROLLER (Y, Adjust timing). PUBLISHED to the NAS updater, not installed on ELKO until Matt says so.**
+- A strip along the top drawn by mpv (services/mpv/subtitle_timing_box.dart, overlay id 64); the movie plays on. D-pad
+  0.1 s, LB/RB 0.5 s, A done, B undo, gone by itself after 25 s. Handled first in player_screen._onPad (_timingPad).
+- The delay is kept per subtitle while the player is open (_delays), but the server stores ONE per file (the last one used).
+- BUG FIXED: mpv kept the delay when the next episode loaded in place, while the app showed 0. Also: a menu left open
+  when the player closed swallowed the first Y of the next movie.
+- Tests: app 51 (6 new); the strip was rendered with ELKO's mpv on ALPINE. NOT tested on ELKO yet.
+- NEXT IDEA (Matt, 12/28): Player UI pass, logo in the corner + X-Ray style facts. See ROADMAP; mockup first.
+
 **b94 (0.5.0+94): THE PLAYER'S ONLINE SEARCH USES THE FULL SCREEN (Matt: the uosc list "doesn't look as nice as the other menu"). LIVE ON ELKO 12/28 1:00 PM (96/96 hashes; backup renderer-b93-backup).**
 - Y stays a small uosc list; Search online pauses, hides the native video (playerSetOverlayOpen) and pushes the same
   BpSubtitleSearch the show page uses; then the video comes back at the same frame. This REPLACES b93's uosc results menu

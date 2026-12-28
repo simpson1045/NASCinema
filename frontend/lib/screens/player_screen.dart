@@ -14,6 +14,7 @@ import '../services/cast_actions.dart';
 import '../services/cast_controller.dart';
 import '../services/flag_service.dart';
 import '../services/mpv/subtitle_menu.dart';
+import '../services/mpv/subtitle_timing_box.dart';
 import '../services/gamepad/pad_dispatch.dart';
 import '../services/mpv/skip_intro_box.dart';
 import '../services/remote/remote_control.dart';
@@ -290,7 +291,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
     _saveProgress(); // capture the resume point on the way out
     _poll?.cancel();
     _cachePoll?.cancel();
-    _offsetSave?.cancel();
+    _timingIdle?.cancel();
+    if (_offsetSave?.isActive ?? false) {
+      _offsetSave!.cancel(); // leaving right after a nudge: still save it
+      ApiService(widget.baseUrl)
+          .setSubtitleOffset(_fileId, _subOffset)
+          .catchError((_) {});
+    }
     _bannerTimer?.cancel();
     _saveTimer?.cancel();
     _hideControls?.cancel();
@@ -325,6 +332,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
       unawaited(_searchSubtitles());
       return;
     }
+    if (args.contains('nascinema-subtiming')) {
+      _startTiming();
+      return;
+    }
     final track = args.indexOf('nascinema-subtrack');
     if (track >= 0 && track + 1 < args.length) {
       _chooseSubtitleTrack(args[track + 1]);
@@ -346,12 +357,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
     final list = await playerGetProp('track-list');
     if (!mounted) return;
     _subTracks = subtitleTracks(list);
-    playerOpenMenu(subtitleMenu(_subTracks));
+    playerOpenMenu(subtitleMenu(_subTracks, delay: _subOffset));
   }
 
   void _chooseSubtitleTrack(String id) {
-    playerCommand(['set', 'sid', id]);
     final t = _subTracks.where((t) => '${t['id']}' == id).firstOrNull;
+    if (t != null) _carryDelay(_subTracks, _delayKey(t));
+    playerCommand(['set', 'sid', id]);
     _activeSub = t == null ? null : serverSubtitleId(t);
     _saveProgress();
   }
@@ -387,12 +399,86 @@ class _PlayerScreenState extends State<PlayerScreen> {
     }
   }
 
+  // Timing (Y, Adjust timing): a strip along the top while the movie plays on.
+  // A delay belongs to one subtitle: a download that needed 1.2 s must not
+  // push the file's own track off when switching back to it.
+  final _delays = <String, double>{}; // this file's, by _delayKey
+  bool _timing = false;
+  double _timingFrom = 0;
+  Timer? _timingIdle;
+
+  static String _delayKey(Map<dynamic, dynamic> t) =>
+      serverSubtitleId(t) ?? '${t['id']}';
+
+  void _carryDelay(List<Map<dynamic, dynamic>> tracks, String to) {
+    final was = tracks.where(subtitleIsOn).firstOrNull;
+    if (was == null) return; // they were off: the delay is still theirs
+    final from = _delayKey(was);
+    if (from == to) return;
+    _delays[from] = _subOffset;
+    _setDelay(_delays[to] ?? 0);
+  }
+
+  /// No setState: a Flutter frame under the video can drop one of its.
+  void _setDelay(double seconds) {
+    final v = double.parse(seconds.clamp(-60, 60).toStringAsFixed(1));
+    if (v == _subOffset) return;
+    _subOffset = v;
+    playerSetSubtitleOffset(v);
+    final file = _fileId;
+    _offsetSave?.cancel();
+    _offsetSave = Timer(const Duration(milliseconds: 600), () {
+      ApiService(widget.baseUrl).setSubtitleOffset(file, v).catchError((_) {});
+    });
+  }
+
+  void _startTiming() {
+    _timing = true;
+    _timingFrom = _subOffset;
+    _drawTiming();
+  }
+
+  void _drawTiming() {
+    playerCommand(['osd-overlay', subtitleTimingOverlayId, 'ass-events',
+        subtitleTimingAss(_subOffset), 1920, 1080, 0, false]);
+    _timingIdle?.cancel(); // left alone, it keeps the change and goes away
+    _timingIdle = Timer(const Duration(seconds: 25), _endTiming);
+  }
+
+  void _endTiming() {
+    if (!_timing) return;
+    _timing = false;
+    _timingIdle?.cancel();
+    playerCommand(['osd-overlay', subtitleTimingOverlayId, 'none', '']);
+  }
+
+  void _timingPad(PadButton b) {
+    switch (b) {
+      case PadButton.left:
+        _setDelay(_subOffset - 0.1);
+      case PadButton.right:
+        _setDelay(_subOffset + 0.1);
+      case PadButton.lb:
+        _setDelay(_subOffset - 0.5);
+      case PadButton.rb:
+        _setDelay(_subOffset + 0.5);
+      case PadButton.a:
+        return _endTiming();
+      case PadButton.b:
+        _setDelay(_timingFrom);
+        return _endTiming();
+      default:
+        break;
+    }
+    _drawTiming();
+  }
+
   Future<void> _useSubtitle(int file, Map<String, dynamic> sub) async {
     final id = '${sub['id']}';
-    final track = subtitleTracks(await playerGetProp('track-list'))
-        .where((t) => serverSubtitleId(t) == id)
-        .firstOrNull;
+    final tracks = subtitleTracks(await playerGetProp('track-list'));
     if (!mounted) return;
+    final track = tracks.where((t) => serverSubtitleId(t) == id).firstOrNull;
+    _carryDelay(tracks, id);
     if (track != null) {
       playerCommand(['set', 'sid', '${track['id']}']); // it's already loaded
     } else {
@@ -775,6 +861,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
       final url = p.path ?? '${widget.baseUrl}${p.url}';
       playerLoadMedia(url, start: p.startAt, alang: lang, play: true); // past any logo
       _resumeSubtitle = next.externalSubtitle ?? p.resumeSubtitle;
+      // The delay was the last episode's: mpv would keep it for this one.
+      _endTiming();
+      _delays.clear();
+      if (_subOffset != 0) {
+        _subOffset = 0;
+        playerSetSubtitleOffset(0);
+      }
       setState(() {
         _fileId = next.fileId;
         _title = next.title;
@@ -912,6 +1005,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
         default:
           return true; // nothing else while Up Next is showing
       }
+    }
+    if (_timing) {
+      _timingPad(b);
+      return true;
     }
     if (_introPrompt && b == PadButton.a) {
       _skipIntro();

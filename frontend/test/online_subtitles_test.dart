@@ -12,6 +12,7 @@ import 'package:nascinema/screens/player_screen.dart';
 import 'package:nascinema/services/cast_controller.dart';
 import 'package:nascinema/services/gamepad/pad_dispatch.dart';
 import 'package:nascinema/services/mpv/mpv_controller.dart';
+import 'package:nascinema/services/mpv/subtitle_timing_box.dart';
 import 'package:nascinema/services/release_name.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -39,17 +40,32 @@ class FakeMpv implements MpvController {
 
   @override
   Future<dynamic> getProperty(String name) async =>
-      name == 'track-list' ? tracks : null;
+      name == 'track-list' ? jsonDecode(jsonEncode(tracks)) : null;
   @override
   void setProperty(String name, Object? value) {
     if (name == 'pause') paused = value == true;
   }
 
   @override
-  void command(List<Object?> args) => log.add(args.join(' '));
+  void command(List<Object?> args) {
+    log.add(args.join(' '));
+    if (args[0] == 'osd-overlay' && args[1] == subtitleTimingOverlayId) {
+      strip = args[2] == 'none' ? null : '${args[3]}';
+    }
+    if (args[0] == 'set' && args[1] == 'sid') {
+      for (final t in tracks.where((t) => t['type'] == 'sub')) {
+        t['selected'] = '${t['id']}' == args[2];
+      }
+    }
+  }
+
+  String? strip; // the timing strip, while it's up
   @override
   void addSubtitle(String url, String title, {String lang = 'und', bool select = false}) =>
       log.add('sub-add $url select=$select');
+  double delay = 0;
+  @override
+  void setSubDelay(double seconds) => delay = seconds;
   @override
   void showText(String text, {int ms = 2000}) => log.add('text: $text');
   @override
@@ -162,7 +178,7 @@ void main() {
     await withPlayer(t, () async {
       expect(playerPad(PadButton.y), isTrue);
       await settle(t);
-      expect(mpv.titles, ['Off', 'English (SDH)', 'Search online...']);
+      expect(mpv.titles, ['Off', 'English (SDH)', 'Adjust timing...', 'Search online...']);
       expect(mpv.menu!['items'][1]['active'], isTrue);
       expect(mpv.paused, isFalse, reason: 'just looking never pauses');
       mpv.choose('Off');
@@ -237,6 +253,101 @@ void main() {
       backToTheMovie();
     });
   }, skip: !Platform.isWindows);
+
+  Future<void> timing(WidgetTester t) async {
+    expect(playerPad(PadButton.y), isTrue);
+    await settle(t);
+    mpv.choose('Adjust timing...');
+    await settle(t);
+    expect(mpv.strip, isNotNull);
+  }
+
+  testWidgets('timing: nudge while it plays, A keeps it and saves it', (t) async {
+    await withPlayer(t, () async {
+      await timing(t);
+      expect(mpv.strip, contains('as made'));
+      expect(mpv.paused, isFalse, reason: 'the voices are what you match to');
+      await press(t, PadButton.rb);
+      await press(t, PadButton.right);
+      expect(mpv.delay, 0.6);
+      expect(mpv.strip, contains('0.6 s later'));
+      await press(t, PadButton.a);
+      expect(mpv.strip, isNull);
+      expect(mpv.delay, 0.6);
+      expect(asked, contains('PUT /api/subtitles/9/offset'));
+      // and the menu says so
+      expect(playerPad(PadButton.y), isTrue);
+      await settle(t);
+      expect(mpv.menu!['items'][2]['hint'], '0.6 s later');
+    });
+  }, skip: !Platform.isWindows);
+
+  testWidgets('timing: B puts it back the way it was', (t) async {
+    await withPlayer(t, () async {
+      await timing(t);
+      await press(t, PadButton.left);
+      await press(t, PadButton.a);
+      await timing(t);
+      await press(t, PadButton.lb);
+      expect(mpv.delay, -0.6);
+      expect(mpv.strip, contains('0.6 s sooner'));
+      await press(t, PadButton.b);
+      expect(mpv.delay, -0.1);
+      expect(mpv.strip, isNull);
+      expect(find.byType(PlayerScreen), findsOneWidget, reason: "B didn't leave the movie");
+    });
+  }, skip: !Platform.isWindows);
+
+  testWidgets('timing: left alone, the strip goes away and keeps the change', (t) async {
+    await withPlayer(t, () async {
+      await timing(t);
+      await press(t, PadButton.right);
+      await t.pump(const Duration(seconds: 26));
+      expect(mpv.strip, isNull);
+      expect(mpv.delay, 0.1);
+    });
+  }, skip: !Platform.isWindows);
+
+  testWidgets('timing belongs to one subtitle, not to the movie', (t) async {
+    await withPlayer(t, () async {
+      mpv.tracks.add({
+        'id': 2, 'type': 'sub', 'title': 'Downloaded: x', 'lang': 'en', 'selected': false,
+        'external-filename': 'http://test/api/subtitles/9/file/en-55.vtt',
+      });
+      await timing(t);
+      await press(t, PadButton.rb); // the file's own track: 0.5 later
+      await press(t, PadButton.a);
+      Future<void> pick(String title) async {
+        expect(playerPad(PadButton.y), isTrue);
+        await settle(t);
+        mpv.choose(title);
+        await settle(t);
+      }
+
+      await pick('x');
+      expect(mpv.delay, 0, reason: 'the download has its own timing');
+      await pick('English (SDH)');
+      expect(mpv.delay, 0.5);
+      await pick('Off');
+      expect(playerPad(PadButton.y), isTrue);
+      await settle(t);
+      expect(mpv.titles, isNot(contains('Adjust timing...')));
+      mpv.choose('English (SDH)');
+      expect(mpv.delay, 0.5);
+    });
+  }, skip: !Platform.isWindows);
+
+  test('delay labels', () {
+    expect(subtitleDelayLabel(0), 'as made');
+    expect(subtitleDelayLabel(-0.04), 'as made');
+    expect(subtitleDelayLabel(0.1), '0.1 s later');
+    expect(subtitleDelayLabel(-1.2), '1.2 s sooner');
+  });
+
+  test('writes the strip out for the real mpv check', () {
+    final dir = Platform.environment['NC_MENU_DUMP'];
+    if (dir != null) File('$dir/strip.ass').writeAsStringSync(subtitleTimingAss(0.6));
+  });
 
   test('release names: only the part that tells them apart', () {
     // The ten real results for Brooklyn Nine-Nine S4E22 (2026-12-28).
