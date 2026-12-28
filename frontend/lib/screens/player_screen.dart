@@ -20,6 +20,7 @@ import '../services/remote/remote_control.dart';
 import '../theme/app_theme.dart';
 import '../widgets/pad_hints.dart';
 import 'big_picture/bp_hero.dart' show bpLogoOver;
+import 'big_picture/bp_subtitle_search.dart';
 import 'cast_picker.dart';
 import 'player/player_view.dart';
 import 'player/scrubber.dart';
@@ -324,20 +325,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
       unawaited(_searchSubtitles());
       return;
     }
-    if (args.contains('nascinema-subclosed')) {
-      _subSearch++; // backed out: a search still running is stale
-      if (!_subDownloading) _resumeAfterSubtitles();
-      return;
-    }
     final track = args.indexOf('nascinema-subtrack');
     if (track >= 0 && track + 1 < args.length) {
       _chooseSubtitleTrack(args[track + 1]);
-      return;
-    }
-    final pick = args.indexOf('nascinema-subpick');
-    if (pick >= 0 && pick + 1 < args.length) {
-      final n = int.tryParse(args[pick + 1]);
-      if (n != null) unawaited(_downloadSubtitle(n));
       return;
     }
     final i = args.indexOf('nascinema-version');
@@ -347,14 +337,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
     }
   }
 
-  // Subtitles over the video (Y): the tracks, and the online search. Menus are
-  // mpv's (subtitle_menu.dart); the choice arrives in _onPlayerMessage. No
-  // setState in here: a Flutter frame under the video can drop one of its.
+  // Subtitles while watching (Y): a small list over the video (mpv draws it,
+  // subtitle_menu.dart) and, from there, the full-screen online search.
   List<Map<dynamic, dynamic>> _subTracks = const [];
-  List<Map<String, dynamic>> _subResults = const [];
-  int _subSearch = 0; // which search is current
-  bool _subPaused = false; // the search paused the movie, so it un-pauses it
-  bool _subDownloading = false;
+  bool _subSearching = false;
 
   Future<void> _openSubtitles() async {
     final list = await playerGetProp('track-list');
@@ -370,74 +356,56 @@ class _PlayerScreenState extends State<PlayerScreen> {
     _saveProgress();
   }
 
+  /// The same search screen the show and movie pages use. It can't draw over
+  /// the native video, so the movie pauses and steps aside while it's open,
+  /// and comes back at the same frame - whether something was picked or not.
   Future<void> _searchSubtitles() async {
-    final search = ++_subSearch;
+    if (_subSearching) return;
+    _subSearching = true;
     final file = _fileId;
-    if (!playerPaused()) {
-      _subPaused = true;
-      playerSetProp('pause', true);
-    }
-    playerOpenMenu(subtitleSearchMenu());
-    Map<String, Object?> menu;
+    final wasPlaying = !playerPaused();
+    if (wasPlaying) playerSetProp('pause', true);
+    playerSetOverlayOpen(true);
     try {
-      final r = await ApiService(widget.baseUrl).searchSubtitles(file, 'en');
-      if (search != _subSearch) return;
-      _subResults = r;
-      menu = subtitleSearchMenu(
-          results: r, have: {for (final s in _subs) '${s['id']}'});
-    } catch (e) {
-      menu = subtitleSearchMenu(
-          message: '$e'.contains('503')
-              ? 'Online subtitles aren\'t set up on this server.'
-              : 'Couldn\'t reach OpenSubtitles. Try again in a bit.');
-    }
-    if (!mounted || search != _subSearch || file != _fileId) return;
-    playerUpdateMenu(menu);
-  }
-
-  Future<void> _downloadSubtitle(int n) async {
-    if (_subDownloading || n < 0 || n >= _subResults.length) return;
-    _subDownloading = true;
-    final file = _fileId;
-    final r = _subResults[n];
-    final id = subtitleResultId(r);
-    try {
-      if (_subs.any((s) => s['id'] == id)) {
-        // Already here: just turn it on (downloads are limited per day).
-        final t = subtitleTracks(await playerGetProp('track-list'))
-            .where((t) => serverSubtitleId(t) == id)
-            .firstOrNull;
-        if (t != null) playerCommand(['set', 'sid', '${t['id']}']);
-      } else {
-        playerShowText('Downloading subtitles...', ms: 15000);
-        final sub = await ApiService(widget.baseUrl).downloadSubtitle(
-            file, (r['os_file_id'] as num).toInt(), '${r['language'] ?? 'und'}',
-            release: r['release']?.toString());
-        if (!mounted || file != _fileId) return;
-        _subs = [..._subs, sub];
-        playerAddSubtitle('${widget.baseUrl}${sub['url']}',
-            'Downloaded: ${sub['release'] ?? sub['label'] ?? ''}',
-            lang: '${sub['lang'] ?? 'und'}', select: true);
-      }
-      if (!mounted) return;
-      _activeSub = id;
-      _saveProgress();
-      widget.onSubtitleDownloaded?.call(file, id);
-      playerShowText('Subtitles on: ${r['release'] ?? 'downloaded'}');
-    } catch (_) {
-      if (mounted) {
-        playerShowText('That one didn\'t download. Press Y to try another.', ms: 5000);
-      }
+      final sub = await Navigator.of(context).push<Map<String, dynamic>>(
+        MaterialPageRoute(
+          builder: (_) => BpSubtitleSearch(
+            baseUrl: widget.baseUrl,
+            fileId: file,
+            title: _title,
+            downloaded: _subs,
+          ),
+        ),
+      );
+      if (mounted && sub != null && file == _fileId) await _useSubtitle(file, sub);
     } finally {
-      _subDownloading = false;
-      if (mounted) _resumeAfterSubtitles();
+      _subSearching = false;
+      if (mounted) {
+        playerSetOverlayOpen(false);
+        if (wasPlaying) playerSetProp('pause', false);
+      }
     }
   }
 
-  void _resumeAfterSubtitles() {
-    if (!_subPaused) return;
-    _subPaused = false;
-    playerSetProp('pause', false);
+  Future<void> _useSubtitle(int file, Map<String, dynamic> sub) async {
+    final id = '${sub['id']}';
+    final track = subtitleTracks(await playerGetProp('track-list'))
+        .where((t) => serverSubtitleId(t) == id)
+        .firstOrNull;
+    if (!mounted) return;
+    if (track != null) {
+      playerCommand(['set', 'sid', '${track['id']}']); // it's already loaded
+    } else {
+      playerAddSubtitle('${widget.baseUrl}${sub['url']}',
+          'Downloaded: ${sub['release'] ?? sub['label'] ?? ''}',
+          lang: '${sub['lang'] ?? 'und'}', select: true);
+    }
+    // No setState: a Flutter frame under the video can drop one of its.
+    _subs = [..._subs.where((s) => s['id'] != id), sub];
+    _activeSub = id;
+    _saveProgress();
+    widget.onSubtitleDownloaded?.call(file, id);
+    playerShowText('Subtitles on');
   }
 
   /// An episode ended: load the next one into this same player (with an

@@ -7,6 +7,13 @@ Current version: **0.5.0+93 (b93)**, live on ELKO and on the NAS updater. (The v
 
 ## START HERE (2026-12-27, 2:05 AM; b91 added that night)
 
+**b94 (0.5.0+94): THE PLAYER'S ONLINE SEARCH USES THE FULL SCREEN (Matt: the uosc list "doesn't look as nice as the other menu").**
+- Y stays a small uosc list; Search online pauses, hides the native video (playerSetOverlayOpen) and pushes the same
+  BpSubtitleSearch the show page uses; then the video comes back at the same frame. This REPLACES b93's uosc results menu
+  (-subpick / -subclosed are gone; only nascinema-subtrack and nascinema-subsearch remain).
+- Release names are cleaned everywhere (services/release_name.dart), tested on the ten real S4E22 results.
+- NOT tested: hide/show of the video on ELKO, and a real download (b93's search did run there: 10 results).
+
 **b93 (0.5.0+93): SEARCH ONLINE IN THE PLAYER'S Y MENU (movies + episodes; Matt's X press during playback showed the gap). LIVE ON ELKO 12/28 12:51 PM (96/96 hashes; backup renderer-b92-backup).**
 - Y now opens OUR uosc menu (services/mpv/subtitle_menu.dart): Off, the tracks, Search online. The search pauses, the
   pick downloads + sub-adds + resumes; B at any point resumes. Messages: nascinema-subtrack / -subsearch / -subpick /

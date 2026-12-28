@@ -84,6 +84,8 @@ void setSubtitlesHandler(void Function()? h) => _subtitlesHandler = h;
 void debugSetPlayer(MpvController? c) => _mpv = c;
 @visibleForTesting
 void debugPlayerMessage(List<String> args) => _messageHandler?.call(args);
+@visibleForTesting
+bool get debugVideoHidden => _overlayOpen;
 
 /// Append a diagnostic line next to the running exe. ELKO (the renderer) has
 /// no remote shell, so this is how we read player failures — over the C$
@@ -827,7 +829,6 @@ void playerUosc(String binding) => _mpv?.uosc(binding);
 
 /// Open a custom uosc menu on the live player (see MpvController.openMenu).
 void playerOpenMenu(Map<String, Object?> menu) => _mpv?.openMenu(menu);
-void playerUpdateMenu(Map<String, Object?> menu) => _mpv?.updateMenu(menu);
 
 /// Language of the audio track playing now, if known.
 Future<String?> playerCurrentAudioLang() async =>

@@ -6,22 +6,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:nascinema/screens/big_picture/bp_subtitle_search.dart';
 import 'package:nascinema/screens/player/player_view_native.dart';
 import 'package:nascinema/screens/player_screen.dart';
 import 'package:nascinema/services/cast_controller.dart';
-import 'package:nascinema/services/gamepad/pad_button.dart';
+import 'package:nascinema/services/gamepad/pad_dispatch.dart';
 import 'package:nascinema/services/mpv/mpv_controller.dart';
-import 'package:nascinema/services/mpv/subtitle_menu.dart';
+import 'package:nascinema/services/release_name.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Y in the player: the subtitle list with "Search online" (Matt, 2026-12-28:
-/// you notice bad subtitles while WATCHING, not on the show's page).
+/// you notice bad subtitles while WATCHING, not on the show's page). The search
+/// is the same full screen the show page opens; the movie waits, hidden.
 ///
-/// The player screen is real; mpv is a stand-in that records what it's told.
+/// The screens are real; mpv is a stand-in that records what it's told.
 class FakeMpv implements MpvController {
   final log = <String>[]; // what mpv was told, in order
-  Map<String, dynamic>? menu; // the menu on screen
+  Map<String, dynamic>? menu; // the menu over the video
   List<Map<String, dynamic>> tracks = [];
 
   @override
@@ -41,7 +43,6 @@ class FakeMpv implements MpvController {
   @override
   void setProperty(String name, Object? value) {
     if (name == 'pause') paused = value == true;
-    log.add('$name=$value');
   }
 
   @override
@@ -57,37 +58,18 @@ class FakeMpv implements MpvController {
     menuOpen = true;
   }
 
-  @override
-  void updateMenu(Map<String, Object?> m) {
-    if (menu?['type'] == m['type']) openMenu(m); // uosc ignores it otherwise
-  }
-
   List<String> get titles => [
         for (final i in (menu?['items'] as List? ?? const []))
           '${(i as Map)['title'] ?? ''}'
       ];
 
-  /// A on the item with this title: uosc runs its command, then closes the
-  /// menu (telling us, when the menu asked for that) unless it's keep_open.
+  /// A on the item with this title: uosc runs its command and closes.
   void choose(String title) {
-    final was = menu!;
     playerPad(PadButton.a); // the real press, so the pad lets go of the menu
-    final item = (was['items'] as List).firstWhere((i) => i['title'] == title) as Map;
-    debugPlayerMessage([...item['value'] as List].skip(1).map((e) => '$e').toList());
-    if (item['keep_open'] != true) _closed(was);
-  }
-
-  /// B.
-  void back() {
-    playerPad(PadButton.b);
-    _closed(menu!);
-  }
-
-  void _closed(Map<String, dynamic> closed) {
+    final item = (menu!['items'] as List).firstWhere((i) => i['title'] == title) as Map;
     menu = null;
     menuOpen = false;
-    final on = closed['on_close'] as List?;
-    if (on != null) debugPlayerMessage(on.skip(1).map((e) => '$e').toList());
+    debugPlayerMessage([...item['value'] as List].skip(1).map((e) => '$e').toList());
   }
 
   @override
@@ -98,8 +80,7 @@ class FakeMpv implements MpvController {
 }
 
 void main() {
-  const release = 'Show.S01E01.1080p.BluRay-BTN';
-  const short = '1080p.BluRay-BTN';
+  const bluray = '1080p BluRay-BTN'; // as the row shows it
   late FakeMpv mpv;
   late List<String> asked;
   late List<(int, String)> remembered;
@@ -109,14 +90,14 @@ void main() {
   http.Response json(Object o, [int code = 200]) => http.Response(jsonEncode(o), code);
   http.Response found() => json({
         'results': [
-          {'os_file_id': 55, 'language': 'en', 'release': release, 'tags': ['Blu-ray/WEB', 'SDH'], 'best': true},
-          {'os_file_id': 66, 'language': 'en', 'release': 'Show.S01E01.HDTV', 'tags': ['TV recording']},
+          {'os_file_id': 55, 'language': 'en', 'release': 'Show.S01E01.1080p.BluRay-BTN', 'tags': ['Blu-ray/WEB', 'SDH'], 'best': true},
+          {'os_file_id': 66, 'language': 'en', 'release': 'Show.S01E01.HDTV.x264', 'tags': ['TV recording']},
         ]
       });
 
   Future<void> settle(WidgetTester t) async {
-    for (var i = 0; i < 5; i++) {
-      await t.pump(const Duration(milliseconds: 50));
+    for (var i = 0; i < 8; i++) {
+      await t.pump(const Duration(milliseconds: 100));
     }
   }
 
@@ -130,8 +111,7 @@ void main() {
     asked = [];
     remembered = [];
     onSearch = () async => found();
-    onDownload = () async =>
-        json({'id': 'en-55', 'lang': 'en', 'label': 'EN', 'release': release, 'url': '/api/subtitles/9/file/en-55.vtt'});
+    onDownload = () async => json({'id': 'en-55', 'lang': 'en', 'label': 'EN', 'release': 'x', 'url': '/api/subtitles/9/file/en-55.vtt'});
     await http.runWithClient(() async {
       await t.pumpWidget(ChangeNotifierProvider<CastController>(
         create: (_) => CastController(),
@@ -139,7 +119,7 @@ void main() {
             home: PlayerScreen(
           fileId: 9,
           baseUrl: 'http://test',
-          title: 'Show',
+          title: 'Show · S1 · E1',
           onSubtitleDownloaded: (f, s) => remembered.add((f, s)),
         )),
       ));
@@ -162,6 +142,20 @@ void main() {
     await settle(t);
     mpv.choose('Search online...');
     await settle(t);
+    expect(find.byType(BpSubtitleSearch), findsOneWidget);
+    expect(debugVideoHidden, isTrue, reason: 'or the list is behind the movie');
+    expect(mpv.paused, isTrue);
+  }
+
+  Future<void> press(WidgetTester t, PadButton b) async {
+    PadDispatch.dispatch(b);
+    await settle(t);
+  }
+
+  void backToTheMovie({bool playing = true}) {
+    expect(find.byType(BpSubtitleSearch), findsNothing);
+    expect(debugVideoHidden, isFalse);
+    expect(mpv.paused, !playing);
   }
 
   testWidgets('Y lists the subtitles, with the search at the end', (t) async {
@@ -176,55 +170,50 @@ void main() {
     });
   }, skip: !Platform.isWindows);
 
-  testWidgets('search pauses; choosing one turns it on and plays on', (t) async {
+  testWidgets('the full search screen; choosing one turns it on and plays on', (t) async {
     await withPlayer(t, () async {
       await search(t);
       expect(asked, contains('GET /api/subtitles/9/search'));
-      expect(mpv.paused, isTrue);
-      expect(mpv.titles, [short, 'HDTV']);
-      expect(mpv.menu!['items'][0]['hint'], 'Best match · Blu-ray/WEB · SDH');
-      mpv.choose(short);
-      expect(mpv.paused, isTrue, reason: 'not until the subtitle is here');
-      await settle(t);
+      expect(find.text(bluray), findsOneWidget);
+      expect(find.text('HDTV x264'), findsOneWidget);
+      expect(find.text('BEST MATCH'), findsOneWidget);
+      await press(t, PadButton.a);
       expect(asked, contains('POST /api/subtitles/9/download'));
       expect(mpv.log, contains('sub-add http://test/api/subtitles/9/file/en-55.vtt select=true'));
-      expect(mpv.paused, isFalse);
       expect(remembered, [(9, 'en-55')]);
+      backToTheMovie();
     });
   }, skip: !Platform.isWindows);
 
   testWidgets('choosing the same one again does not download it twice', (t) async {
     await withPlayer(t, () async {
       await search(t);
-      mpv.choose(short);
-      await settle(t);
+      await press(t, PadButton.a);
       mpv.tracks.add({
-        'id': 2, 'type': 'sub', 'title': 'Downloaded: $release', 'lang': 'en',
+        'id': 2, 'type': 'sub', 'title': 'Downloaded: x', 'lang': 'en',
         'external-filename': 'http://test/api/subtitles/9/file/en-55.vtt',
       });
       await search(t);
-      expect(mpv.menu!['items'][0]['active'], isTrue);
-      mpv.choose(short);
-      await settle(t);
+      expect(find.text('DOWNLOADED'), findsOneWidget);
+      await press(t, PadButton.a);
       expect(asked.where((a) => a.contains('download')).length, 1);
       expect(mpv.log, contains('set sid 2'));
-      expect(mpv.paused, isFalse);
+      backToTheMovie();
     });
   }, skip: !Platform.isWindows);
 
-  testWidgets('B while it is still searching: the movie goes on, no menu pops up', (t) async {
+  testWidgets('B goes back to the movie, also while still searching', (t) async {
     await withPlayer(t, () async {
       final slow = Completer<http.Response>();
       onSearch = () => slow.future;
       await search(t);
-      expect(mpv.titles.first, 'Searching OpenSubtitles...');
-      expect(mpv.paused, isTrue);
-      mpv.back();
-      expect(mpv.paused, isFalse);
+      await press(t, PadButton.b);
+      backToTheMovie();
       slow.complete(found());
       await settle(t);
-      expect(mpv.menu, isNull);
-      expect(mpv.paused, isFalse);
+      backToTheMovie();
+      expect(mpv.log.where((l) => l.startsWith('sub-add')), isEmpty);
+      expect(remembered, isEmpty);
     });
   }, skip: !Platform.isWindows);
 
@@ -232,61 +221,40 @@ void main() {
     await withPlayer(t, () async {
       mpv.paused = true;
       await search(t);
-      mpv.choose(short);
-      await settle(t);
-      expect(mpv.paused, isTrue);
+      await press(t, PadButton.a);
+      backToTheMovie(playing: false);
     });
   }, skip: !Platform.isWindows);
 
-  testWidgets('a failed download says so, and the movie goes on', (t) async {
+  testWidgets('a failed download stays on the list to try another', (t) async {
     await withPlayer(t, () async {
       onDownload = () async => json({}, 502);
       await search(t);
-      mpv.choose(short);
-      await settle(t);
-      expect(mpv.log.any((l) => l.contains("didn't download")), isTrue);
-      expect(mpv.log.any((l) => l.startsWith('sub-add')), isFalse);
-      expect(mpv.paused, isFalse);
-      expect(remembered, isEmpty);
+      await press(t, PadButton.a);
+      expect(find.byType(BpSubtitleSearch), findsOneWidget);
+      await press(t, PadButton.b);
+      expect(mpv.log.where((l) => l.startsWith('sub-add')), isEmpty);
+      backToTheMovie();
     });
   }, skip: !Platform.isWindows);
 
-  testWidgets('no connection / nothing found: a message, and B plays on', (t) async {
-    await withPlayer(t, () async {
-      onSearch = () async => json({}, 500);
-      await search(t);
-      expect(mpv.titles.single, contains("Couldn't reach OpenSubtitles"));
-      mpv.back();
-      expect(mpv.paused, isFalse);
-      onSearch = () async => json({'results': []});
-      await search(t);
-      expect(mpv.titles.single, contains('No subtitles found'));
-      mpv.back();
-      expect(mpv.paused, isFalse);
-    });
-  }, skip: !Platform.isWindows);
-
-  test('release names lose the part every row shares', () {
-    expect(shortRelease('Brooklyn.Nine.Nine.S04E22.Crime.1080p.BluRay-BTN'), 'Crime.1080p.BluRay-BTN');
-    expect(shortRelease('MythBusters S07E01-E02 HDTV'), 'HDTV');
-    expect(shortRelease('Die.Hard.1988.2160p.UHD.BluRay'), '2160p.UHD.BluRay');
-    expect(shortRelease('Elf (2003) [1080p]'), '[1080p]');
-    expect(shortRelease('Mythbusters S01E01'), 'Mythbusters S01E01');
-    expect(shortRelease('Some Upload'), 'Some Upload');
-    expect(shortRelease(''), 'Untitled release');
-  });
-
-  test('writes the menus out for the real mpv + uosc check', () {
-    final dir = Platform.environment['NC_MENU_DUMP'];
-    if (dir == null) return;
-    File('$dir/tracks.json').writeAsStringSync(jsonEncode(subtitleMenu(const [
-      {'id': 1, 'type': 'sub', 'title': 'English (SDH)', 'lang': 'eng', 'selected': true},
-      {'id': 2, 'type': 'sub', 'title': 'English', 'lang': 'eng'},
-    ])));
-    File('$dir/loading.json').writeAsStringSync(jsonEncode(subtitleSearchMenu()));
-    File('$dir/results.json').writeAsStringSync(jsonEncode(subtitleSearchMenu(results: [
-      for (var i = 0; i < 13; i++)
-        {'os_file_id': i, 'language': 'en', 'release': 'Brooklyn.Nine.Nine.S04E22.1080p.BluRay.DDP5.1.H.264-BTN.$i', 'tags': ['Blu-ray/WEB', 'Trusted', 'SDH'], 'best': i == 0},
-    ])));
+  test('release names: only the part that tells them apart', () {
+    // The ten real results for Brooklyn Nine-Nine S4E22 (2026-12-28).
+    const real = {
+      'Brooklyn.Nine.Nine.S04E22.Crime-punishment.1080p.BluRay.DDP5.1.H.264-BTN': '1080p BluRay DDP5.1 H.264-BTN',
+      'Brooklyn.Nine-Nine.S04E22.Crime.and.Punishment.720p.WEB.x264-[MULVAcoded]': '720p WEB x264-MULVAcoded',
+      'Brooklyn Nine-Nine - S04E22 - Crime and Punishment [WEBDL-720p][AC3 5.1][h264]-Scrambled-GoApe.mkv': 'WEBDL-720p AC3 5.1 h264-Scrambled-GoApe',
+      'Brooklyn.Nine-Nine.S04E22.HDTV.x264-KILLERS': 'HDTV x264-KILLERS',
+      'brooklyn.nine.nine.s04e22.720p.web.dl.hevc.x265.rmteam': '720p web dl hevc x265 rmteam',
+      'Brooklyn Nine-Nine S04E22 Crime Punishment': 'Crime Punishment',
+      'Brooklyn.Nine-Nine.S04E22.Crime.Punishment.DVD.HI.en.UNVSL': 'DVD HI en UNVSL',
+      // and films / odd ones
+      'Die.Hard.1988.2160p.UHD.BluRay.x265-GRP': '2160p UHD BluRay x265-GRP',
+      'Elf (2003)': 'Elf (2003)',
+      'Mythbusters S01E01': 'Mythbusters S01E01',
+      'Some Upload': 'Some Upload',
+      '': 'Untitled release',
+    };
+    real.forEach((from, to) => expect(releaseName(from), to));
   });
 }

@@ -104,7 +104,7 @@ void main() {
     await press(t, PadButton.right); // audio -> subtitles
     await press(t, PadButton.down); // Off -> Search online
     await press(t, PadButton.a);
-    expect(find.text('Show.S01E01.BluRay'), findsOneWidget);
+    expect(find.text('BluRay'), findsOneWidget);
     await press(t, PadButton.a); // download: closes back to the show page
     expect(find.byType(BpTrackPicker), findsNothing);
   }
@@ -181,7 +181,7 @@ void main() {
       await downloadForEpisode1(t);
       await press(t, PadButton.x);
       await press(t, PadButton.right);
-      expect(find.text('Show.S01E01.BluRay'), findsOneWidget); // named in the menu
+      expect(find.text('BluRay'), findsOneWidget); // named in the menu
       await press(t, PadButton.up); // the download -> Off
       await press(t, PadButton.a);
       await press(t, PadButton.a);

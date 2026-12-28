@@ -8,6 +8,7 @@ import '../../models/movie_file.dart';
 import '../../services/api_service.dart';
 import '../../services/flag_service.dart';
 import '../../services/gamepad/pad_dispatch.dart';
+import '../../services/release_name.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/pad_hints.dart';
 import 'bp_hero.dart' show bpLogo, bpLogoOver;
@@ -308,7 +309,9 @@ class _BpTrackPickerState extends State<BpTrackPicker> {
             _Item(-(i + 1),
                 'Downloaded · ${(_externals[i]['label'] ?? '').toString()}',
                 // The release it was made for tells two downloads apart.
-                desc: (_externals[i]['release'] ?? 'From OpenSubtitles').toString(),
+                desc: _externals[i]['release'] == null
+                    ? 'From OpenSubtitles'
+                    : releaseName('${_externals[i]['release']}'),
                 tags: const ['ONLINE']),
           const _Item(_searchOnline, 'Search online…',
               desc: 'Find subtitles on OpenSubtitles for this version'),
@@ -346,6 +349,7 @@ class _BpTrackPickerState extends State<BpTrackPicker> {
           baseUrl: widget.baseUrl,
           fileId: _pick.fileId,
           title: widget.title,
+          downloaded: _externals,
         ),
       ),
     );

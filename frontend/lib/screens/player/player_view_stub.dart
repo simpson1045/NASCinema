@@ -54,7 +54,6 @@ void setStartTracks(int? audio, int? subtitle) {}
 void setPlayerMessageHandler(void Function(List<String> args)? h) {}
 void setVersionsHandler(void Function()? h) {}
 void playerOpenMenu(Map<String, Object?> menu) {}
-void playerUpdateMenu(Map<String, Object?> menu) {}
 void setSubtitlesHandler(void Function()? h) {}
 Future<String?> playerCurrentAudioLang() async => null;
 void playerLoadMedia(String media, {double start = 0, String? alang, bool play = false}) {}

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../services/api_service.dart';
 import '../../services/flag_service.dart';
 import '../../services/gamepad/pad_dispatch.dart';
+import '../../services/release_name.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/pad_hints.dart';
 
@@ -17,12 +18,16 @@ class BpSubtitleSearch extends StatefulWidget {
     required this.fileId,
     required this.title,
     this.lang = 'en',
+    this.downloaded = const [],
   });
 
   final String baseUrl;
   final int fileId;
   final String title;
   final String lang;
+  // This file's subtitles that are already here ({id, lang, label, url}):
+  // picking one of them again just uses it (downloads are limited per day).
+  final List<Map<String, dynamic>> downloaded;
 
   @override
   State<BpSubtitleSearch> createState() => _BpSubtitleSearchState();
@@ -61,9 +66,18 @@ class _BpSubtitleSearchState extends State<BpSubtitleSearch> {
     if (mounted) setState(() => _loading = false);
   }
 
+  Map<String, dynamic>? _here(Map<String, dynamic> r) => widget.downloaded
+      .where((d) => d['id'] == '${r['language'] ?? widget.lang}-${r['os_file_id']}')
+      .firstOrNull;
+
   Future<void> _download() async {
     if (_results.isEmpty || _downloading) return;
     final pick = _results[_cursor];
+    final here = _here(pick);
+    if (here != null) {
+      Navigator.of(context).pop(here);
+      return;
+    }
     setState(() => _downloading = true);
     try {
       final entry = await ApiService(widget.baseUrl).downloadSubtitle(
@@ -204,6 +218,7 @@ class _BpSubtitleSearchState extends State<BpSubtitleSearch> {
     // older servers only send the flags.
     final serverTags = (r['tags'] as List?)?.map((t) => '$t'.toUpperCase()).toList();
     final tags = [
+      if (_here(r) != null) 'DOWNLOADED',
       if (r['best'] == true) 'BEST MATCH',
       ...?serverTags,
       if (serverTags == null && r['hearing_impaired'] == true) 'SDH',
@@ -219,7 +234,7 @@ class _BpSubtitleSearchState extends State<BpSubtitleSearch> {
       child: Row(
         children: [
           Expanded(
-            child: Text(release.isEmpty ? 'Untitled release' : release,
+            child: Text(releaseName(release),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
