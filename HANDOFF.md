@@ -5,46 +5,44 @@
 Current version: **0.5.0+95 (b95)** on the NAS updater; ELKO runs **b94**. (The version was reset from 0.9.0 on
 2026-12-26; older entries below use the old numbers.)*
 
-## RESUME HERE (2026-12-28, afternoon) - read this whole section first
+## RESUME HERE (2026-12-28, 3:15 PM) - read this whole section first
 
 **Where things are**
-- ELKO runs **b94**. **b95** (subtitle timing) is built, tested and on the NAS updater, NOT installed. main = everything.
+- ELKO runs **b94**. **b95** (subtitle timing) is on the NAS updater, NOT installed. The **PLAYER UI IS BUILT AND PUSHED** (main),
+  still numbered b95: raise it to +96 when Matt says "install it".
+- The SERVER part of the player UI (/api/player-info) is pushed but NOT DEPLOYED: plain `deploy.sh`, restarts the server ~30 s,
+  so not while he's watching. Deploy it BEFORE installing the app, or the screen comes up without cast and facts.
 - Matt wants features to PILE UP: build and test, but don't install and don't put new builds on the updater until he says
   "install it" (b95 is already there, so the app offers it at launch; he presses Not now). Then ship them all as one build.
 - **After every feature or break: commit, push, update this section, tell him it's ready to compact.** He types /compact.
 - This session is NASCinema only. PC Reps, NASRadio etc. have their own sessions.
 
-**NOW: BUILD THE PLAYER UI (his go, 12/28: "UI now")**
-Mockup approved ("That looks awesome!!!"): `mockups/player-ui/` (1-paused, 2-cast, 3-facts; html + css in git, the PNGs and
-`assets/` only on ALPINE because the repo is public: a frame of the show, actor photos). Look at the PNGs before coding.
-- Main screen: logo upper left, clock + "Ends at" upper right; cast row, title + "Season 5 · Episode 1", timeline, buttons at
-  the bottom. It comes up whenever the UI does (up/down, pause, skip), playing OR paused, fades after a few seconds, stays
-  while paused. The cast row is there EVERY time ("Who is that guy?"). Nothing on screen while just watching.
-- D-pad up again: panel on the RIGHT (he likes it there), tabs Cast / Did you know / About, LB/RB change tab, the movie keeps
-  playing. The focused person shows "Also in ...".
-- Guest stars first in the row (he knows who Andy Samberg is). Leave room for "on screen now" first, see X-Ray below.
-- Replaces uosc's timeline flash and our button legend, for movies and shows. Audio/Subtitles menus, Skip Intro and the timing
-  strip stay as they are.
-Order: (1) PROVE IT DROPS NO FRAMES over a playing film; if it does, solve that before anything else. (2) server: cast for the
-playing file. (3) main screen. (4) panel.
-- Drawing: Flutter can't draw over the native mpv window, and Flutter frames under a playing film cost dropped frames (hence no
-  setState during native playback). Ways that exist: ASS through `osd-overlay` (skip_intro_box.dart id 63,
-  subtitle_timing_box.dart id 64, the button legend id 7 in mpv_controller.showHints), and a Flutter-rendered bitmap handed to
-  mpv, as the home reel does (ReelOverlay / _captureOverlay in bp_hero.dart, hero_reel_native.dart). Photos need the bitmap way.
-- Buttons live in playerPad() (player_view_native.dart) and _onPad (player_screen.dart). Down opens Versions when a film has
-  several; keep that reachable.
-- Data (checked live for S5E1, file 9167): TMDB /tv/{id}/season/{s}/episode/{e}/credits = cast + guest_stars + crew, with
-  character and profile_path; /person/{id}/combined_credits for "Also in". Use shows_scanner.tmdb_episode_numbers for the
-  numbers. Movies already have cast in metadata.py (movie page). Cache it on the server.
-- "Did you know": start with what's certain (air dates, director, writer, "you also have them in ..." from the library). The
-  Golden Globes and La Bamba lines in the mockup were typed in by Claude: there is NO trivia source yet (Wikipedia is the
-  candidate). No source for songs.
-
-**AFTER THE UI: X-RAY TEST ("who's on screen now"), OFFLINE, ONE EPISODE**
+**NEXT: X-RAY TEST ("who's on screen now"), OFFLINE, ONE EPISODE** (his words: "UI now, and then we need to test that X-Ray
+feature offline later and see if it works")
 No ready-made data exists (Amazon's is private). Idea: sample a frame every couple of seconds, find faces, match them ONLY
-against that episode's TMDB photos, save time ranges. Try it on "The Big House (1)" alone and show Matt how often it's right,
-before anything bigger. Not sure = show the normal row, never a wrong name. No whole-library runs until the 14 TB drive is in
-(sdd is slow), then one title at a time, overnight, with his OK. Weak spots: animation, makeup, dark scenes, old headshots.
+against that episode's TMDB photos, save time ranges. Try it on "The Big House (1)" alone (file 9167; its cast + photos come
+from player_info.episode_info) and show Matt how often it's right, before anything bigger. Not sure = show the normal row,
+never a wrong name. No whole-library runs until the 14 TB drive is in (sdd is slow), then one title at a time, overnight, with
+his OK. Weak spots: animation, makeup, dark scenes, old headshots. If it works: those people go first in the cast row.
+
+**THE PLAYER UI, as built (12/28)**
+- Buttons: any press (up/down, A, skip, chapter) = main screen; it goes 5 s after the last press, stays while paused. Up again =
+  panel (up/down move, LB/RB tab, A pause, B close). Down again = Versions when a film has several. X/Y/Menu take it down.
+- services/mpv/player_ui.dart (when, fades, handing bitmaps to mpv), player_ui_art.dart (the look, plain canvas, 1920x1080
+  units), models/player_info.dart; hooks in player_screen.dart (_startUi, _uiPad, _uiTick) and setPlayerPressHook in
+  player_view_native.dart. Overlay ids 20-31. Trailers have no hook: they keep uosc's timeline + the old legend.
+- Subtitles step aside: sub-pos 62 (main), 88 + left + 0.85 size (panel). Skip Intro's box hides while the screen is up; its A
+  button says Skip Intro instead.
+- Server: app/player_info.py + api/player_info.py. Known guest stars (TMDB popularity >= 1.5) before the regulars, small parts
+  last. Facts are only dates, credits and "you also have ... on the shelf" (movies, or shows with 10+ episodes: one Family Guy
+  episode doesn't prove he has THAT one). Movie openings say month + year only: TMDB's days are off by one or so.
+- DROPPED FRAMES, measured on ALPINE with a 4K HDR film: film alone 0, today's uosc timeline + legend 0 in 5 rounds. A full-screen
+  bitmap holds mpv up 25-65 ms, so it's small pieces with 1-px gradients that mpv stretches. Painting alone 0, showing alone 0,
+  both at the same moment ~1 drop per round: so everything is painted ahead while nothing is up, with a 60 ms gap. After that:
+  main screen 5 drops in 10 rounds of 3 (8 rounds clean), panel 1 in 10 rounds of 20 s nonstop scrolling (was 17 in 8).
+  NOT MEASURED ON ELKO: do that first after the install (frame-drop-count over the pipe while he presses up a few times).
+- Tests: backend 72 (15 new), app 63 (12 new). Not tested: a real controller, ELKO, PGS (picture) subtitles moving.
+- Next ideas, not promised: trivia source (Wikipedia), songs (no source).
 
 **How to test the player without touching his TV**
 - `test/online_subtitles_test.dart` has FakeMpv + debugSetPlayer / debugPlayerMessage: the real PlayerScreen, a stand-in mpv.
@@ -52,6 +50,8 @@ before anything bigger. Not sure = show the normal row, never a wrong name. No w
   with run_desktop, `--config-dir=<repo>/frontend/windows/mpv-config --vo=gpu --focus-on=never --show-in-taskbar=no --border=no
   --geometry=1920x1080+12000+12000 --ao=null` (off his screen, silent) and a small Lua script; `screenshot-to-file x window`
   includes the overlays. Over plain SSH there is no picture (--vo=null still runs the menus). Delete the folder after.
+- The whole app + real mpv, off-screen, with dropped frames counted: tools/live-player-test/README.md.
+- NEVER run flutter inside the repo folder: it rewrites pubspec.lock and analysis_options.yaml. Use a copy.
 - After any launch on ELKO, LOOK at a screenshot: house_cinema said "in front" on 12/28 while the window drew nothing.
 - ALPINE builds with tools/beta.ps1: five so far, 2 to 3 minutes each, no freeze (Matt wanted to know).
 

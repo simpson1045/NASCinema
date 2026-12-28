@@ -5,8 +5,10 @@
 /// Measured on 2026-12-28 with a 4K HDR film: one full-screen picture holds
 /// mpv up for 25-65 ms (a film frame lasts 42), these pieces for about 11, and
 /// they dropped no frames going up, down, fading, or redrawing 5x a second.
-/// So: only pieces that hold something, gradients one pixel thin and stretched
-/// by mpv, and never a Flutter frame.
+/// Painting alone drops none either, but painting and showing at the same
+/// moment did (about one frame every other time it came up). So: only pieces
+/// that hold something, gradients one pixel thin and stretched by mpv, painted
+/// ahead while nothing is up, and never a Flutter frame.
 library;
 
 import 'dart:async';
@@ -62,8 +64,10 @@ class PlayerUi {
   bool get up => _mode != PlayerUiMode.off;
 
   static const _steps = 4; // of the fade
-  // The panel is 10 MB at 4K and repainted with every press: it just appears.
-  static int _stepsOf(String name) => name == 'panel' ? 1 : _steps;
+  // Repainted while they're up, so painted once, not per step: they just appear.
+  static int _stepsOf(String name) => name == 'panel' || name == 'bar' ? 1 : _steps;
+  // Between painting something and handing it to mpv (a film frame and a half).
+  static const _breath = Duration(milliseconds: 60);
   static const _stepTime = Duration(milliseconds: 40);
   // Small ones first: each one added makes mpv copy all that's up already.
   static const _parts = {
@@ -76,6 +80,8 @@ class PlayerUi {
   final _ready = <String, ({String path, int width, int height})>{};
   final _shown = <String>{};
   final _dirty = <String>{};
+  final _version = <String, int>{}; // what's painted may be old by the time it's done
+  Timer? _ahead;
   final _slot = <String, int>{};
   Future<void> _queue = Future.value();
   bool _updating = false;
@@ -248,22 +254,22 @@ class PlayerUi {
       ..versions = versions
       ..now = DateTime.now();
     if (!seeking) state.position = position;
+    if (buttons) _refresh(const ['hints', 'panelHints']);
+    final minute = '${uiClock(state.now)} ${uiEndsAt(state)}';
+    if (minute != _minute) {
+      _minute = minute;
+      _refresh(const ['clock']);
+    }
     if (blocked) return hide();
     if (!up) {
       if (paused) show();
       return;
     }
     if (_idleDone && !paused) return hide();
-    if (buttons) _refresh(const ['hints', 'panelHints']);
     final second = state.position.floor();
     if (second != _second) {
       _second = second;
       _refresh(const ['bar']);
-    }
-    final minute = '${uiClock(state.now)} ${uiEndsAt(state)}';
-    if (minute != _minute) {
-      _minute = minute;
-      _refresh(const ['clock']);
     }
   }
 
@@ -271,6 +277,7 @@ class PlayerUi {
     _disposed = true;
     _gen++;
     _idle?.cancel();
+    _ahead?.cancel();
   }
 
   // ── drawing ──────────────────────────────────────────────────────────────
@@ -279,10 +286,8 @@ class PlayerUi {
     if (_mode == to || _disposed) return;
     _mode = to;
     final gen = ++_gen;
-    if (to != PlayerUiMode.off) {
-      // These change by the second: paint them fresh for each appearance.
-      const ['bar', 'clock', 'hints', 'panelHints'].forEach(_ready.remove);
-    }
+    // The one thing that's always out of date by the time it comes up.
+    if (to == PlayerUiMode.main) _ready.remove('bar');
     _moveSubtitles(to);
     onChanged?.call();
     _run(() => _present(to, gen));
@@ -333,10 +338,16 @@ class PlayerUi {
       onChanged?.call();
       return;
     }
+    var painted = false;
     for (final n in names) {
-      if (!_ready.containsKey(n)) await _paint(n);
-      if (gen != _gen) return;
+      for (var i = 0; i < 3 && !_ready.containsKey(n); i++) {
+        await _paint(n);
+        painted = true;
+        if (gen != _gen) return;
+      }
     }
+    if (painted) await Future<void>.delayed(_breath);
+    if (gen != _gen) return;
     _clear([for (final n in _shown) if (!names.contains(n)) n]);
     final fresh = [for (final n in names) if (!_shown.contains(n)) n];
     for (final n in names) {
@@ -351,11 +362,32 @@ class PlayerUi {
     }
   }
 
-  /// Repaint these; the ones on screen change in place, the rest next time.
+  /// Paint what isn't up, so that coming up is only showing it.
+  void _paintAhead() {
+    _ahead?.cancel();
+    _ahead = Timer(const Duration(milliseconds: 400), () {
+      final gen = _gen;
+      _run(() async {
+        if (!await _measure()) return;
+        for (final n in uiPieces.keys) {
+          if (gen != _gen) return _paintAhead(); // it's coming up: that goes first
+          if (n != 'bar' && !_ready.containsKey(n) && !_parts[_mode]!.contains(n)) await _paint(n);
+        }
+      });
+    });
+  }
+
+  /// Repaint these; the ones on screen change in place, the rest ahead of time.
   void _refresh(List<String> names) {
     if (_disposed) return;
     for (final n in names) {
-      _parts[_mode]!.contains(n) ? _dirty.add(n) : _ready.remove(n);
+      _version[n] = (_version[n] ?? 0) + 1;
+      if (_parts[_mode]!.contains(n)) {
+        _dirty.add(n);
+      } else {
+        _ready.remove(n);
+        _paintAhead();
+      }
     }
     if (_dirty.isEmpty || _updating) return;
     _updating = true;
@@ -366,6 +398,10 @@ class PlayerUi {
       _dirty.clear();
       for (final n in now) {
         await _paint(n);
+      }
+      if (_shown.isEmpty) return;
+      await Future<void>.delayed(_breath);
+      for (final n in now) {
         if (_shown.contains(n) && _parts[_mode]!.contains(n)) _place(n, _steps - 1);
       }
     });
@@ -373,12 +409,12 @@ class PlayerUi {
 
   Future<void> _paint(String name) async {
     if (_w == 0) return;
-    final piece = uiPieces[name]!;
+    final piece = uiPieces[name]!, version = _version[name];
     final b = await (debugPaint ?? _raster)(piece, state, _scale, _stepsOf(name));
     // Two files in turn: mpv may still be reading the last one.
     final slot = _slot[name] = 1 - (_slot[name] ?? 0);
     final path = await store('${name}_$slot', b.bgra);
-    if (path == null || _disposed) return;
+    if (path == null || _disposed || version != _version[name]) return;
     _ready[name] = (path: path, width: b.width, height: b.height);
   }
 
