@@ -2,12 +2,12 @@
 
 *Last updated: 2026-12-27, 2:05 AM. The vision and full plan live in [README.md](README.md) and
 [ROADMAP.md](ROADMAP.md) — **read those first**; this file is just "where we actually are and what's next."
-Current version: **0.5.0+93 (b93)**, live on ELKO and on the NAS updater. (The version was reset from 0.9.0 on
+Current version: **0.5.0+94 (b94)**, live on ELKO and on the NAS updater. (The version was reset from 0.9.0 on
 2026-12-26; older entries below use the old numbers.)*
 
 ## START HERE (2026-12-27, 2:05 AM; b91 added that night)
 
-**b94 (0.5.0+94): THE PLAYER'S ONLINE SEARCH USES THE FULL SCREEN (Matt: the uosc list "doesn't look as nice as the other menu").**
+**b94 (0.5.0+94): THE PLAYER'S ONLINE SEARCH USES THE FULL SCREEN (Matt: the uosc list "doesn't look as nice as the other menu"). LIVE ON ELKO 12/28 1:00 PM (96/96 hashes; backup renderer-b93-backup).**
 - Y stays a small uosc list; Search online pauses, hides the native video (playerSetOverlayOpen) and pushes the same
   BpSubtitleSearch the show page uses; then the video comes back at the same frame. This REPLACES b93's uosc results menu
   (-subpick / -subclosed are gone; only nascinema-subtrack and nascinema-subsearch remain).
