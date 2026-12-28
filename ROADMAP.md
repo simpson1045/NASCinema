@@ -176,7 +176,7 @@ The soul of the app — what makes it NASCinema and not a sterile grid.
 - [x] **Unmuted on tap** — the detail-screen Play tap's transient user activation carries to the video's play(), so it starts with sound (no muted autoplay, no overlay)
 - [x] **Custom player controls** — Flutter overlay replacing native HTML5 → unlocks everything below 🟡
 - [ ] **Trickplay thumbnails** — frame previews on the scrubber (the video-native "waveform"); optional subtle audio waveform for family flavor 🟡 🔁
-- [ ] **Player UI pass** (Matt, 2026-12-28; first noted 2026-08-23 as the "Who is that?" overlay) — the movie's logo in the upper corner plus Amazon X-Ray style facts on the screen: who's in it, trivia, the song playing. Groups the next three items. Must be drawn by mpv (osd-overlay) or shown while paused: Flutter can't draw over the native video. Show Matt a mockup first
+- [ ] **Player UI pass** (Matt, 2026-12-28; first noted 2026-08-23 as the "Who is that?" overlay) — the movie's logo in the upper corner plus Amazon X-Ray style facts on the screen: who's in it, trivia, the song playing. Groups the next three items. Must be drawn by mpv (osd-overlay) or shown while paused: Flutter can't draw over the native video. Mockup approved 2026-12-28, see HANDOFF. Then a one-episode test of real "who's on screen now" by matching faces to the cast photos
 - [ ] **Actor popups** — tap a cast member mid-playback for info (TMDB cast) 🟡
 - [ ] **"Did You Know" facts** — trivia cards during playback (TMDB/IMDb) 🟢
 - [ ] **Paused clearlogo** — movie logo in the corner when paused, Jellyfin-style (Fanart.tv/TMDB) 🟢

@@ -14,3 +14,7 @@ roku-channel.zip
 
 # Private machine notes (IPs, users, key paths) — the repo is public
 CLAUDE.local.md
+
+# Mockups: the layouts are fine to share, stills and actor photos are not
+mockups/**/assets/
+mockups/**/*.png

@@ -1,11 +1,71 @@
 # NASCinema — Handoff (honest current state)
 
-*Last updated: 2026-12-27, 2:05 AM. The vision and full plan live in [README.md](README.md) and
+*Last updated: 2026-12-28, afternoon. The vision and full plan live in [README.md](README.md) and
 [ROADMAP.md](ROADMAP.md) — **read those first**; this file is just "where we actually are and what's next."
-Current version: **0.5.0+94 (b94)**, live on ELKO and on the NAS updater. (The version was reset from 0.9.0 on
+Current version: **0.5.0+95 (b95)** on the NAS updater; ELKO runs **b94**. (The version was reset from 0.9.0 on
 2026-12-26; older entries below use the old numbers.)*
 
-## START HERE (2026-12-27, 2:05 AM; b91 added that night)
+## RESUME HERE (2026-12-28, afternoon) - read this whole section first
+
+**Where things are**
+- ELKO runs **b94**. **b95** (subtitle timing) is built, tested and on the NAS updater, NOT installed. main = everything.
+- Matt wants features to PILE UP: build and test, but don't install and don't put new builds on the updater until he says
+  "install it" (b95 is already there, so the app offers it at launch; he presses Not now). Then ship them all as one build.
+- **After every feature or break: commit, push, update this section, tell him it's ready to compact.** He types /compact.
+- This session is NASCinema only. PC Reps, NASRadio etc. have their own sessions.
+
+**NOW: BUILD THE PLAYER UI (his go, 12/28: "UI now")**
+Mockup approved ("That looks awesome!!!"): `mockups/player-ui/` (1-paused, 2-cast, 3-facts; html + css in git, the PNGs and
+`assets/` only on ALPINE because the repo is public: a frame of the show, actor photos). Look at the PNGs before coding.
+- Main screen: logo upper left, clock + "Ends at" upper right; cast row, title + "Season 5 · Episode 1", timeline, buttons at
+  the bottom. It comes up whenever the UI does (up/down, pause, skip), playing OR paused, fades after a few seconds, stays
+  while paused. The cast row is there EVERY time ("Who is that guy?"). Nothing on screen while just watching.
+- D-pad up again: panel on the RIGHT (he likes it there), tabs Cast / Did you know / About, LB/RB change tab, the movie keeps
+  playing. The focused person shows "Also in ...".
+- Guest stars first in the row (he knows who Andy Samberg is). Leave room for "on screen now" first, see X-Ray below.
+- Replaces uosc's timeline flash and our button legend, for movies and shows. Audio/Subtitles menus, Skip Intro and the timing
+  strip stay as they are.
+Order: (1) PROVE IT DROPS NO FRAMES over a playing film; if it does, solve that before anything else. (2) server: cast for the
+playing file. (3) main screen. (4) panel.
+- Drawing: Flutter can't draw over the native mpv window, and Flutter frames under a playing film cost dropped frames (hence no
+  setState during native playback). Ways that exist: ASS through `osd-overlay` (skip_intro_box.dart id 63,
+  subtitle_timing_box.dart id 64, the button legend id 7 in mpv_controller.showHints), and a Flutter-rendered bitmap handed to
+  mpv, as the home reel does (ReelOverlay / _captureOverlay in bp_hero.dart, hero_reel_native.dart). Photos need the bitmap way.
+- Buttons live in playerPad() (player_view_native.dart) and _onPad (player_screen.dart). Down opens Versions when a film has
+  several; keep that reachable.
+- Data (checked live for S5E1, file 9167): TMDB /tv/{id}/season/{s}/episode/{e}/credits = cast + guest_stars + crew, with
+  character and profile_path; /person/{id}/combined_credits for "Also in". Use shows_scanner.tmdb_episode_numbers for the
+  numbers. Movies already have cast in metadata.py (movie page). Cache it on the server.
+- "Did you know": start with what's certain (air dates, director, writer, "you also have them in ..." from the library). The
+  Golden Globes and La Bamba lines in the mockup were typed in by Claude: there is NO trivia source yet (Wikipedia is the
+  candidate). No source for songs.
+
+**AFTER THE UI: X-RAY TEST ("who's on screen now"), OFFLINE, ONE EPISODE**
+No ready-made data exists (Amazon's is private). Idea: sample a frame every couple of seconds, find faces, match them ONLY
+against that episode's TMDB photos, save time ranges. Try it on "The Big House (1)" alone and show Matt how often it's right,
+before anything bigger. Not sure = show the normal row, never a wrong name. No whole-library runs until the 14 TB drive is in
+(sdd is slow), then one title at a time, overnight, with his OK. Weak spots: animation, makeup, dark scenes, old headshots.
+
+**How to test the player without touching his TV**
+- `test/online_subtitles_test.dart` has FakeMpv + debugSetPlayer / debugPlayerMessage: the real PlayerScreen, a stand-in mpv.
+- The real mpv: copy C:\NASCinema\mpv-20261003\mpv.exe from ELKO to a C:\Temp folder on ALPINE (ADMS transfer_file), start it
+  with run_desktop, `--config-dir=<repo>/frontend/windows/mpv-config --vo=gpu --focus-on=never --show-in-taskbar=no --border=no
+  --geometry=1920x1080+12000+12000 --ao=null` (off his screen, silent) and a small Lua script; `screenshot-to-file x window`
+  includes the overlays. Over plain SSH there is no picture (--vo=null still runs the menus). Delete the folder after.
+- After any launch on ELKO, LOOK at a screenshot: house_cinema said "in front" on 12/28 while the window drew nothing.
+- ALPINE builds with tools/beta.ps1: five so far, 2 to 3 minutes each, no freeze (Matt wanted to know).
+
+**Open, waiting on Matt**
+- GitHub still shows v0.9.0 as "Latest" though we're at 0.5.0: remove v0.8.0 / v0.9.0 too? (asked 12/28, no answer; nothing
+  depends on it)
+- Subtitle timing (b95) and a downloaded subtitle following an episode that starts by itself: not seen on ELKO yet.
+- His list after this: MythBusters Skip Intro 2010-2014 (the logo scan is DONE, 91 episodes, data/intros/logo-scan/; next is the
+  theme length per era, dry run, show him), the frame-drop logger (NOT running on ELKO, its last CSV is only a header: find out
+  why), the blank window after a driver restart (needs an ADMS rebuild: ask), "still watching?" (parked).
+
+---
+
+## Builds b91 to b95 (12/27 and 12/28), newest first
 
 **b95 (0.5.0+95): SUBTITLE TIMING WITH THE CONTROLLER (Y, Adjust timing). PUBLISHED to the NAS updater, NOT installed: Matt wants new features to pile up first (12/28). Build and test, but leave new builds off the updater until he says "install it".**
 - A strip along the top drawn by mpv (services/mpv/subtitle_timing_box.dart, overlay id 64); the movie plays on. D-pad
@@ -53,7 +113,7 @@ Current version: **0.5.0+94 (b94)**, live on ELKO and on the NAS updater. (The v
   ALPINE with tools/beta.ps1 (Flutter 3.47.9 in C:\src, everything on the SSD) and published with deploy.sh --beta.
   Matt wants to know whether ALPINE still freezes. The 54 old -bN releases were DELETED 12/28 (Matt); v0.8.0 and v0.9.0 stay, the git tags too.
 - ALPINE build: 2 min 54 s, no freeze, 26 GB RAM free throughout. Copy out\ with ADMS transfer_file (scp from ALPINE failed).
-- Next: try one real episode-subtitle download on ELKO with Matt (still untested there).
+- (A real download was tested on ELKO with b94, see above.)
 - SEEN 12/28 12:10 PM: house_cinema launch restarted the GPU driver, then opened the app: window 'in front' and full size but
   drew NOTHING (desktop showed). Close + launch fixed it. house_cinema's front check can't see that; a screenshot can.
 - MythBusters FilmRise cuts will still be out of sync with any download (speech matching is the fix).
@@ -75,10 +135,10 @@ Current version: **0.5.0+94 (b94)**, live on ELKO and on the NAS updater. (The v
   uninstalled, Logitech Options+ restarted, Tailscale accept-routes off.
 
 **In progress:**
-- MythBusters 2010-2014 logo scan runs by itself 2:30 AM Sun 12/27 -> data/intros/logo-scan/ (ALLDONE when finished).
+- MythBusters 2010-2014 logo scan: FINISHED 2:55 AM 12/27 -> data/intros/logo-scan/.
   Then: measure each era's theme length from frames, dry run, show Matt, write only on his go. He hasn't tried
   Skip Intro on 2009 yet.
-- Frame-drop logger on ELKO, restarted 2 AM 12/27, 7 days (it stops itself after 90+ min of playback + 10 min idle, so
+- Frame-drop logger on ELKO: NOT RUNNING as of 12/27 11 PM (restarted 2 AM 12/27, logged nothing; it stops itself after 90+ min of playback + 10 min idle, so
   RESTART it after each film: C:\NASCinema\diag\framedrop_watch.ps1).
 
 **Not proven yet / still broken:**
