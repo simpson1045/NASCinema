@@ -2,6 +2,7 @@
 # Deploy NASCinema on the NAS. Run ON the NAS host:
 #   sudo bash "/mnt/NAS Storage/apps/nascinema/deploy.sh" [--build] [--ref REF]
 #   sudo bash "/mnt/NAS Storage/apps/nascinema/deploy.sh" --release vX.Y.Z
+#   sudo bash "/mnt/NAS Storage/apps/nascinema/deploy.sh" --beta DIR
 #
 #   (none)            Backend code from GitHub (branch main, or --ref <tag|branch|sha>)
 #                     into repo/, then restart the container.
@@ -9,6 +10,9 @@
 #   --release vX.Y.Z  Publish an app release built by GitHub Actions
 #                     (.github/workflows/release.yml): the Windows zip, Android APK,
 #                     web app and version.json from the GitHub Release. No restart.
+#   --beta DIR        Publish a beta built by tools/beta.ps1: DIR holds its
+#                     nascinema-windows.zip, version.json and CHANGELOG.md. Betas
+#                     never go through GitHub Releases. No restart.
 #
 # GitHub is the source of truth: push first, then deploy. Nothing is built or
 # pulled from a home PC any more (release builds starved the Windows build box,
@@ -31,11 +35,13 @@ mkdir -p "$APP/repo" "$APP/data"
 MODE=code
 REF=main
 REL_TAG=""
+BETA_DIR=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --build) MODE=build ;;
     --ref) REF="${2:?--ref needs a value}"; shift ;;
     --release) MODE=release; REL_TAG="${2:?usage: deploy.sh --release vX.Y.Z}"; shift ;;
+    --beta) MODE=release; BETA_DIR="${2:?usage: deploy.sh --beta DIR}"; shift ;;
     --updates) MODE=updates ;;
     --web) MODE=web ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
@@ -47,7 +53,30 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
 # --- app release from GitHub -----------------------------------------------------
-if [ "$MODE" = release ]; then
+if [ "$MODE" = release ] && [ -n "$BETA_DIR" ]; then
+  REL_TAG="this beta"
+  for f in nascinema-windows.zip version.json CHANGELOG.md; do
+    [ -f "$BETA_DIR/$f" ] || { echo "[deploy] $BETA_DIR/$f is missing" >&2; exit 1; }
+    cp "$BETA_DIR/$f" "$TMP/$f"
+  done
+  # A half-copied zip or an old build must never reach the updater.
+  python3 - "$TMP" "$APP/repo/backend/updates/version.json" <<'PY'
+import json, os, sys, zipfile
+tmp, live = sys.argv[1:]
+zp = os.path.join(tmp, "nascinema-windows.zip")
+new = json.load(open(os.path.join(tmp, "version.json"), encoding="utf-8-sig"))["platforms"]["windows"]
+if os.path.getsize(zp) != new["size"]:
+    sys.exit(f"[deploy] the zip is {os.path.getsize(zp)} bytes, version.json says {new['size']}")
+bad = zipfile.ZipFile(zp).testzip()
+if bad:
+    sys.exit(f"[deploy] damaged zip: {bad}")
+if os.path.exists(live):
+    cur = (json.load(open(live, encoding="utf-8-sig")).get("platforms") or {}).get("windows") or {}
+    if new["build"] <= cur.get("build", 0):
+        sys.exit(f"[deploy] build {new['build']} isn't newer than the published {cur['build']}")
+print(f"[deploy] beta {new['version']}+{new['build']} checks out")
+PY
+elif [ "$MODE" = release ]; then
   BASE="https://github.com/$GH_REPO/releases/download/$REL_TAG"
   echo "[deploy] downloading release $REL_TAG from GitHub…"
   # Windows + version.json are in every release. Beta tags (vX.Y.Z-bN) are
@@ -61,6 +90,8 @@ if [ "$MODE" = release ]; then
   done
   curl -fsSL --retry 3 -o "$TMP/CHANGELOG.md" \
     "https://raw.githubusercontent.com/$GH_REPO/$REL_TAG/CHANGELOG.md"
+fi
+if [ "$MODE" = release ]; then
   grep -q '"version"' "$TMP/version.json"   # sanity: a real version.json
   B="$APP/repo/frontend/build"
   if [ -f "$TMP/nascinema-web.tar.gz" ]; then

@@ -17,7 +17,10 @@ Current version: **0.5.0+91 (b91)**, live on ELKO and on the NAS updater. (The v
   episodes land on the same number (4x16, 6x5, 7x18, 7x2), so one of each pair may get the other's subtitles. The 824
   with no number are extras and loose cartoons: searched by name.
 - NOT tested: a real download playing in mpv on ELKO, and the in-place switch with a downloaded subtitle.
-- Go live: push, deploy.sh (restarts the server), tag v0.5.0-b92, deploy.sh --release, install on ELKO.
+- **BETAS NO LONGER USE GITHUB RELEASES (12/28, Matt's go; see CLAUDE.md Releases).** b92 is the first one built on
+  ALPINE with tools/beta.ps1 (Flutter 3.47.9 in C:\src, everything on the SSD) and published with deploy.sh --beta.
+  Matt wants to know whether ALPINE still freezes. The 54 old -bN releases are untouched: he hasn't picked mark vs delete.
+- Go live: push, deploy.sh (restarts the server), beta.ps1, deploy.sh --beta, install on ELKO.
 - MythBusters FilmRise cuts will still be out of sync with any download (speech matching is the fix).
 
 **b91 (0.5.0+91) LIVE ON ELKO 12/27 11:04 PM, and on GitHub + the NAS updater.** 96/96 file hashes match, home screen loaded, episode resumed at its spot. Backup renderer-b90-backup; download in update-b91.

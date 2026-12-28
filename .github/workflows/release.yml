@@ -1,27 +1,22 @@
 # Builds NASCinema's apps on GitHub's machines and publishes a GitHub Release.
 #
 # Why: release builds used to run on a home PC (ALPINE) and could starve it
-# (2026-09-26 — slow HDD + Gradle, two hard resets). Now nobody's machine
-# builds anything; anyone who forks the repo gets the same builds.
+# (2026-09-26 — slow HDD + Gradle, two hard resets). Here nobody's machine
+# is needed; anyone who forks the repo gets the same builds.
 #
-# Two kinds of release (README "Versioning is earned"):
-#   - Version release, tag vX.Y.Z: a finished, meaningful feature set. Bump
-#     `version:` in frontend/pubspec.yaml (e.g. 0.10.0+38) and start a new
-#     "## 0.10.0 - YYYY-MM-DD" section at the top of CHANGELOG.md.
-#   - Build-only release, tag vX.Y.Z-bN: just ships fixes/polish to the apps.
-#     Keep the version, raise only the build number (0.9.0+37 -> tag
-#     v0.9.0-b37) and add the notes to the current "## 0.9.0" section.
-#   The apps' updater compares build numbers only, so both reach every device;
-#   the build number must always go up.
+# REAL VERSIONS ONLY (2026-12-28): betas used to come through here too and left
+# 54 test builds on the Releases page. They're built with tools/beta.ps1 now and
+# go straight to the server's updater (deploy.sh --beta): no tag, no release.
+#
+# A version (README "Versioning is earned") is a finished, meaningful feature
+# set: bump `version:` in frontend/pubspec.yaml (e.g. 0.10.0+38) and start a new
+# "## 0.10.0 - YYYY-MM-DD" section at the top of CHANGELOG.md. The build number
+# keeps rising across betas AND versions (the updater goes by it alone).
 #
 # Flow: commit the pubspec + CHANGELOG change, then
-#   git tag v0.9.0-b37 && git push origin main v0.9.0-b37
-# Which platforms (Matt, 2026-10-18 — ELKO is where NASCinema is used):
-#   - beta tags (vX.Y.Z-bN): Windows only (nascinema-windows.zip, version.json)
-#   - version tags (vX.Y.Z): Windows + Android + web, in parallel
-#   - to loop Android/web into a beta: Actions → Release → Run workflow,
-#     tag = the beta tag, platforms = all
-# The server pulls it: deploy.sh --release v0.9.0-b37. version.json lists each
+#   git tag v0.10.0 && git push origin main v0.10.0
+# It builds Windows + Android + web, in parallel.
+# The server pulls it: deploy.sh --release v0.10.0. version.json lists each
 # platform's own build under "platforms", and deploy.sh merges it with the
 # server's, so a Windows-only beta never offers the Android app an update.
 #
@@ -33,7 +28,7 @@ name: Release
 
 on:
   push:
-    tags: ["v*"]
+    tags: ["v*", "!v*-b*"] # a -bN tag must never publish a release
   workflow_dispatch:
     inputs:
       tag:
