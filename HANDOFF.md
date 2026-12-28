@@ -7,7 +7,7 @@ Current version: **0.5.0+91 (b91)**, live on ELKO and on the NAS updater. (The v
 
 ## START HERE (2026-12-27, 2:05 AM; b91 added that night)
 
-**b92 (0.5.0+92): ONLINE SUBTITLES FOR EPISODES (backlog #7). COMMITTED ON ALPINE, NOT PUSHED / DEPLOYED / INSTALLED: waiting for Matt's OK.**
+**b92 (0.5.0+92): ONLINE SUBTITLES FOR EPISODES (backlog #7). SERVER LIVE 12/28 12:07 PM (5fd7aca); APP PUBLISHED to the NAS updater 12/28. NOT INSTALLED on ELKO: ask Matt.**
 - Server: /api/subtitles/{id}/search sent OpenSubtitles nothing for an episode (0 results). Now show TMDB id + season +
   number; shows_scanner.tmdb_episode_numbers maps year seasons (MythBusters, by title + air date) and merged shows
   (Whose Line). Ranking: Blu-ray/WEB over HDTV (reversed when the file itself is HDTV), SDH = +5 tiebreak (was -10).
@@ -20,7 +20,10 @@ Current version: **0.5.0+91 (b91)**, live on ELKO and on the NAS updater. (The v
 - **BETAS NO LONGER USE GITHUB RELEASES (12/28, Matt's go; see CLAUDE.md Releases).** b92 is the first one built on
   ALPINE with tools/beta.ps1 (Flutter 3.47.9 in C:\src, everything on the SSD) and published with deploy.sh --beta.
   Matt wants to know whether ALPINE still freezes. The 54 old -bN releases are untouched: he hasn't picked mark vs delete.
-- Go live: push, deploy.sh (restarts the server), beta.ps1, deploy.sh --beta, install on ELKO.
+- ALPINE build: 2 min 54 s, no freeze, 26 GB RAM free throughout. Copy out\ with ADMS transfer_file (scp from ALPINE failed).
+- Next: install on ELKO, then try one real download with Matt.
+- SEEN 12/28 12:10 PM: house_cinema launch restarted the GPU driver, then opened the app: window 'in front' and full size but
+  drew NOTHING (desktop showed). Close + launch fixed it. house_cinema's front check can't see that; a screenshot can.
 - MythBusters FilmRise cuts will still be out of sync with any download (speech matching is the fix).
 
 **b91 (0.5.0+91) LIVE ON ELKO 12/27 11:04 PM, and on GitHub + the NAS updater.** 96/96 file hashes match, home screen loaded, episode resumed at its spot. Backup renderer-b90-backup; download in update-b91.
