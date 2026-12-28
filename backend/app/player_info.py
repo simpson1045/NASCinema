@@ -1,0 +1,274 @@
+"""What the player's own screen says about the title that's playing: who's in it,
+what else they've been in, and a few facts. All from TMDB plus the library.
+
+Only facts that are certain (dates, credits, what's on the shelf): there is no
+trivia source, so nothing here is written by hand or guessed."""
+
+from __future__ import annotations
+
+import asyncio
+import re
+import time
+from datetime import date
+
+import httpx
+
+from .config import get_settings
+from .metadata import TMDB_BASE
+
+_PHOTO = "https://image.tmdb.org/t/p/h632"
+_TTL = 86400.0
+_cache: dict[str, tuple[float, dict]] = {}
+
+# A guest star at least this well known goes ahead of the regulars: you know
+# who plays the lead, "who is that guy?" is about the guest. Below it are
+# "Visitation Guard #2" and friends, whom TMDB lists before Tim Meadows.
+_KNOWN_GUEST = 1.5
+# Playing themselves on a talk show or the news isn't "also in".
+_NOT_A_ROLE = {10767, 10763}
+
+
+async def _tmdb(client: httpx.AsyncClient, path: str, **params) -> dict | None:
+    """One TMDB document, kept for a day. A failure isn't kept: ask again."""
+    key = get_settings().tmdb_api_key
+    if not key:
+        return None
+    name = f"{path}?{sorted(params.items())}"
+    hit = _cache.get(name)
+    if hit and time.monotonic() - hit[0] < _TTL:
+        return hit[1]
+    try:
+        r = await client.get(f"{TMDB_BASE}{path}", params={"api_key": key, **params})
+        r.raise_for_status()
+        d = r.json()
+    except (httpx.HTTPError, ValueError):
+        return None
+    if len(_cache) > 2000:
+        _cache.clear()
+    _cache[name] = (time.monotonic(), d)
+    return d
+
+
+def _client() -> httpx.AsyncClient:
+    return httpx.AsyncClient(timeout=10)
+
+
+def _character(text: str | None) -> str | None:
+    out = re.sub(r"\s*\((uncredited|voice|archive footage)\)", "", text or "", flags=re.I)
+    out = re.sub(r"^(self|himself|herself)\s*(-\s*|$)", "", out.strip(), flags=re.I)  # "Self - Host"
+    return out.strip() or None
+
+
+def _person(c: dict, guest: bool) -> dict:
+    return {
+        "id": c.get("id"),
+        "name": c.get("name"),
+        "character": _character(c.get("character")),
+        "guest": guest,
+        "photo": f"{_PHOTO}{c['profile_path']}" if c.get("profile_path") else None,
+    }
+
+
+def order_cast(regulars: list[dict], guests: list[dict]) -> list[dict]:
+    """Known guest stars, then the regulars as billed, then the small parts;
+    anyone without a photo after the ones with."""
+    seen: set = set()
+
+    def once(people: list[dict]) -> list[dict]:
+        out = []
+        for c in people:
+            if c.get("id") not in seen:
+                seen.add(c.get("id"))
+                out.append(c)
+        return out
+
+    def fame(c: dict) -> float:
+        return c.get("popularity") or 0.0
+
+    known = once(sorted((g for g in guests if fame(g) >= _KNOWN_GUEST), key=fame, reverse=True))
+    main = once(sorted(regulars, key=lambda c: c.get("order", 999)))
+    small = once(sorted(guests, key=fame, reverse=True))
+    people = ([_person(c, True) for c in known] + [_person(c, False) for c in main]
+              + [_person(c, True) for c in small])
+    return sorted(people, key=lambda p: p["photo"] is None)  # stable
+
+
+def _names(people: list[str]) -> str:
+    people = list(dict.fromkeys(p for p in people if p))
+    return people[0] if len(people) == 1 else f"{', '.join(people[:-1])} and {people[-1]}"
+
+
+def _crew(crew: list[dict], *jobs: str) -> list[str]:
+    return list(dict.fromkeys(c["name"] for c in crew if c.get("job") in jobs and c.get("name")))
+
+
+def _long_date(iso: str | None) -> str | None:
+    try:
+        d = date.fromisoformat(iso or "")
+    except ValueError:
+        return None
+    return f"{d:%B} {d.day}, {d.year}"
+
+
+def _camera(crew: list[dict], music: bool = False) -> dict | None:
+    """Who directed and wrote it, as one sentence."""
+    parts = []
+    if d := _crew(crew, "Director"):
+        parts.append(f"directed by {_names(d)}")
+    if w := _crew(crew, "Writer", "Screenplay", "Teleplay"):
+        parts.append(f"written by {_names(w)}")
+    if music and (m := _crew(crew, "Original Music Composer")):
+        parts.append(f"music by {_names(m)}")
+    if not parts:
+        return None
+    text = ", ".join(parts)
+    return {"label": "BEHIND THE CAMERA", "text": f"{text[0].upper()}{text[1:]}."}
+
+
+def show_fact(tv: dict) -> dict | None:
+    first, last = (tv.get("first_air_date") or "")[:4], (tv.get("last_air_date") or "")[:4]
+    name = tv.get("name")
+    if not (name and first):
+        return None
+    over = tv.get("status") in ("Ended", "Canceled")
+    n, seasons = tv.get("number_of_episodes") or 0, tv.get("number_of_seasons") or 0
+    if over and last:
+        text = f"{name} ran from {first} to {last}" if first != last else f"{name} ran in {first}"
+    else:
+        text = f"{name} has been on since {first}"
+    if n > 1 and seasons > 1:
+        text += f": {n} episodes over {seasons} seasons"
+    elif n > 1:
+        text += f": {n} episodes"
+    if nets := [w.get("name") for w in tv.get("networks") or [] if w.get("name")]:
+        text += f", on {_names(nets)}"
+    text += "."
+    if makers := [p.get("name") for p in tv.get("created_by") or [] if p.get("name")]:
+        text += f" Created by {_names(makers)}."
+    return {"label": "THE SHOW", "text": text}
+
+
+def episode_fact(ep: dict, season: int) -> dict | None:
+    """[season]: the number on the shelf (MythBusters goes by years there)."""
+    aired = _long_date(ep.get("air_date"))
+    if not aired:
+        return None
+    text = f"It first aired on {aired}."
+    if 0 < season < 1900:
+        if ep.get("episode_number") == 1:
+            text = f"It opened Season {season} on {aired}."
+        elif ep.get("episode_type") == "finale":
+            text = f"The Season {season} finale. It first aired on {aired}."
+    return {"label": "THIS EPISODE", "text": text}
+
+
+async def episode_info(numbers: dict, season: int, last: int | None = None) -> dict:
+    """Cast + facts for an episode TMDB files under [numbers]; [last] = the
+    second half of a two-in-one file."""
+    base = f"/tv/{numbers['tmdb_id']}"
+    first = numbers["number"]
+    wanted = range(first, last + 1) if last and first < last < first + 4 else [first]
+    async with _client() as client:
+        tv, *eps = await asyncio.gather(
+            _tmdb(client, base),
+            *(_tmdb(client, f"{base}/season/{numbers['season']}/episode/{n}",
+                    append_to_response="credits") for n in wanted))
+    eps = [e for e in eps if e]
+    credits = [e.get("credits") or {} for e in eps]
+    crew = [c for cr in credits for c in cr.get("crew") or []]
+    facts = [episode_fact(eps[0], season) if eps else None, _camera(crew),
+             show_fact(tv) if tv else None]
+    return {
+        "cast": order_cast([c for cr in credits for c in cr.get("cast") or []],
+                           [c for cr in credits for c in cr.get("guest_stars") or []]),
+        "facts": [f for f in facts if f],
+    }
+
+
+def _in_theaters(detail: dict) -> str | None:
+    """The month it opened across the US. TMDB's own release_date can be the
+    premiere or another country's, and its days can be off by one or so."""
+    for country in (detail.get("release_dates") or {}).get("results") or []:
+        if country.get("iso_3166_1") == "US":
+            days = sorted((r.get("release_date") or "")[:10] for r in country.get("release_dates") or []
+                          if r.get("type") == 3)
+            try:
+                return f"{date.fromisoformat(days[0]):%B %Y}" if days else None
+            except ValueError:
+                return None
+    return None
+
+
+async def movie_info(tmdb_id: int) -> dict:
+    async with _client() as client:
+        d = await _tmdb(client, f"/movie/{tmdb_id}", append_to_response="credits,release_dates") or {}
+    credits = d.get("credits") or {}
+    opened = _in_theaters(d)
+    facts = [{"label": "THIS MOVIE", "text": f"It opened in US theaters in {opened}."} if opened else None,
+             _camera(credits.get("crew") or [], music=True)]
+    return {"cast": order_cast(credits.get("cast") or [], []), "facts": [f for f in facts if f]}
+
+
+def also_in(credits: list[dict], skip: set[tuple[str, int]]) -> list[dict]:
+    """Someone's roles, the ones you'd know them from first: how many people
+    rated the title, scaled by how much of it they're in."""
+    best: dict[tuple[str, int], tuple[float, str]] = {}
+    for c in credits:
+        kind, tid = c.get("media_type"), c.get("id")
+        title = c.get("title") or c.get("name")
+        if kind not in ("movie", "tv") or not tid or not title or (kind, tid) in skip:
+            continue
+        if _NOT_A_ROLE & set(c.get("genre_ids") or []) or re.search(
+                r"\b(self|himself|herself|themselves)\b", c.get("character") or "", re.I):
+            continue
+        if kind == "movie":
+            share = 1 / (1 + (c.get("order") if c.get("order") is not None else 20) / 6)
+        else:
+            share = min(1.0, (c.get("episode_count") or 1) / 10)
+        score = (c.get("vote_count") or 0) * share
+        if (kind, tid) not in best or score > best[(kind, tid)][0]:
+            best[(kind, tid)] = (score, title)
+    ranked = sorted(best.items(), key=lambda kv: -kv[1][0])
+    # A part of the show, not a visit: one Family Guy episode doesn't mean it's
+    # one of the episodes on the shelf.
+    regular = {("tv", c.get("id")) for c in credits
+               if c.get("media_type") == "tv" and (c.get("episode_count") or 0) >= 10}
+    return [{"kind": k, "tmdb_id": t, "title": title, "sure": k == "movie" or (k, t) in regular}
+            for (k, t), (_, title) in ranked]
+
+
+async def people(ids: list[int], skip: set[tuple[str, int]],
+                 shelf: dict[tuple[str, int], str]) -> dict[int, dict]:
+    """For each person: `also_in` (three titles) and `library` (theirs that are
+    on the [shelf], by the library's own titles). Unanswered ones are left out."""
+    gate = asyncio.Semaphore(8)
+    async with _client() as client:
+        async def one(pid: int) -> dict | None:
+            async with gate:
+                return await _tmdb(client, f"/person/{pid}/combined_credits")
+        got = await asyncio.gather(*(one(p) for p in ids))
+    out = {}
+    for pid, d in zip(ids, got):
+        if d is None:
+            continue
+        roles = also_in(d.get("cast") or [], skip)
+        out[pid] = {
+            "also_in": [r["title"] for r in roles[:3]],
+            "library": list(dict.fromkeys(
+                shelf[(r["kind"], r["tmdb_id"])] for r in roles
+                if r["sure"] and (r["kind"], r["tmdb_id"]) in shelf))[:4],
+        }
+    return out
+
+
+def shelf_facts(cast: list[dict], who: dict[int, dict]) -> list[dict]:
+    """"You also have him in ...": the first three people it's true for."""
+    out = []
+    for p in cast:
+        titles = (who.get(p["id"]) or {}).get("library") or []
+        if titles:
+            out.append({"label": (p["name"] or "").upper(),
+                        "text": f"You also have {_names(titles[:3])} on the shelf."})
+        if len(out) == 3:
+            break
+    return out

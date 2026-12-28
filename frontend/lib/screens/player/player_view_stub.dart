@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import '../../services/gamepad/pad_button.dart';
@@ -64,3 +66,7 @@ void playerSyncBounds() {}
 Future<dynamic> playerGetProp(String name) async => null;
 void playerSetProp(String name, Object? value) {}
 void playerCommand(List<Object?> args) {}
+void setPlayerPressHook(void Function()? h) {}
+bool playerMenuOpen() => false;
+double? playerSeekTarget() => null;
+Future<String?> playerStoreBitmap(String name, Uint8List bytes) async => null;

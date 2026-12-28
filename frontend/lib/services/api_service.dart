@@ -8,6 +8,7 @@ import '../models/franchise.dart';
 import '../models/home.dart';
 import '../models/movie.dart';
 import '../models/movie_file.dart';
+import '../models/player_info.dart';
 import '../models/show.dart';
 import '../models/video.dart';
 
@@ -73,6 +74,29 @@ class ApiService {
       throw Exception('Backend returned HTTP ${r.statusCode}');
     }
     return HomeData.fromJson(jsonDecode(r.body) as Map<String, dynamic>);
+  }
+
+  /// What the player's own screen shows for the playing file. Null when the
+  /// server can't say (or is too old to): the screen does without.
+  Future<PlayerInfo?> getPlayerInfo(int fileId) async {
+    try {
+      final r = await http.get(_u('/api/player-info/$fileId')).timeout(const Duration(seconds: 20));
+      if (r.statusCode != 200) return null;
+      return PlayerInfo.fromJson(jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// The panel's extra: what else the cast is in.
+  Future<PlayerPeople?> getPlayerPeople(int fileId) async {
+    try {
+      final r = await http.get(_u('/api/player-info/$fileId/people')).timeout(const Duration(seconds: 25));
+      if (r.statusCode != 200) return null;
+      return PlayerPeople.fromJson(jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>);
+    } catch (_) {
+      return null;
+    }
   }
 
   /// What plays after a movie (franchise next, else something like it).

@@ -1,4 +1,5 @@
 import 'dart:js_interop';
+import 'dart:typed_data';
 import 'dart:ui_web' as ui_web;
 
 import 'package:flutter/widgets.dart';
@@ -240,3 +241,7 @@ void playerSyncBounds() {}
 Future<dynamic> playerGetProp(String name) async => null;
 void playerSetProp(String name, Object? value) {}
 void playerCommand(List<Object?> args) {}
+void setPlayerPressHook(void Function()? h) {}
+bool playerMenuOpen() => false;
+double? playerSeekTarget() => null;
+Future<String?> playerStoreBitmap(String name, Uint8List bytes) async => null;

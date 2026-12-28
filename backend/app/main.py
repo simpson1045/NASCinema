@@ -19,6 +19,7 @@ from sqlalchemy import text
 from . import __version__
 from .api.flags import router as flags_router
 from .api.movies import router as movies_router
+from .api.player_info import router as player_info_router
 from .api.progress import router as progress_router
 from .api import remote
 from .api.renderer import router as renderer_router
@@ -82,6 +83,7 @@ def create_fastapi() -> FastAPI:
     app.include_router(stream_router)
     app.include_router(subtitles_router)
     app.include_router(update_router)
+    app.include_router(player_info_router)
     app.include_router(progress_router)
     app.include_router(renderer_router)
     app.include_router(remote.router)

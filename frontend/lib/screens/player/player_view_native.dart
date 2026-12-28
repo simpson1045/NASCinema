@@ -79,6 +79,35 @@ void setVersionsHandler(void Function()? h) => _versionsHandler = h;
 void Function()? _subtitlesHandler;
 void setSubtitlesHandler(void Function()? h) => _subtitlesHandler = h;
 
+// A press that should bring the player's own screen up (player_ui.dart). A
+// screen without one (the trailers) gets uosc's timeline and our button legend.
+void Function()? _pressHook;
+void setPlayerPressHook(void Function()? h) => _pressHook = h;
+
+void _pressed(MpvController c, {bool legend = false}) {
+  final own = _pressHook;
+  if (own != null) return own();
+  c.uosc('flash-timeline');
+  if (legend) c.showHints(versions: _versionsHandler != null);
+}
+
+/// A menu over the video has the controller.
+bool playerMenuOpen() => _useMpv && ((_mpv?.menuOpen ?? false) || _menuHint);
+
+/// Put [bytes] where mpv can read them as an overlay.
+Future<String?> playerStoreBitmap(String name, Uint8List bytes) async {
+  final test = debugStoreBitmap;
+  if (test != null) return test(name, bytes);
+  try {
+    final f = File('${Directory.systemTemp.path}${Platform.pathSeparator}nascinema_ui_$name.bgra');
+    await f.writeAsBytes(bytes);
+    return f.path;
+  } catch (e) {
+    _diag('player ui: could not store $name: $e');
+    return null;
+  }
+}
+
 /// Tests only: stand in for the running mpv, and send what its menus send.
 @visibleForTesting
 void debugSetPlayer(MpvController? c) {
@@ -87,6 +116,8 @@ void debugSetPlayer(MpvController? c) {
 }
 @visibleForTesting
 void debugPlayerMessage(List<String> args) => _messageHandler?.call(args);
+@visibleForTesting
+Future<String?> Function(String name, Uint8List bytes)? debugStoreBitmap;
 @visibleForTesting
 bool get debugVideoHidden => _overlayOpen;
 
@@ -257,7 +288,9 @@ class _MpvEmbedViewState extends State<_MpvEmbedView> {
       });
       // Tell people what the controller does (it's otherwise invisible).
       Timer(const Duration(milliseconds: 2500), () {
-        if (_mpv == c) c.showHints(versions: _versionsHandler != null);
+        if (_mpv != c) return;
+        final own = _pressHook;
+        own != null ? own() : c.showHints(versions: _versionsHandler != null);
       });
       unawaited(_matchRefreshRate(c).then((_) => _matchDynamicRange(c)));
       unawaited(_revealWhenFramed(c, win));
@@ -605,15 +638,18 @@ bool _onKey(KeyEvent e) {
   if (_useMpv && _mpv == null) return false;
   if (k == LogicalKeyboardKey.space || k == LogicalKeyboardKey.keyK) {
     playerTogglePlay();
+    _pressHook?.call();
     return true;
   }
   if (k == LogicalKeyboardKey.arrowLeft) {
     final t = playerCurrentTime() - 10;
     playerSeek(t < 0 ? 0 : t);
+    _pressHook?.call();
     return true;
   }
   if (k == LogicalKeyboardKey.arrowRight) {
     playerSeek(playerCurrentTime() + 10);
+    _pressHook?.call();
     return true;
   }
   if (k == LogicalKeyboardKey.arrowUp) {
@@ -718,6 +754,7 @@ int _seekPresses = 0;
 bool _seekWasPlaying = false;
 Timer? _seekTimer;
 int _seekGen = 0;
+DateTime _seekSent = DateTime.fromMillisecondsSinceEpoch(0);
 
 void _padSeek(MpvController c, double step) {
   _seekGen++;
@@ -732,14 +769,28 @@ void _padSeek(MpvController c, double step) {
     _seekTotal += step;
     _seekPresses++;
     _seekTimer!.cancel();
-    c.showText('${step > 0 ? '⏩' : '⏪'} ${_clock(_seekTarget(c))}', ms: 1000);
+    if (_pressHook == null) { // else its timeline shows the target
+      c.showText('${step > 0 ? '⏩' : '⏪'} ${_clock(_seekTarget(c))}', ms: 1000);
+    }
   }
-  c.uosc('flash-timeline');
+  _seekSent = DateTime.now();
+  _pressed(c);
   _seekTimer = Timer(_seekSettle, () {
     _seekTimer = null;
+    _seekSent = DateTime.now();
     if (_seekPresses > 1) c.seek(_seekTarget(c)); // the tap already moved for one press
     if (_seekWasPlaying) _keepPlaying(c, _seekGen);
   });
+}
+
+/// Where a skip will land, until mpv is there (or clearly went elsewhere).
+double? playerSeekTarget() {
+  final c = _mpv;
+  if (!_useMpv || c == null || _seekFrom == null) return null;
+  final to = _seekTarget(c);
+  if (_seekTimer != null) return to;
+  final waiting = DateTime.now().difference(_seekSent) < const Duration(seconds: 2);
+  return waiting && (c.position - to).abs() > 3 ? to : null;
 }
 
 double _seekTarget(MpvController c) {
@@ -792,17 +843,17 @@ bool playerPad(PadButton b) {
     case PadButton.a:
       c.togglePlay();
       c.uosc('flash-pause-indicator');
-      c.uosc('flash-timeline');
+      _pressed(c);
     case PadButton.left:
       _padSeek(c, -10);
     case PadButton.right:
       _padSeek(c, 10);
     case PadButton.lb:
       c.chapter(-1);
-      c.uosc('flash-timeline');
+      _pressed(c);
     case PadButton.rb:
       c.chapter(1);
-      c.uosc('flash-timeline');
+      _pressed(c);
     case PadButton.down when _versionsHandler != null:
       _menuHint = true;
       _versionsHandler!();
@@ -810,8 +861,7 @@ bool playerPad(PadButton b) {
     case PadButton.down:
       // Just the timeline + the button legend — uosc's full UI (top bar,
       // mouse buttons, volume) is clutter on a controller.
-      c.uosc('flash-timeline');
-      c.showHints(versions: _versionsHandler != null);
+      _pressed(c, legend: true);
     case PadButton.x:
       _menuHint = true;
       c.uosc('audio');

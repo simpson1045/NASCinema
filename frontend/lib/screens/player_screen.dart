@@ -8,11 +8,13 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/movie_file.dart';
+import '../models/player_info.dart';
 import '../services/api_service.dart';
 import '../services/cast/cast_device.dart';
 import '../services/cast_actions.dart';
 import '../services/cast_controller.dart';
 import '../services/flag_service.dart';
+import '../services/mpv/player_ui.dart';
 import '../services/mpv/subtitle_menu.dart';
 import '../services/mpv/subtitle_timing_box.dart';
 import '../services/gamepad/pad_dispatch.dart';
@@ -225,6 +227,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
     _hooksOwner = this;
     setPlayerMessageHandler(_onPlayerMessage);
     setSubtitlesHandler(_openSubtitles);
+    if (_nativeVideo) {
+      _startUi();
+      setPlayerPressHook(_uiPress);
+    }
     setVersionsHandler(_versions.length > 1 ? _openVersions : null);
     FlagService.register(this, 'player', widget.baseUrl, () => {
           'kind': 'movie',
@@ -283,6 +289,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       setPlayerMessageHandler(null);
       setSubtitlesHandler(null);
       setVersionsHandler(null);
+      setPlayerPressHook(null);
       _hooksOwner = null;
     }
     FlagService.unregister(this);
@@ -292,6 +299,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     _poll?.cancel();
     _cachePoll?.cancel();
     _timingIdle?.cancel();
+    _ui?.dispose();
     if (_offsetSave?.isActive ?? false) {
       _offsetSave!.cancel(); // leaving right after a nudge: still save it
       ApiService(widget.baseUrl)
@@ -345,6 +353,66 @@ class _PlayerScreenState extends State<PlayerScreen> {
     if (i >= 0 && i + 1 < args.length) {
       final id = int.tryParse(args[i + 1]);
       if (id != null) _switchVersion(id);
+    }
+  }
+
+  // The player's own screen (player_ui.dart): any press brings it up, up again
+  // opens the panel with the cast and facts. mpv draws it: no setState here.
+  PlayerUi? _ui;
+
+  void _startUi() {
+    final ui = _ui = PlayerUi(
+      command: playerCommand,
+      getProp: playerGetProp,
+      store: playerStoreBitmap,
+      loadPeople: () => ApiService(widget.baseUrl).getPlayerPeople(_fileId),
+      onChanged: _introTick, // the Skip Intro box and the screen share a corner
+      log: playerDiag,
+    );
+    ui.setInfo(PlayerInfo(title: _title));
+    unawaited(_loadInfo());
+  }
+
+  Future<void> _loadInfo() async {
+    final file = _fileId;
+    final info = await ApiService(widget.baseUrl).getPlayerInfo(file);
+    if (mounted && file == _fileId && info != null && info.title.isNotEmpty) _ui?.setInfo(info);
+  }
+
+  /// Something else has the picture, or the controller.
+  bool get _uiBlocked =>
+      _pip || _timing || _subSearching || _holdAtEnd || playerMenuOpen();
+
+  void _uiPress() {
+    if (_ui?.mode != PlayerUiMode.panel && !_uiBlocked) _ui?.show(at: playerSeekTarget());
+  }
+
+  void _uiTick() => _ui?.tick(
+        position: playerSeekTarget() ?? _position,
+        duration: _duration,
+        paused: _paused,
+        blocked: _uiBlocked || !playerReady() || _duration <= 0,
+        skipIntro: _introPrompt,
+        versions: _versions.length > 1,
+      );
+
+  /// The buttons that mean something else while it's up. False = the player's.
+  bool _uiPad(PadButton b) {
+    final ui = _ui;
+    if (ui == null || !playerReady() || _uiBlocked) return false;
+    if (ui.panelPad(b)) return true;
+    switch (b) {
+      case PadButton.up:
+        ui.up ? ui.openPanel() : ui.show();
+        return true;
+      case PadButton.down when !ui.up:
+        ui.show();
+        return true;
+      case PadButton.x || PadButton.y || PadButton.start:
+        ui.hide(); // their menus come up in its place
+        return false;
+      default:
+        return false;
     }
   }
 
@@ -434,6 +502,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
   void _startTiming() {
     _timing = true;
+    _ui?.hide();
     _timingFrom = _subOffset;
     _drawTiming();
   }
@@ -556,6 +625,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   /// Animate the video into / out of the corner; the native window is
   /// re-glued every frame of the slide.
   void _setPip(bool on) {
+    if (on) _ui?.hide();
     setState(() => _pip = on);
     _pipSync?.cancel();
     var n = 0;
@@ -893,6 +963,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
         _stallGaveUp = false;
       });
       if (_pip) _setPip(false);
+      _ui?.setInfo(PlayerInfo(title: next.title));
+      unawaited(_loadInfo());
       setVersionsHandler(_versions.length > 1 ? _openVersions : null);
       unawaited(_loadSubsAfterSwitch(url, next.fileId, track: next.subtitleTrack));
     } catch (_) {
@@ -930,17 +1002,25 @@ class _PlayerScreenState extends State<PlayerScreen> {
     final i = _intro;
     if (!_nativeVideo || i == null || _introSkippedFor == _fileId) return;
     final inside = !_paused && _position >= i.start - 0.5 && _position < i.end - 1.5;
-    if (inside && !_introPrompt) {
-      _introPrompt = true;
-      playerCommand(['osd-overlay', skipIntroOverlayId, 'ass-events', skipIntroAss(),
-          1920, 1080, 0, false]);
-    } else if (!inside && _introPrompt) {
-      _hideIntroBox();
+    if (!inside) {
+      if (_introPrompt) _hideIntroBox();
+      return;
     }
+    _introPrompt = true;
+    // While the player's own screen is up, its A button says Skip Intro.
+    final box = !(_ui?.up ?? false);
+    if (box == _introBox) return;
+    _introBox = box;
+    playerCommand(box
+        ? ['osd-overlay', skipIntroOverlayId, 'ass-events', skipIntroAss(), 1920, 1080, 0, false]
+        : ['osd-overlay', skipIntroOverlayId, 'none', '']);
   }
+
+  bool _introBox = false; // drawn right now
 
   void _hideIntroBox() {
     _introPrompt = false;
+    _introBox = false;
     playerCommand(['osd-overlay', skipIntroOverlayId, 'none', '']);
   }
 
@@ -1010,10 +1090,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
       _timingPad(b);
       return true;
     }
-    if (_introPrompt && b == PadButton.a) {
+    if (_introPrompt && b == PadButton.a && _ui?.mode != PlayerUiMode.panel) {
       _skipIntro();
       return true;
     }
+    if (_uiPad(b)) return true;
     if (_nativeVideo && playerPad(b)) return true;
     if (b == PadButton.b) {
       Navigator.of(context).maybePop();
@@ -1284,6 +1365,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
           }
         }
         _introTick();
+        _uiTick();
         _upNextTick();
         final ended = _duration > 0 && playerEnded();
         if (!ended) {
