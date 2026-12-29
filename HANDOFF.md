@@ -27,14 +27,18 @@ Current version: **0.5.0+95 (b95)** on the NAS updater; ELKO runs **b94**. (The 
   and on pause; it holds still at cuts so it can be read. No scan = the usual row.
 - Seen working in the real app on ALPINE (paused shots of JP and B99). Dropped frames, 4K HDR film, 3 appearances a round with
   other people every time: [0, 8, 0, 0, 0, 14] (film alone [2, 0, 0, 0, 0, 0]). ELKO not measured.
-- OPEN 1, the drops: 4 of the 6 rounds had none, but 8 and 14 in the other two. Likely (NOT proven) the cast row being repainted as
-  it comes up, because other people are on screen each time. Idea: keep each person as a painted piece, or paint the row when the
-  people change (only a few times a minute). Measure before and after with tools/live-player-test/main_onscreen.dart.
+- THE DROPS (8 and 14 in 2 of 6 rounds, 5:08-5:13 PM) DID NOT COME BACK (12/28, 10 PM): 22 rounds of 3 appearances, half with other
+  people each time (cast row repainted as it comes up), half with the same people: 0 drops in all 22. So repainting the row is NOT
+  the cause, and nothing was changed. 6 of those rounds had 13 busy processes on ALPINE: also 0.
+  What was different at 5 PM: other Claude sessions were working ALPINE hard. Bad round 1 began (computed) at ~5:09:24, when one
+  started 13 jobs at once; bad round 2 at ~5:13:08, when Windows logged a game starting. The times fit, but NOT PROVEN: processor
+  load alone didn't reproduce it, a game (graphics card) load wasn't tried. ELKO runs nothing else. Count there after the install.
+  Tools: tools/live-player-test/trace.py (tracer in the test copy), drops.ps1 -Rounds N, ana.py (what each drop lines up with).
 - The "freeze" was NOT REAL (closed 12/28, 5:35 PM): the app started 5:07:09 and Claude killed it around 5:07:39. Its first line comes
   after ~40 s. The two "4 minute" waits had ended at once with an error (file not there yet). 10 more runs with a heartbeat
   (tools/live-player-test/repeat.ps1): 10 of 10 clean, 31-36 s each. LESSON: check the clock before calling something stuck.
 - Results for the first two titles are ready: C:\Temp\nascinema-xray\onscreen1074.json and onscreen9167.json (that exact body).
-**TO INSTALL when Matt says "install it":** (1) plain deploy.sh (server restarts ~30 s), (2) PUT those two files to
+**NOTHING OPEN BEFORE INSTALLING. TO INSTALL when Matt says "install it":** (1) plain deploy.sh (server restarts ~30 s), (2) PUT those two files to
   /api/player-info/1074/on-screen and /9167/on-screen, (3) raise to +96, beta.ps1, deploy.sh --beta, ELKO recipe, screenshot,
   (4) count dropped frames on ELKO. To SEE it: B99 S5E1, or Jurassic Park in the 35mm OPEN MATTE version (the only one scanned).
 **Rules he agreed to:** only titles he picks, one at a time; nothing library-wide until the 14 TB drive is in (UPS got it 12/28
