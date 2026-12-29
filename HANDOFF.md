@@ -27,6 +27,12 @@ Current version: **0.5.0+95 (b95)** on the NAS updater; ELKO runs **b94**. (The 
   and on pause; it holds still at cuts so it can be read. No scan = the usual row.
 - Seen working in the real app on ALPINE (paused shots of JP and B99). Dropped frames, 4K HDR film, 3 appearances a round with
   other people every time: [0, 8, 0, 0, 0, 14] (film alone [2, 0, 0, 0, 0, 0]). ELKO not measured.
+- OPEN 1, the drops: 4 of the 6 rounds had none, but 8 and 14 in the other two. Likely (NOT proven) the cast row being repainted as
+  it comes up, because other people are on screen each time. Idea: keep each person as a painted piece, or paint the row when the
+  people change (only a few times a minute). Measure before and after with tools/live-player-test/main_onscreen.dart.
+- OPEN 2, a FREEZE?: one of the four test-app runs started, played, and then never did its next step or wrote a line for 9 minutes
+  (app and mpv both still open; killed). The same run right after was fine. Cause unknown, could be the test script. Repeat it a
+  few times with a heartbeat file BEFORE installing.
 - Results for the first two titles are ready: C:\Temp\nascinema-xray\onscreen1074.json and onscreen9167.json (that exact body).
 **TO INSTALL when Matt says "install it":** (1) plain deploy.sh (server restarts ~30 s), (2) PUT those two files to
   /api/player-info/1074/on-screen and /9167/on-screen, (3) raise to +96, beta.ps1, deploy.sh --beta, ELKO recipe, screenshot,
