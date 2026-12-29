@@ -36,9 +36,13 @@ his OK. Weak spots: animation, makeup, dark scenes, old headshots. If it works: 
   C:\Temp\nascinema-xray\jp, so re-scoring takes seconds): 3800 frames, 3638 faces. One photo a person: 1231 named, 57% of
   the big faces. ALL of TMDB's photos of each person: 1700 named, 71%, and never a different name than with one photo.
   So use every photo. Leave "(voice)" roles out.
-- WEAK SPOT: Tim got 10 frames in the whole film, even clear close-ups missed: his three TMDB photos are recent ones of a grown man.
-  Idea, untested: use faces already named in the film itself as extra photos. Also missed: reflections, side views, very dark shots.
-- jp/weakest.png and jp/missed.png: waiting for Matt's check. Times belong to ONE version of a film (the cuts differ).
+- Tim got 10 frames from photos alone: TMDB's three photos of him are all of a grown man. FIXED by learning from the film
+  (learn.py): faces named by the photos (0.35+, 0.1 ahead of the next person, 80 px+) become extra photos of that person, a new
+  match needs 0.5 against them and 0.1 ahead of the next person, 3 rounds. 1700 -> 2241 named, 71% -> 83% of the big faces, Tim 151.
+- Hidden-name check: 458 sure names hidden, all found again from other parts of the film, none wrong (the easy faces, though).
+- MATT CHECKED the 12 shakiest from the photos and the 20 shakiest learned ones on Jurassic Park: all right.
+- Times belong to ONE version of a film (the cuts differ). Not tried: animation, black and white, heavy makeup.
+- NEXT: build it into the player if he says go (the people on screen first in the cast row). He was sent a short plan 12/28.
 - The buffalo_l model is for non-commercial use: fine at home, check before it ships in a public release.
 
 **THE PLAYER UI, as built (12/28)**
