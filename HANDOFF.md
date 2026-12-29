@@ -15,6 +15,15 @@ Current version: **0.5.0+95 (b95)** on the NAS updater; ELKO runs **b94**. (The 
   Still to count: a 4K HDR movie. Cameo facts ("he's in Neighbors", Toga #1) stay as they are, his call.
 - SCANS: ALL 22 EPISODES OF B99 SEASON 5 ARE DONE and on the server (12/29 12:31 AM; the last 20 in 1 h 54 min, none failed). Only S5E1's
   names were checked by Matt. C:/Temp/nascinema-xray/season.py does a season one episode at a time. Next titles: his pick.
+- **MYTHBUSTERS SKIP INTRO 2010-2014: MEASURED, NOT WRITTEN, WAITING ON MATT'S OK (12/29).** All 91 episodes, specials included:
+  theme starts on the brown Adam + Jamie title shot and ends when the MYTHBUSTERS card cuts away (36.5-40.75 s, nearly all 38.0).
+  Found per episode from frames 4 a second, every start and end looked at. Plan = tools/intro/mythbusters-2010/plan.json (id, start,
+  end); scripts beside it; the frames came from 70 s before each logo (ffmpeg fps=4 64x36 gray + 1 fps contact sheet).
+  On his yes: back up the 17 existing data/intros/<id>.json for these seasons (chromaprint; most start 7-26 s late) to
+  data/intros/backup-20261229-mb2010, write {start, end, method: "title_shot", made}, check /api/play/<id>. S2012E13 isn't in the library.
+- 8 TB RESCUE of the SSD movies is running on the NAS (12/29 12:36 PM, about a day; memory ssd-pool-replacement-checklist). Idea for after:
+  mount /mnt/ssdrescue/movies in NASCinema so those movies are back (ask Matt).
+- WAITING FOR HIS PICKS: one cartoon and one black-and-white movie to try "On screen now" on.
 - **After every feature or break: commit, push, update this section, tell him it's ready to compact.** He types /compact.
 - This session is NASCinema only. PC Reps, NASRadio etc. have their own sessions.
 

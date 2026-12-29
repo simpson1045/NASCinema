@@ -1,0 +1,821 @@
+[
+ {
+  "id": 5287,
+  "season": 2010,
+  "ep": "E01",
+  "name": "Boomerang Bullet",
+  "start": 44.0,
+  "end": 84.0,
+  "len": 40.0
+ },
+ {
+  "id": 5288,
+  "season": 2010,
+  "ep": "E02",
+  "name": "Soda Cup Killer",
+  "start": 54.0,
+  "end": 92.0,
+  "len": 38.0
+ },
+ {
+  "id": 5289,
+  "season": 2010,
+  "ep": "E03",
+  "name": "Dive to Survive",
+  "start": 50.75,
+  "end": 88.75,
+  "len": 38.0
+ },
+ {
+  "id": 5290,
+  "season": 2010,
+  "ep": "E04",
+  "name": "Spy Car Escape",
+  "start": 49.75,
+  "end": 87.75,
+  "len": 38.0
+ },
+ {
+  "id": 5291,
+  "season": 2010,
+  "ep": "E05",
+  "name": "Bottle Bash",
+  "start": 46.0,
+  "end": 84.0,
+  "len": 38.0
+ },
+ {
+  "id": 5292,
+  "season": 2010,
+  "ep": "E06",
+  "name": "No Pain No Gain, Propane Tank Rocket",
+  "start": 53.25,
+  "end": 91.25,
+  "len": 38.0
+ },
+ {
+  "id": 5293,
+  "season": 2010,
+  "ep": "E07",
+  "name": "Mythssion Control",
+  "start": 54.0,
+  "end": 92.0,
+  "len": 38.0
+ },
+ {
+  "id": 5294,
+  "season": 2010,
+  "ep": "E08",
+  "name": "Duct Tape Hour 2",
+  "start": 50.0,
+  "end": 87.75,
+  "len": 37.75
+ },
+ {
+  "id": 5295,
+  "season": 2010,
+  "ep": "E09",
+  "name": "Waterslide Wipeout",
+  "start": 50.75,
+  "end": 88.75,
+  "len": 38.0
+ },
+ {
+  "id": 5296,
+  "season": 2010,
+  "ep": "E10",
+  "name": "Fireball Stun Gun",
+  "start": 57.0,
+  "end": 95.0,
+  "len": 38.0
+ },
+ {
+  "id": 5297,
+  "season": 2010,
+  "ep": "E11",
+  "name": "Flu Fiction",
+  "start": 55.25,
+  "end": 93.25,
+  "len": 38.0
+ },
+ {
+  "id": 5298,
+  "season": 2010,
+  "ep": "E12",
+  "name": "Hair of the Dog",
+  "start": 53.25,
+  "end": 90.75,
+  "len": 37.5
+ },
+ {
+  "id": 5299,
+  "season": 2010,
+  "ep": "E13",
+  "name": "Storm Chasing Myths",
+  "start": 56.25,
+  "end": 94.25,
+  "len": 38.0
+ },
+ {
+  "id": 5300,
+  "season": 2010,
+  "ep": "E14",
+  "name": "Cold Feet",
+  "start": 50.0,
+  "end": 87.75,
+  "len": 37.75
+ },
+ {
+  "id": 5301,
+  "season": 2010,
+  "ep": "E15",
+  "name": "Table Cloth Chaos",
+  "start": 49.5,
+  "end": 87.25,
+  "len": 37.75
+ },
+ {
+  "id": 5302,
+  "season": 2010,
+  "ep": "E16",
+  "name": "Arrow Machine Gun",
+  "start": 59.75,
+  "end": 97.75,
+  "len": 38.0
+ },
+ {
+  "id": 5303,
+  "season": 2010,
+  "ep": "E17",
+  "name": "Mini Myth Madness",
+  "start": 49.5,
+  "end": 87.5,
+  "len": 38.0
+ },
+ {
+  "id": 5304,
+  "season": 2010,
+  "ep": "E18",
+  "name": "Reverse Engineering",
+  "start": 61.25,
+  "end": 98.25,
+  "len": 37.0
+ },
+ {
+  "id": 5305,
+  "season": 2010,
+  "ep": "E19",
+  "name": "Inverted Underwater Car",
+  "start": 51.5,
+  "end": 89.0,
+  "len": 37.5
+ },
+ {
+  "id": 5306,
+  "season": 2010,
+  "ep": "E20",
+  "name": "Bug Special",
+  "start": 58.25,
+  "end": 96.25,
+  "len": 38.0
+ },
+ {
+  "id": 5307,
+  "season": 2010,
+  "ep": "E21",
+  "name": "President's Challenge",
+  "start": 58.0,
+  "end": 98.75,
+  "len": 40.75
+ },
+ {
+  "id": 5308,
+  "season": 2010,
+  "ep": "E22",
+  "name": "Green Hornet Special",
+  "start": 59.0,
+  "end": 95.5,
+  "len": 36.5
+ },
+ {
+  "id": 5309,
+  "season": 2010,
+  "ep": "E23",
+  "name": "Operation Valkyrie",
+  "start": 47.5,
+  "end": 85.5,
+  "len": 38.0
+ },
+ {
+  "id": 5310,
+  "season": 2011,
+  "ep": "E01",
+  "name": "Mission Impossible Face Off",
+  "start": 52.75,
+  "end": 90.75,
+  "len": 38.0
+ },
+ {
+  "id": 5311,
+  "season": 2011,
+  "ep": "E02",
+  "name": "Blue Ice",
+  "start": 53.5,
+  "end": 91.5,
+  "len": 38.0
+ },
+ {
+  "id": 5312,
+  "season": 2011,
+  "ep": "E03",
+  "name": "Running on Water",
+  "start": 55.25,
+  "end": 93.25,
+  "len": 38.0
+ },
+ {
+  "id": 5313,
+  "season": 2011,
+  "ep": "E04",
+  "name": "Bubble Trouble",
+  "start": 62.75,
+  "end": 103.0,
+  "len": 40.25
+ },
+ {
+  "id": 5314,
+  "season": 2011,
+  "ep": "E05",
+  "name": "Torpedo Tastic",
+  "start": 62.25,
+  "end": 100.25,
+  "len": 38.0
+ },
+ {
+  "id": 5315,
+  "season": 2011,
+  "ep": "E06",
+  "name": "Blow Your Own Sail",
+  "start": 55.5,
+  "end": 93.5,
+  "len": 38.0
+ },
+ {
+  "id": 5316,
+  "season": 2011,
+  "ep": "E07",
+  "name": "Spy Car 2",
+  "start": 68.75,
+  "end": 106.75,
+  "len": 38.0
+ },
+ {
+  "id": 5317,
+  "season": 2011,
+  "ep": "E08",
+  "name": "Dodge a Bullet",
+  "start": 66.0,
+  "end": 104.0,
+  "len": 38.0
+ },
+ {
+  "id": 5318,
+  "season": 2011,
+  "ep": "E09",
+  "name": "Fixing a Flat",
+  "start": 67.75,
+  "end": 105.75,
+  "len": 38.0
+ },
+ {
+  "id": 5319,
+  "season": 2011,
+  "ep": "E10",
+  "name": "Planes, Trains and Automobiles",
+  "start": 49.0,
+  "end": 87.0,
+  "len": 38.0
+ },
+ {
+  "id": 5320,
+  "season": 2011,
+  "ep": "E11",
+  "name": "Let There Be Light",
+  "start": 61.75,
+  "end": 99.75,
+  "len": 38.0
+ },
+ {
+  "id": 5321,
+  "season": 2011,
+  "ep": "E12",
+  "name": "Paper Armor",
+  "start": 57.25,
+  "end": 95.25,
+  "len": 38.0
+ },
+ {
+  "id": 5322,
+  "season": 2011,
+  "ep": "E13",
+  "name": "Bikes and Bazookas",
+  "start": 67.25,
+  "end": 105.25,
+  "len": 38.0
+ },
+ {
+  "id": 5323,
+  "season": 2011,
+  "ep": "E14",
+  "name": "Newton's Crane Cradle",
+  "start": 62.25,
+  "end": 100.25,
+  "len": 38.0
+ },
+ {
+  "id": 5324,
+  "season": 2011,
+  "ep": "E15",
+  "name": "Walk a Straight Line",
+  "start": 59.0,
+  "end": 97.0,
+  "len": 38.0
+ },
+ {
+  "id": 5325,
+  "season": 2011,
+  "ep": "E16",
+  "name": "Duct Tape Plane",
+  "start": 52.25,
+  "end": 90.0,
+  "len": 37.75
+ },
+ {
+  "id": 5326,
+  "season": 2011,
+  "ep": "E17",
+  "name": "Flying Guillotine",
+  "start": 61.0,
+  "end": 99.0,
+  "len": 38.0
+ },
+ {
+  "id": 5327,
+  "season": 2011,
+  "ep": "E18",
+  "name": "Drain Disaster",
+  "start": 66.5,
+  "end": 104.5,
+  "len": 38.0
+ },
+ {
+  "id": 5328,
+  "season": 2011,
+  "ep": "E19",
+  "name": "Location, Location, Location",
+  "start": 65.25,
+  "end": 103.25,
+  "len": 38.0
+ },
+ {
+  "id": 5329,
+  "season": 2011,
+  "ep": "E20",
+  "name": "Wet and Wild",
+  "start": 52.0,
+  "end": 90.0,
+  "len": 38.0
+ },
+ {
+  "id": 5330,
+  "season": 2011,
+  "ep": "E21",
+  "name": "Wheel of Mythfortune",
+  "start": 54.5,
+  "end": 92.5,
+  "len": 38.0
+ },
+ {
+  "id": 5331,
+  "season": 2011,
+  "ep": "E22",
+  "name": "Toilet Bomb",
+  "start": 66.5,
+  "end": 104.0,
+  "len": 37.5
+ },
+ {
+  "id": 5332,
+  "season": 2012,
+  "ep": "E01",
+  "name": "Duct Tape Island",
+  "start": 73.75,
+  "end": 111.75,
+  "len": 38.0
+ },
+ {
+  "id": 5333,
+  "season": 2012,
+  "ep": "E02",
+  "name": "Fire vs Ice",
+  "start": 64.0,
+  "end": 102.0,
+  "len": 38.0
+ },
+ {
+  "id": 5334,
+  "season": 2012,
+  "ep": "E03",
+  "name": "Square Wheels",
+  "start": 63.25,
+  "end": 101.25,
+  "len": 38.0
+ },
+ {
+  "id": 5335,
+  "season": 2012,
+  "ep": "E04",
+  "name": "Swinging Pirates",
+  "start": 64.25,
+  "end": 102.25,
+  "len": 38.0
+ },
+ {
+  "id": 5336,
+  "season": 2012,
+  "ep": "E05",
+  "name": "Battle of the Sexes",
+  "start": 66.75,
+  "end": 104.75,
+  "len": 38.0
+ },
+ {
+  "id": 5337,
+  "season": 2012,
+  "ep": "E06",
+  "name": "Driving in Heels",
+  "start": 68.75,
+  "end": 106.75,
+  "len": 38.0
+ },
+ {
+  "id": 5338,
+  "season": 2012,
+  "ep": "E07",
+  "name": "Revenge of the Myth",
+  "start": 69.25,
+  "end": 107.0,
+  "len": 37.75
+ },
+ {
+  "id": 5339,
+  "season": 2012,
+  "ep": "E08",
+  "name": "Bouncing Bullet",
+  "start": 63.0,
+  "end": 101.0,
+  "len": 38.0
+ },
+ {
+  "id": 5340,
+  "season": 2012,
+  "ep": "E09",
+  "name": "Mailbag Special",
+  "start": 56.75,
+  "end": 94.75,
+  "len": 38.0
+ },
+ {
+  "id": 5341,
+  "season": 2012,
+  "ep": "E10",
+  "name": "Bubble Pack Plunge",
+  "start": 62.5,
+  "end": 100.5,
+  "len": 38.0
+ },
+ {
+  "id": 5342,
+  "season": 2012,
+  "ep": "E11",
+  "name": "Duel Dilemmas",
+  "start": 67.0,
+  "end": 105.0,
+  "len": 38.0
+ },
+ {
+  "id": 5343,
+  "season": 2012,
+  "ep": "E12",
+  "name": "Hollywood Gunslingers",
+  "start": 61.25,
+  "end": 99.25,
+  "len": 38.0
+ },
+ {
+  "id": 5344,
+  "season": 2012,
+  "ep": "E14",
+  "name": "Titanic Survival",
+  "start": 70.0,
+  "end": 108.0,
+  "len": 38.0
+ },
+ {
+  "id": 5345,
+  "season": 2012,
+  "ep": "E15",
+  "name": "Trench Torpedo",
+  "start": 75.25,
+  "end": 113.25,
+  "len": 38.0
+ },
+ {
+  "id": 5346,
+  "season": 2012,
+  "ep": "E16",
+  "name": "Hail Hijinx",
+  "start": 55.5,
+  "end": 93.5,
+  "len": 38.0
+ },
+ {
+  "id": 5347,
+  "season": 2012,
+  "ep": "E17",
+  "name": "Fright Night",
+  "start": 76.75,
+  "end": 117.5,
+  "len": 40.75
+ },
+ {
+  "id": 5348,
+  "season": 2012,
+  "ep": "E18",
+  "name": "Mini Myth Medley",
+  "start": 69.5,
+  "end": 107.5,
+  "len": 38.0
+ },
+ {
+  "id": 5349,
+  "season": 2012,
+  "ep": "E19",
+  "name": "Cannonball Chemistry",
+  "start": 67.5,
+  "end": 105.5,
+  "len": 38.0
+ },
+ {
+  "id": 5350,
+  "season": 2012,
+  "ep": "E20",
+  "name": "Food Fables",
+  "start": 78.5,
+  "end": 116.5,
+  "len": 38.0
+ },
+ {
+  "id": 5351,
+  "season": 2012,
+  "ep": "E21",
+  "name": "Explosions A to Z",
+  "start": 71.5,
+  "end": 109.5,
+  "len": 38.0
+ },
+ {
+  "id": 5352,
+  "season": 2013,
+  "ep": "E01",
+  "name": "JATO Rocket Car Mission Accomplished",
+  "start": 78.0,
+  "end": 116.0,
+  "len": 38.0
+ },
+ {
+  "id": 5353,
+  "season": 2013,
+  "ep": "E02",
+  "name": "Deadliest Catch Crabtastic Special",
+  "start": 82.0,
+  "end": 120.25,
+  "len": 38.25
+ },
+ {
+  "id": 5354,
+  "season": 2013,
+  "ep": "E03",
+  "name": "Down and Dirty Earthquake Survival",
+  "start": 68.25,
+  "end": 106.0,
+  "len": 37.75
+ },
+ {
+  "id": 5355,
+  "season": 2013,
+  "ep": "E04",
+  "name": "Indy Car Special",
+  "start": 75.25,
+  "end": 113.25,
+  "len": 38.0
+ },
+ {
+  "id": 5356,
+  "season": 2013,
+  "ep": "E05",
+  "name": "Battle of the Sexes - Round 2",
+  "start": 68.25,
+  "end": 106.25,
+  "len": 38.0
+ },
+ {
+  "id": 5357,
+  "season": 2013,
+  "ep": "E06",
+  "name": "Motorcycle Water Ski",
+  "start": 74.75,
+  "end": 112.75,
+  "len": 38.0
+ },
+ {
+  "id": 5358,
+  "season": 2013,
+  "ep": "E07",
+  "name": "Hypermiling Crash Cushion",
+  "start": 73.25,
+  "end": 111.25,
+  "len": 38.0
+ },
+ {
+  "id": 5359,
+  "season": 2013,
+  "ep": "E08",
+  "name": "Duct Tape Canyon",
+  "start": 141.75,
+  "end": 179.75,
+  "len": 38.0
+ },
+ {
+  "id": 5360,
+  "season": 2013,
+  "ep": "E09",
+  "name": "Painting with Explosives Bifurcated Boat",
+  "start": 130.0,
+  "end": 168.0,
+  "len": 38.0
+ },
+ {
+  "id": 5361,
+  "season": 2013,
+  "ep": "E10",
+  "name": "Breaking Bad Special",
+  "start": 84.25,
+  "end": 122.25,
+  "len": 38.0
+ },
+ {
+  "id": 5362,
+  "season": 2013,
+  "ep": "E11",
+  "name": "Zombie Special",
+  "start": 119.0,
+  "end": 157.0,
+  "len": 38.0
+ },
+ {
+  "id": 5363,
+  "season": 2014,
+  "ep": "E01",
+  "name": "Star Wars Revenge of the Myth",
+  "start": 98.75,
+  "end": 136.5,
+  "len": 37.75
+ },
+ {
+  "id": 5364,
+  "season": 2014,
+  "ep": "E02",
+  "name": "Moonshiner Myths",
+  "start": 72.75,
+  "end": 110.75,
+  "len": 38.0
+ },
+ {
+  "id": 5365,
+  "season": 2014,
+  "ep": "E03",
+  "name": "Hollywood Car Crash Cliches",
+  "start": 59.75,
+  "end": 97.75,
+  "len": 38.0
+ },
+ {
+  "id": 5366,
+  "season": 2014,
+  "ep": "E04",
+  "name": "Car Chase Chaos Animal Antics",
+  "start": 59.5,
+  "end": 97.5,
+  "len": 38.0
+ },
+ {
+  "id": 5367,
+  "season": 2014,
+  "ep": "E05",
+  "name": "Do Try This At Home",
+  "start": 67.75,
+  "end": 105.75,
+  "len": 38.0
+ },
+ {
+  "id": 5368,
+  "season": 2014,
+  "ep": "E06",
+  "name": "Mythssion Impossible",
+  "start": 70.0,
+  "end": 108.0,
+  "len": 38.0
+ },
+ {
+  "id": 5369,
+  "season": 2014,
+  "ep": "E07",
+  "name": "Bullet Baloney",
+  "start": 66.25,
+  "end": 104.25,
+  "len": 38.0
+ },
+ {
+  "id": 5370,
+  "season": 2014,
+  "ep": "E08",
+  "name": "Supersonic Ping Pong Ice Cannon",
+  "start": 93.75,
+  "end": 131.75,
+  "len": 38.0
+ },
+ {
+  "id": 5371,
+  "season": 2014,
+  "ep": "E09",
+  "name": "Fire in the Hole",
+  "start": 63.0,
+  "end": 101.0,
+  "len": 38.0
+ },
+ {
+  "id": 5372,
+  "season": 2014,
+  "ep": "E10",
+  "name": "Household Disasters",
+  "start": 71.75,
+  "end": 109.75,
+  "len": 38.0
+ },
+ {
+  "id": 5373,
+  "season": 2014,
+  "ep": "E11",
+  "name": "Commercial Myths",
+  "start": 74.5,
+  "end": 112.5,
+  "len": 38.0
+ },
+ {
+  "id": 5374,
+  "season": 2014,
+  "ep": "E12",
+  "name": "Road Rage",
+  "start": 77.25,
+  "end": 115.25,
+  "len": 38.0
+ },
+ {
+  "id": 5375,
+  "season": 2014,
+  "ep": "E13",
+  "name": "Laws of Attraction",
+  "start": 112.0,
+  "end": 150.0,
+  "len": 38.0
+ },
+ {
+  "id": 5376,
+  "season": 2014,
+  "ep": "E14",
+  "name": "Traffic Tricks",
+  "start": 79.25,
+  "end": 117.25,
+  "len": 38.0
+ },
+ {
+  "id": 5377,
+  "season": 2014,
+  "ep": "E15",
+  "name": "Plane Boarding Bite the Bullet",
+  "start": 62.75,
+  "end": 100.75,
+  "len": 38.0
+ }
+]
