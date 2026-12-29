@@ -8,16 +8,16 @@ Current version: **0.5.0+95 (b95)** on the NAS updater; ELKO runs **b94**. (The 
 ## RESUME HERE (2026-12-28, evening) - read this whole section first
 
 **Where things are**
-- ELKO runs **b94**. **b95** (subtitle timing) is on the NAS updater, NOT installed. The **PLAYER UI IS BUILT AND PUSHED** (main),
-  still numbered b95: raise it to +96 when Matt says "install it".
-- The SERVER part of the player UI (/api/player-info) is pushed but NOT DEPLOYED: plain `deploy.sh`, restarts the server ~30 s,
-  so not while he's watching. Deploy it BEFORE installing the app, or the screen comes up without cast and facts.
-- Matt wants features to PILE UP: build and test, but don't install and don't put new builds on the updater until he says
-  "install it" (b95 is already there, so the app offers it at launch; he presses Not now). Then ship them all as one build.
+- **b96 IS LIVE ON ELKO (12/28 10:27 PM, Matt: "Swap it now!")**: player screen + "On screen now" + subtitle timing. 96/96 hashes,
+  episode back at its spot, picture seen. Roll back with C:NASCinema
+enderer-b94-backup. Also on the NAS updater.
+- SERVER DEPLOYED (1cc7764), scans loaded for 1074 (Jurassic Park 35mm Open Matte) and 9167 (B99 S5E1).
+- NEXT: his impressions of the player screen on the TV; count dropped frames on ELKO while he uses it (frame-drop-count over the
+  pipe); offered: scan the episode he's on (S5E6, file 9266, ~5 min).
 - **After every feature or break: commit, push, update this section, tell him it's ready to compact.** He types /compact.
 - This session is NASCinema only. PC Reps, NASRadio etc. have their own sessions.
 
-**"ON SCREEN NOW" IS BUILT (12/28 evening; Matt's go after the trial). NOT INSTALLED, server part NOT DEPLOYED.**
+**"ON SCREEN NOW" (12/28, installed with b96).**
 - tools/onscreen/scan.py FILE_ID --server http://SERVER:8400 (on ALPINE; models in C:\Temp\nascinema-xray\models, ffmpeg
   C:\ytdl\ffmpeg.exe): asks the server whose photos to use, reads the file once at 4x speed (Jurassic Park ~32 min, a B99
   episode ~5), sends back only names and times.
@@ -38,9 +38,6 @@ Current version: **0.5.0+95 (b95)** on the NAS updater; ELKO runs **b94**. (The 
   after ~40 s. The two "4 minute" waits had ended at once with an error (file not there yet). 10 more runs with a heartbeat
   (tools/live-player-test/repeat.ps1): 10 of 10 clean, 31-36 s each. LESSON: check the clock before calling something stuck.
 - Results for the first two titles are ready: C:\Temp\nascinema-xray\onscreen1074.json and onscreen9167.json (that exact body).
-**NOTHING OPEN BEFORE INSTALLING. TO INSTALL when Matt says "install it":** (1) plain deploy.sh (server restarts ~30 s), (2) PUT those two files to
-  /api/player-info/1074/on-screen and /9167/on-screen, (3) raise to +96, beta.ps1, deploy.sh --beta, ELKO recipe, screenshot,
-  (4) count dropped frames on ELKO. To SEE it: B99 S5E1, or Jurassic Park in the 35mm OPEN MATTE version (the only one scanned).
 **Rules he agreed to:** only titles he picks, one at a time; nothing library-wide until the 14 TB drive is in (UPS got it 12/28
   in La Mirada), then overnight with his OK. Try one cartoon and one black-and-white film before promising anything there.
 
