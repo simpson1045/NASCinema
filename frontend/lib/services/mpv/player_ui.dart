@@ -15,7 +15,7 @@ import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart' show listEquals, visibleForTesting;
 import 'package:flutter/painting.dart';
 
 import '../../models/player_info.dart';
@@ -105,6 +105,7 @@ class PlayerUi {
       ..info = info
       ..people = null
       ..logo = null
+      ..onScreen = info.onScreenAt(state.position)
       ..tab = 0
       ..focus.fillRange(0, 3, 0);
     state.photos.clear();
@@ -118,7 +119,8 @@ class PlayerUi {
       }));
     }
     // The row first; the rest of the faces when the panel opens.
-    unawaited(_loadFaces(info.cast.take(8), title));
+    // (Anyone can be on screen when it comes up: with a scan, that's everyone.)
+    unawaited(_loadFaces(info.onScreen.isEmpty ? info.cast.take(8) : info.cast, title));
     if (_mode == PlayerUiMode.panel) _loadPanel();
   }
 
@@ -188,7 +190,23 @@ class PlayerUi {
       _go(PlayerUiMode.main);
     } else if (at != null) {
       _refresh(const ['bar']);
+      _lookAgain();
     }
+  }
+
+  /// Who's in the picture now? True if that changed.
+  bool _look() {
+    final now = state.info.onScreenAt(state.position);
+    if (listEquals(now, state.onScreen)) return false;
+    state.onScreen = now;
+    state.focus[0] = 0;
+    return true;
+  }
+
+  /// The film jumped, or stopped: another picture under the same screen.
+  /// (Not at every cut: names that keep moving can't be read.)
+  void _lookAgain() {
+    if (_mode == PlayerUiMode.main && _look()) _refresh(const ['cast', 'panel']);
   }
 
   void openPanel() {
@@ -212,7 +230,7 @@ class PlayerUi {
   bool panelPad(PadButton b) {
     if (_mode != PlayerUiMode.panel) return false;
     _touch(_panelLinger);
-    final count = [state.info.cast.length, state.facts.length, 0][state.tab];
+    final count = [state.cast.length, state.facts.length, 0][state.tab];
     switch (b) {
       case PadButton.up || PadButton.down:
         final to = state.focus[state.tab] + (b == PadButton.down ? 1 : -1);
@@ -246,6 +264,7 @@ class PlayerUi {
     bool versions = false,
   }) {
     if (_disposed) return;
+    final moved = (position - state.position).abs() > 3 || paused != state.paused;
     final buttons = paused != state.paused || skipIntro != state.skipIntro || versions != state.versions;
     state
       ..duration = duration
@@ -266,6 +285,7 @@ class PlayerUi {
       return;
     }
     if (_idleDone && !paused) return hide();
+    if (moved) _lookAgain();
     final second = state.position.floor();
     if (second != _second) {
       _second = second;
@@ -287,7 +307,10 @@ class PlayerUi {
     _mode = to;
     final gen = ++_gen;
     // The one thing that's always out of date by the time it comes up.
-    if (to == PlayerUiMode.main) _ready.remove('bar');
+    if (to == PlayerUiMode.main) {
+      _ready.remove('bar');
+      if (_look()) _outdate(const ['cast', 'panel']);
+    }
     _moveSubtitles(to);
     onChanged?.call();
     _run(() => _present(to, gen));
@@ -375,6 +398,13 @@ class PlayerUi {
         }
       });
     });
+  }
+
+  void _outdate(List<String> names) {
+    for (final n in names) {
+      _version[n] = (_version[n] ?? 0) + 1;
+      _ready.remove(n);
+    }
   }
 
   /// Repaint these; the ones on screen change in place, the rest ahead of time.

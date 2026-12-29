@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import asyncio
+
 from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -71,7 +74,33 @@ async def player_info(file_id: int, session: AsyncSession = Depends(get_session)
                         ", ".join((ep.show.genres or [])[:3])],
         }
     out["details"] = [d for d in out["details"] if d]
-    return {**out, **await _cast_and_facts(movie, ep)}
+    return {**out, **await _cast_and_facts(movie, ep),
+            "on_screen": await asyncio.to_thread(info.on_screen, file_id)}
+
+
+@router.get("/{file_id}/photos")
+async def scan_photos(file_id: int, session: AsyncSession = Depends(get_session)) -> dict:
+    """For tools/onscreen/scan.py: whose faces to look for in this file."""
+    movie, ep = await _playing(file_id, session)
+    return {"people": await info.photos((await _cast_and_facts(movie, ep))["cast"])}
+
+
+class Stretches(BaseModel):
+    seen: list[tuple[float, float]]
+    near: list[tuple[float, float]] = []
+
+
+class OnScreen(BaseModel):
+    people: dict[int, Stretches]
+
+
+@router.put("/{file_id}/on-screen")
+async def set_on_screen(file_id: int, body: OnScreen, session: AsyncSession = Depends(get_session)) -> dict:
+    """The scan's result. Scanning again replaces it."""
+    await _playing(file_id, session)
+    people = {str(k): v.model_dump() for k, v in body.people.items()}
+    await asyncio.to_thread(info.save_on_screen, file_id, people)
+    return {"people": len(people)}
 
 
 @router.get("/{file_id}/people")

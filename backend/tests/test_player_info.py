@@ -142,6 +142,40 @@ def test_people_know_whats_on_the_shelf(tmdb):
     assert facts == [{"label": "LOU DIAMOND PHILLIPS", "text": "You also have Young Guns on the shelf."}]
 
 
+def test_photos_leave_out_voices_and_the_photoless(tmdb):
+    tmdb.docs["/person/1/images"] = {"profiles": [{"file_path": "/1.jpg"}, {"file_path": "/young.jpg"}]}
+    cast = pi.order_cast([_c(1, "Joseph Mazzello", "Tim"), _c(2, "Greg Burson", "Mr. D.N.A. (voice)"),
+                          _c(3, "Cameron Thor", "Dodgson", photo=False)], [])
+    got = asyncio.run(pi.photos(cast))
+    assert [p["name"] for p in got] == ["Joseph Mazzello"]
+    assert [u.rsplit("/", 1)[1] for u in got[0]["photos"]] == ["1.jpg", "young.jpg"]
+
+
+def test_a_scan_is_kept_per_file(tmp_path, monkeypatch):
+    monkeypatch.setattr(pi, "get_settings", lambda: NS(data_dir=str(tmp_path), tmdb_api_key=""))
+    assert pi.on_screen(7) == {}
+    body = api.OnScreen(people={62861: {"seen": [[43, 85]], "near": [[85, 89]]}})
+    file = NS(id=7, movie_id=None, episode_id=None)
+    assert asyncio.run(api.set_on_screen(7, body, _Session(file))) == {"people": 1}
+    assert pi.on_screen(7)["62861"]["seen"] == [[43, 85]]
+    got = asyncio.run(api.player_info(7, _Session(file)))
+    assert got["on_screen"]["62861"]["near"] == [[85, 89]]
+    assert pi.on_screen(8) == {}
+
+
+def test_sightings_become_stretches():
+    import importlib.util
+    from pathlib import Path
+    path = Path(__file__).resolve().parents[2] / "tools/onscreen/scan.py"
+    spec = importlib.util.spec_from_file_location("scan", path)
+    scan = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(scan)
+    # 10-14 seen, a 4 s gap filled, 18; 40 is another scene
+    assert scan.ranges([10, 12, 14, 18, 40]) == {
+        "seen": [[9, 15], [17, 19], [39, 41]], "near": [[15, 17]]}
+    assert scan.ranges([0]) == {"seen": [[0, 1]], "near": []}
+
+
 class _Session:
     def __init__(self, *rows):
         self.rows = list(rows)

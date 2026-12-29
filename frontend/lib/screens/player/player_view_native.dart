@@ -112,6 +112,7 @@ Future<String?> playerStoreBitmap(String name, Uint8List bytes) async {
 @visibleForTesting
 void debugSetPlayer(MpvController? c) {
   _menuHint = false;
+  _seekFrom = null;
   _mpv = c;
 }
 @visibleForTesting
@@ -245,6 +246,7 @@ class _MpvEmbedViewState extends State<_MpvEmbedView> {
     if (_launching || !mounted) return;
     _launching = true;
     _menuHint = false; // a menu left open in the last player isn't open in this one
+    _seekFrom = null; // nor is its last skip still on the way
     // Assemble the theater in parallel with the launch: Denon input/power,
     // C2 PC-label guard. (Refresh-rate match waits for the container fps.)
     unawaited(TheaterControl.instance.onPlayStarted(diag: _diag));

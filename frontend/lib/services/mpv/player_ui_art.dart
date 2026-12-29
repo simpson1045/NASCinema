@@ -36,6 +36,16 @@ class PlayerUiState {
   final glyphs = <PadGlyph, ui.Image>{};
 
   List<PlayerFact> get facts => [...info.facts, ...?people?.facts];
+
+  /// Who's in the picture, as of when the screen came up: it holds still while
+  /// you read it. They lead the row and the panel's list.
+  List<int> onScreen = const [];
+  List<PlayerPerson> get cast => onScreen.isEmpty
+      ? info.cast
+      : [
+          for (final id in onScreen) ...info.cast.where((p) => p.id == id),
+          ...info.cast.where((p) => !onScreen.contains(p.id)),
+        ];
   static const tabs = ['Cast', 'Did you know', 'About'];
 }
 
@@ -178,16 +188,17 @@ void _face(Canvas c, PlayerUiState s, PlayerPerson p, RRect shape, double down) 
 
 /// As many people as fit, each as wide as their name.
 void _castRow(Canvas c, PlayerUiState s) {
-  if (s.info.cast.isEmpty) return;
-  _words(s.info.isMovie ? 'IN THIS MOVIE' : 'IN THIS EPISODE', 22,
-          color: _amber, weight: FontWeight.w800, spacing: 2.5)
-      .paint(c, const Offset(0, 0));
+  void heading(String text, double x) =>
+      _words(text, 22, color: _amber, weight: FontWeight.w800, spacing: 2.5).paint(c, Offset(x, 0));
+  final what = s.info.isMovie ? 'MOVIE' : 'EPISODE';
   var x = 0.0;
-  for (final p in s.info.cast) {
+  for (final (i, p) in s.cast.indexed) {
     final name = _words(p.name, 26, weight: FontWeight.w700, max: 330);
     final role = _words(p.character ?? '', 22, color: _soft, max: 330);
     final w = 110 + math.max(name.width, role.width);
     if (x + w > 1760) break;
+    if (i == 0) heading(s.onScreen.isEmpty ? 'IN THIS $what' : 'ON SCREEN NOW', x);
+    if (i > 0 && i == s.onScreen.length) heading('ALSO IN THIS $what', x);
     final circle = Rect.fromLTWH(x, 50, 92, 92);
     _face(c, s, p, RRect.fromRectAndRadius(circle, const Radius.circular(46)), .18);
     c.drawCircle(
@@ -293,7 +304,8 @@ void _panel(Canvas c, PlayerUiState s) {
   }
   switch (s.tab) {
     case 0:
-      _list(c, s.info.cast.length, s.focus[0], 'No cast list for this one.', (i, sel) => _person(s, s.info.cast[i], sel));
+      final cast = s.cast;
+      _list(c, cast.length, s.focus[0], 'No cast list for this one.', (i, sel) => _person(s, cast[i], sel));
     case 1:
       final facts = s.facts;
       _list(c, facts.length, s.focus[1], 'Nothing on this one yet.', (i, sel) => _fact(facts[i], sel));

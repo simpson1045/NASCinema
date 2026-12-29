@@ -40,6 +40,7 @@ class PlayerInfo {
     this.details = const [],
     this.cast = const [],
     this.facts = const [],
+    this.onScreen = const {},
   });
 
   factory PlayerInfo.fromJson(Map<String, dynamic> j) => PlayerInfo(
@@ -59,6 +60,10 @@ class PlayerInfo {
           for (final f in j['facts'] as List? ?? const [])
             PlayerFact.fromJson(f as Map<String, dynamic>)
         ],
+        onScreen: {
+          for (final e in (j['on_screen'] as Map? ?? const {}).entries)
+            int.parse('${e.key}'): OnScreen.fromJson(e.value as Map<String, dynamic>)
+        },
       );
 
   final String title;
@@ -71,6 +76,36 @@ class PlayerInfo {
   final List<String> details;
   final List<PlayerPerson> cast; // the ones worth asking about first
   final List<PlayerFact> facts;
+  final Map<int, OnScreen> onScreen; // empty = this file was never scanned
+
+  /// Who's in the picture at [t] seconds: the ones really seen first, then the
+  /// ones who were there a moment ago and are again in a moment.
+  List<int> onScreenAt(double t) => [
+        for (final p in cast)
+          if (onScreen[p.id]?.seenAt(t) ?? false) p.id,
+        for (final p in cast)
+          if (onScreen[p.id]?.nearAt(t) ?? false) p.id,
+      ];
+}
+
+/// When one person is on screen (tools/onscreen/scan.py), in seconds.
+class OnScreen {
+  const OnScreen(this.seen, [this.near = const []]);
+
+  factory OnScreen.fromJson(Map<String, dynamic> j) {
+    List<(double, double)> read(Object? l) => [
+          for (final r in l as List? ?? const [])
+            (((r as List)[0] as num).toDouble(), (r[1] as num).toDouble())
+        ];
+    return OnScreen(read(j['seen']), read(j['near']));
+  }
+
+  final List<(double, double)> seen;
+  final List<(double, double)> near;
+
+  static bool _in(List<(double, double)> l, double t) => l.any((r) => t >= r.$1 && t < r.$2);
+  bool seenAt(double t) => _in(seen, t);
+  bool nearAt(double t) => !seenAt(t) && _in(near, t);
 }
 
 /// The panel's extra: what else each person is in, and facts about them.

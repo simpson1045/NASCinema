@@ -7,9 +7,11 @@ trivia source, so nothing here is written by hand or guessed."""
 from __future__ import annotations
 
 import asyncio
+import json
 import re
 import time
 from datetime import date
+from pathlib import Path
 
 import httpx
 
@@ -65,6 +67,7 @@ def _person(c: dict, guest: bool) -> dict:
         "name": c.get("name"),
         "character": _character(c.get("character")),
         "guest": guest,
+        "voice": "(voice)" in (c.get("character") or "").lower(),
         "photo": f"{_PHOTO}{c['profile_path']}" if c.get("profile_path") else None,
     }
 
@@ -259,6 +262,43 @@ async def people(ids: list[int], skip: set[tuple[str, int]],
                 if r["sure"] and (r["kind"], r["tmdb_id"]) in shelf))[:4],
         }
     return out
+
+
+async def photos(cast: list[dict]) -> list[dict]:
+    """Every photo TMDB has of each person who can be SEEN in it (not just
+    heard): what tools/onscreen/scan.py looks for. More photos find more:
+    57% of the clear faces in Jurassic Park with one each, 71% with all."""
+    seen = [p for p in cast if p["id"] and not p["voice"]]
+    gate = asyncio.Semaphore(8)
+    async with _client() as client:
+        async def one(p: dict) -> dict:
+            async with gate:
+                d = await _tmdb(client, f"/person/{p['id']}/images") or {}
+            urls = [f"{_PHOTO}{i['file_path']}" for i in d.get("profiles") or [] if i.get("file_path")]
+            return {"id": p["id"], "name": p["name"],
+                    "photos": list(dict.fromkeys(u for u in [p["photo"], *urls] if u))[:12]}
+        return [p for p in await asyncio.gather(*(one(p) for p in seen)) if p["photos"]]
+
+
+def _on_screen_file(file_id: int) -> Path:
+    return Path(get_settings().data_dir) / "onscreen" / f"{file_id}.json"
+
+
+def on_screen(file_id: int) -> dict:
+    """Who's on screen when, by TMDB person: {"seen": [[from, to], ...],
+    "near": [...]}, in seconds of THIS file. Empty = never scanned."""
+    try:
+        return json.loads(_on_screen_file(file_id).read_text("utf-8")).get("people") or {}
+    except (OSError, ValueError):
+        return {}
+
+
+def save_on_screen(file_id: int, people: dict) -> None:
+    path = _on_screen_file(file_id)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps({"people": people}), "utf-8")
+    tmp.replace(path)
 
 
 def shelf_facts(cast: list[dict], who: dict[int, dict]) -> list[dict]:

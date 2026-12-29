@@ -142,7 +142,7 @@ void main() {
   late FakeMpv mpv;
   late List<String> asked;
   // What each piece showed when it was last painted.
-  late Map<String, ({double position, int tab, int focus, bool paused, bool skip, int cast})> painted;
+  late Map<String, ({double position, int tab, int focus, bool paused, bool skip, int cast, List<int> now, String first})> painted;
 
   Future<void> settle(WidgetTester t, [int ms = 1000]) async {
     for (var i = 0; i < ms ~/ 50; i++) {
@@ -156,7 +156,7 @@ void main() {
   }
 
   Future<void> withPlayer(WidgetTester t, Future<void> Function() body,
-      {Map<String, dynamic>? play, bool oldServer = false}) async {
+      {Map<String, dynamic>? play, bool oldServer = false, Map<String, dynamic> scan = const {}}) async {
     SharedPreferences.setMockInitialValues({});
     debugDefaultTargetPlatformOverride = TargetPlatform.windows; // tests are Android otherwise
     mpv = FakeMpv();
@@ -168,6 +168,7 @@ void main() {
       painted[name] = (
         position: s.position, tab: s.tab, focus: s.focus[s.tab],
         paused: s.paused, skip: s.skipIntro, cast: s.info.cast.length,
+        now: s.onScreen, first: s.cast.isEmpty ? '' : s.cast.first.name,
       );
       return (bgra: Uint8List(0), width: 1, height: 1);
     };
@@ -189,7 +190,7 @@ void main() {
       await t.pump(const Duration(minutes: 5));
     }, () => MockClient((r) async {
           asked.add(r.url.path);
-          if (!oldServer && r.url.path == '/api/player-info/9') return json(_info);
+          if (!oldServer && r.url.path == '/api/player-info/9') return json({..._info, 'on_screen': scan});
           if (!oldServer && r.url.path == '/api/player-info/9/people') return json(_people);
           if (r.url.path == '/api/play/9' && play != null) return json(play);
           return http.Response('{}', 404);
@@ -206,8 +207,8 @@ void main() {
   };
 
   void player(String what, Future<void> Function(WidgetTester t) body,
-          {Map<String, dynamic> play = play, bool oldServer = false}) =>
-      testWidgets(what, (t) => withPlayer(t, () => body(t), play: play, oldServer: oldServer),
+          {Map<String, dynamic> play = play, bool oldServer = false, Map<String, dynamic> scan = const {}}) =>
+      testWidgets(what, (t) => withPlayer(t, () => body(t), play: play, oldServer: oldServer, scan: scan),
           skip: !Platform.isWindows);
   final noIntro = {...play}..remove('intro');
 
@@ -329,6 +330,65 @@ void main() {
     await settle(t);
     expect(mpv.up, isEmpty);
   }, play: noIntro);
+
+  // Meadows + Samberg talk at 100 s (Samberg is off camera at 104); Crews at 500.
+  const scan = {
+    '3': {'seen': [[90, 110]], 'near': <List<int>>[]},
+    '4': {'seen': [[90, 103], [107, 110]], 'near': [[103, 107]]},
+    '5': {'seen': [[495, 505]], 'near': <List<int>>[]},
+  };
+
+  player('whoever is on screen leads the row; others after', (t) async {
+    await press(t, PadButton.up);
+    expect(painted['cast']!.now, [3, 4]);
+    expect(painted['cast']!.first, 'Tim Meadows');
+    // the film plays on into another shot: the row holds still while it's up
+    mpv.at = 101;
+    await settle(t);
+    expect(painted['cast']!.now, [3, 4]);
+  }, play: noIntro, scan: scan);
+
+  player('nobody known on screen: the usual row', (t) async {
+    mpv.at = 300;
+    await settle(t);
+    await press(t, PadButton.up);
+    expect(painted['cast']!.now, isEmpty);
+    expect(painted['cast']!.first, 'Lou Diamond Phillips');
+  }, play: noIntro, scan: scan);
+
+  player('a jump looks again; so does the next time it comes up', (t) async {
+    await press(t, PadButton.up);
+    mpv.at = 500;
+    await settle(t);
+    expect(painted['cast']!.now, [5]);
+    await settle(t, 7000);
+    expect(mpv.up, isEmpty);
+    mpv.at = 100;
+    await settle(t);
+    await press(t, PadButton.a);
+    expect(painted['cast']!.now, [3, 4]);
+  }, play: noIntro, scan: scan);
+
+  player('the panel starts with them, and keeps its order while open', (t) async {
+    await press(t, PadButton.up);
+    await press(t, PadButton.up);
+    expect(painted['panel']!.first, 'Tim Meadows');
+    await press(t, PadButton.down);
+    mpv.at = 500;
+    await settle(t);
+    await press(t, PadButton.down);
+    expect((painted['panel']!.first, painted['panel']!.focus), ('Tim Meadows', 2));
+  }, play: noIntro, scan: scan);
+
+  test('seen before nearly seen', () {
+    final i = PlayerInfo.fromJson({..._info, 'on_screen': {
+      '1': {'seen': [[0, 5]], 'near': [[5, 9]]},
+      '2': {'seen': [[5, 9]]},
+    }});
+    expect(i.onScreenAt(6), [2, 1]);
+    expect(i.onScreenAt(9), isEmpty);
+    expect(PlayerInfo.fromJson(_info).onScreenAt(6), isEmpty);
+  });
 
   test('times', () {
     expect(uiTime(288), '4:48');

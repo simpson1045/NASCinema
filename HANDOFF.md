@@ -5,7 +5,7 @@
 Current version: **0.5.0+95 (b95)** on the NAS updater; ELKO runs **b94**. (The version was reset from 0.9.0 on
 2026-12-26; older entries below use the old numbers.)*
 
-## RESUME HERE (2026-12-28, 3:15 PM) - read this whole section first
+## RESUME HERE (2026-12-28, evening) - read this whole section first
 
 **Where things are**
 - ELKO runs **b94**. **b95** (subtitle timing) is on the NAS updater, NOT installed. The **PLAYER UI IS BUILT AND PUSHED** (main),
@@ -17,13 +17,22 @@ Current version: **0.5.0+95 (b95)** on the NAS updater; ELKO runs **b94**. (The 
 - **After every feature or break: commit, push, update this section, tell him it's ready to compact.** He types /compact.
 - This session is NASCinema only. PC Reps, NASRadio etc. have their own sessions.
 
-**NEXT: X-RAY TEST ("who's on screen now"), OFFLINE, ONE EPISODE** (his words: "UI now, and then we need to test that X-Ray
-feature offline later and see if it works")
-No ready-made data exists (Amazon's is private). Idea: sample a frame every couple of seconds, find faces, match them ONLY
-against that episode's TMDB photos, save time ranges. Try it on "The Big House (1)" alone (file 9167; its cast + photos come
-from player_info.episode_info) and show Matt how often it's right, before anything bigger. Not sure = show the normal row,
-never a wrong name. No whole-library runs until the 14 TB drive is in (sdd is slow), then one title at a time, overnight, with
-his OK. Weak spots: animation, makeup, dark scenes, old headshots. If it works: those people go first in the cast row.
+**"ON SCREEN NOW" IS BUILT (12/28 evening; Matt's go after the trial). NOT INSTALLED, server part NOT DEPLOYED.**
+- tools/onscreen/scan.py FILE_ID --server http://SERVER:8400 (on ALPINE; models in C:\Temp\nascinema-xray\models, ffmpeg
+  C:\ytdl\ffmpeg.exe): asks the server whose photos to use, reads the file once at 4x speed (Jurassic Park ~32 min, a B99
+  episode ~5), sends back only names and times.
+- Server: GET /api/player-info/FILE/photos, PUT .../on-screen, kept in data/onscreen/FILE.json (JP = 18 KB); player-info answers
+  with on_screen. `seen` = really recognized, `near` = a gap up to 6 s between two sightings (listed after the seen ones).
+- App: PlayerInfo.onScreenAt, PlayerUiState.cast (they lead the row and the panel). Looked up when the screen comes up, on a jump
+  and on pause; it holds still at cuts so it can be read. No scan = the usual row.
+- Seen working in the real app on ALPINE (paused shots of JP and B99). Dropped frames, 4K HDR film, 3 appearances a round with
+  other people every time: [0, 8, 0, 0, 0, 14] (film alone [2, 0, 0, 0, 0, 0]). ELKO not measured.
+- Results for the first two titles are ready: C:\Temp\nascinema-xray\onscreen1074.json and onscreen9167.json (that exact body).
+**TO INSTALL when Matt says "install it":** (1) plain deploy.sh (server restarts ~30 s), (2) PUT those two files to
+  /api/player-info/1074/on-screen and /9167/on-screen, (3) raise to +96, beta.ps1, deploy.sh --beta, ELKO recipe, screenshot,
+  (4) count dropped frames on ELKO. To SEE it: B99 S5E1, or Jurassic Park in the 35mm OPEN MATTE version (the only one scanned).
+**Rules he agreed to:** only titles he picks, one at a time; nothing library-wide until the 14 TB drive is in (UPS got it 12/28
+  in La Mirada), then overnight with his OK. Try one cartoon and one black-and-white film before promising anything there.
 
 **X-RAY TRIAL RESULTS (12/28, ALPINE, tools/xray-trial, data in C:\Temp\nascinema-xray)**
 - YuNet finds faces, ArcFace w600k_r50 (insightface buffalo_l) compares them with the episode's TMDB photos. CPU only.
@@ -42,7 +51,6 @@ his OK. Weak spots: animation, makeup, dark scenes, old headshots. If it works: 
 - Hidden-name check: 458 sure names hidden, all found again from other parts of the film, none wrong (the easy faces, though).
 - MATT CHECKED the 12 shakiest from the photos and the 20 shakiest learned ones on Jurassic Park: all right.
 - Times belong to ONE version of a film (the cuts differ). Not tried: animation, black and white, heavy makeup.
-- NEXT: build it into the player if he says go (the people on screen first in the cast row). He was sent a short plan 12/28.
 - The buffalo_l model is for non-commercial use: fine at home, check before it ships in a public release.
 
 **THE PLAYER UI, as built (12/28)**
