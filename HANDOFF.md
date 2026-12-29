@@ -29,9 +29,16 @@ his OK. Weak spots: animation, makeup, dark scenes, old headshots. If it works: 
 - YuNet finds faces, ArcFace w600k_r50 (insightface buffalo_l) compares them with the episode's TMDB photos. CPU only.
 - Whole S5E1, a frame every 2 s: 647 frames in 152 s. 1155 faces, 715 named, 440 not (most small or blurry). Cutoff 0.35.
   Of 693 big faces (200 px+) 97 stayed unnamed, the closest ones mostly side views. 23 of the 24 listed people named at least once.
-- Matt checked the 13 names in the first 12 frames: all right. The full run is NOT checked by him yet (weakest.png = the 12
-  lowest scores that got a name). Accuracy on anything else (movies, dark films, animation, old headshots) is unknown.
-- Idea, untested: keep a name up for some seconds after it was last seen, to cover side views and backs of heads.
+- S5E1: Matt checked the first 12 frames and the 12 lowest scores that got a name: all right.
+- Filling gaps (seen before AND after): 10 s is too long (Terry during the title card, Holt during a cutaway). Plan: 6 s, and
+  the people really seen go first. The 6 s fills haven't been looked at yet.
+- JURASSIC PARK (file 1074, 35mm Open Matte; read once off the server at 4x speed, 32 min, no copy; stills + face numbers kept in
+  C:\Temp\nascinema-xray\jp, so re-scoring takes seconds): 3800 frames, 3638 faces. One photo a person: 1231 named, 57% of
+  the big faces. ALL of TMDB's photos of each person: 1700 named, 71%, and never a different name than with one photo.
+  So use every photo. Leave "(voice)" roles out.
+- WEAK SPOT: Tim got 10 frames in the whole film, even clear close-ups missed: his three TMDB photos are recent ones of a grown man.
+  Idea, untested: use faces already named in the film itself as extra photos. Also missed: reflections, side views, very dark shots.
+- jp/weakest.png and jp/missed.png: waiting for Matt's check. Times belong to ONE version of a film (the cuts differ).
 - The buffalo_l model is for non-commercial use: fine at home, check before it ships in a public release.
 
 **THE PLAYER UI, as built (12/28)**
