@@ -13,8 +13,8 @@ Current version: **0.5.0+95 (b95)** on the NAS updater; ELKO runs **b94**. (The 
 - SERVER DEPLOYED (1cc7764), scans loaded for 1074 (Jurassic Park 35mm Open Matte) and 9167 (B99 S5E1).
 - MATT ON THE PLAYER SCREEN: "That looks AMAZING!!!!" First count on ELKO: 0 dropped frames in ~30 s of 1080p SDR with the screen used.
   Still to count: a 4K HDR movie. Cameo facts ("he's in Neighbors", Toga #1) stay as they are, his call.
-- SCANS (Matt's yes, 12/28 10:40 PM): S5E6 done (863 of 1314 faces, 18 people). The rest of season 5 is running on ALPINE, E7-E22 then
-  E2-E5, ~5.5 min each: C:/Temp/nascinema-xray/season.py, results in season.log; a file named STOP in that folder ends it.
+- SCANS: ALL 22 EPISODES OF B99 SEASON 5 ARE DONE and on the server (12/29 12:31 AM; the last 20 in 1 h 54 min, none failed). Only S5E1's
+  names were checked by Matt. C:/Temp/nascinema-xray/season.py does a season one episode at a time. Next titles: his pick.
 - **After every feature or break: commit, push, update this section, tell him it's ready to compact.** He types /compact.
 - This session is NASCinema only. PC Reps, NASRadio etc. have their own sessions.
 
