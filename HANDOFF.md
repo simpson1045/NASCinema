@@ -30,9 +30,9 @@ Current version: **0.5.0+95 (b95)** on the NAS updater; ELKO runs **b94**. (The 
 - OPEN 1, the drops: 4 of the 6 rounds had none, but 8 and 14 in the other two. Likely (NOT proven) the cast row being repainted as
   it comes up, because other people are on screen each time. Idea: keep each person as a painted piece, or paint the row when the
   people change (only a few times a minute). Measure before and after with tools/live-player-test/main_onscreen.dart.
-- OPEN 2, a FREEZE?: one of the four test-app runs started, played, and then never did its next step or wrote a line for 9 minutes
-  (app and mpv both still open; killed). The same run right after was fine. Cause unknown, could be the test script. Repeat it a
-  few times with a heartbeat file BEFORE installing.
+- The "freeze" was NOT REAL (closed 12/28, 5:35 PM): the app started 5:07:09 and Claude killed it around 5:07:39. Its first line comes
+  after ~40 s. The two "4 minute" waits had ended at once with an error (file not there yet). 10 more runs with a heartbeat
+  (tools/live-player-test/repeat.ps1): 10 of 10 clean, 31-36 s each. LESSON: check the clock before calling something stuck.
 - Results for the first two titles are ready: C:\Temp\nascinema-xray\onscreen1074.json and onscreen9167.json (that exact body).
 **TO INSTALL when Matt says "install it":** (1) plain deploy.sh (server restarts ~30 s), (2) PUT those two files to
   /api/player-info/1074/on-screen and /9167/on-screen, (3) raise to +96, beta.ps1, deploy.sh --beta, ELKO recipe, screenshot,

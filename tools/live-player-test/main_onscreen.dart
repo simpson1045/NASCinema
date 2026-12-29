@@ -16,7 +16,16 @@ const dir = r'C:\Temp\nascinema-xray\live';
 final what = Platform.environment['NC_CASE']!;
 final out = File('$dir\\$what.txt').openWrite();
 
+final beat = File('$dir/heartbeat.txt');
+var step = 'start';
+void at(String s) {
+  step = s;
+  File('$dir/steps.txt').writeAsStringSync('${DateTime.now()} $s\n', mode: FileMode.append, flush: true);
+}
+
 Future<void> main() async {
+  at('main $what');
+  Timer.periodic(const Duration(seconds: 1), (_) => beat.writeAsStringSync('${DateTime.now()} $step pos ${playerCurrentTime()}'));
   WidgetsFlutterBinding.ensureInitialized();
   // ignore: invalid_use_of_visible_for_testing_member
   SharedPreferences.setMockInitialValues({
@@ -47,10 +56,13 @@ Future<void> main() async {
   unawaited(drive(data['shots'] as List).catchError((Object e) async {
     out.writeln('ERROR $e');
   }).whenComplete(() async {
+    at('closing');
     out.writeln('done');
     await out.flush();
     await out.close();
+    at('flushed');
     removePlayerKeys();
+    at('keys removed');
     await Future<void>.delayed(const Duration(seconds: 2));
     Process.killPid(pid);
   }));
@@ -64,15 +76,20 @@ Future<void> drive(List shots) async {
   for (var i = 0; i < 40 && playerCurrentTime() < 1; i++) {
     await wait(.5);
   }
+  at('playing');
   await wait(10);
   for (final s in shots) {
+    at('seek $s');
     playerSetProp('pause', true);
     playerSeek(((s as List)[0] as num).toDouble());
     await wait(3);
     playerCommand(['screenshot-to-file', '$dir\\$what-${(s[1] as num).round()}.png', 'window']);
+    at('screenshot sent');
     await wait(2);
+    at('ask time-pos');
     out.writeln('shot ${s[1]} at ${await prop('time-pos')}');
   }
+  at('shots done');
   if (what != 'drops') return;
   for (var round = 1; round <= 6; round++) {
     for (final up in [false, true]) {
