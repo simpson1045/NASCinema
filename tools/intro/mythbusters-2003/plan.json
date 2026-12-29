@@ -1,0 +1,1586 @@
+[
+ {
+  "id": 5141,
+  "season": 2003,
+  "ep": "E01",
+  "name": "Jet Assisted Chevy",
+  "start": 19.25,
+  "end": 49.25,
+  "len": 30.0,
+  "kind": "old",
+  "now": null
+ },
+ {
+  "id": 5142,
+  "season": 2003,
+  "ep": "E02",
+  "name": "Biscuit Bazooka",
+  "start": 16.75,
+  "end": 46.75,
+  "len": 30.0,
+  "kind": "old",
+  "now": null
+ },
+ {
+  "id": 5143,
+  "season": 2003,
+  "ep": "E03",
+  "name": "Poppy-Seed Drug Test",
+  "start": 24.0,
+  "end": 54.0,
+  "len": 30.0,
+  "kind": "old",
+  "now": null
+ },
+ {
+  "id": 5144,
+  "season": 2003,
+  "ep": "E04",
+  "name": "Exploding Toilet",
+  "start": 45.75,
+  "end": 76.5,
+  "len": 30.75,
+  "kind": "old",
+  "now": null
+ },
+ {
+  "id": 5145,
+  "season": 2003,
+  "ep": "E05",
+  "name": "Cell Phone Destroys Gas Station",
+  "start": 43.25,
+  "end": 74.5,
+  "len": 31.25,
+  "kind": "old",
+  "now": null
+ },
+ {
+  "id": 5146,
+  "season": 2003,
+  "ep": "E06",
+  "name": "Barrel of Bricks",
+  "start": 49.25,
+  "end": 81.0,
+  "len": 31.75,
+  "kind": "old",
+  "now": null
+ },
+ {
+  "id": 5147,
+  "season": 2003,
+  "ep": "E07",
+  "name": "Penny Drop",
+  "start": 50.75,
+  "end": 81.75,
+  "len": 31.0,
+  "kind": "old",
+  "now": null
+ },
+ {
+  "id": 5148,
+  "season": 2003,
+  "ep": "E08",
+  "name": "Buried Alive",
+  "start": 43.5,
+  "end": 74.5,
+  "len": 31.0,
+  "kind": "old",
+  "now": null
+ },
+ {
+  "id": 5149,
+  "season": 2003,
+  "ep": "E09",
+  "name": "Lightning Strikes Tongue Piercing",
+  "start": 52.5,
+  "end": 83.25,
+  "len": 30.75,
+  "kind": "old",
+  "now": null
+ },
+ {
+  "id": 5150,
+  "season": 2003,
+  "ep": "E10",
+  "name": "Stinky Car, Raccoon Rocket",
+  "start": 50.25,
+  "end": 81.25,
+  "len": 31.0,
+  "kind": "old",
+  "now": null
+ },
+ {
+  "id": 5151,
+  "season": 2003,
+  "ep": "E11",
+  "name": "Alcatraz Escape",
+  "start": 44.75,
+  "end": 75.5,
+  "len": 30.75,
+  "kind": "old",
+  "now": null
+ },
+ {
+  "id": 5152,
+  "season": 2004,
+  "ep": "E01",
+  "name": "Explosive Decompression, Frog Giggin', Rear Axle",
+  "start": 43.5,
+  "end": 74.5,
+  "len": 31.0,
+  "kind": "old",
+  "now": [
+   48.16,
+   63.88
+  ]
+ },
+ {
+  "id": 5153,
+  "season": 2004,
+  "ep": "E02",
+  "name": "Chicken Gun",
+  "start": 45.75,
+  "end": 76.5,
+  "len": 30.75,
+  "kind": "old",
+  "now": [
+   44.94,
+   75.77
+  ]
+ },
+ {
+  "id": 5154,
+  "season": 2004,
+  "ep": "E03",
+  "name": "Sinking Titanic, Goldfish Memory, Trombone Explosion",
+  "start": 45.75,
+  "end": 76.5,
+  "len": 30.75,
+  "kind": "old",
+  "now": [
+   44.94,
+   75.77
+  ]
+ },
+ {
+  "id": 5155,
+  "season": 2004,
+  "ep": "E04",
+  "name": "Breakstep Bridge",
+  "start": 43.25,
+  "end": 74.0,
+  "len": 30.75,
+  "kind": "old",
+  "now": [
+   47.66,
+   64.13
+  ]
+ },
+ {
+  "id": 5156,
+  "season": 2004,
+  "ep": "E05",
+  "name": "Buried in Concrete",
+  "start": 43.5,
+  "end": 74.5,
+  "len": 31.0,
+  "kind": "old",
+  "now": [
+   47.66,
+   64.13
+  ]
+ },
+ {
+  "id": 5157,
+  "season": 2004,
+  "ep": "E08",
+  "name": "Myths Revisited",
+  "start": 48.5,
+  "end": 79.25,
+  "len": 30.75,
+  "kind": "old",
+  "now": [
+   47.17,
+   77.5
+  ]
+ },
+ {
+  "id": 5158,
+  "season": 2004,
+  "ep": "E10",
+  "name": "Scuba Diver, Car Capers",
+  "start": 47.0,
+  "end": 79.25,
+  "len": 32.25,
+  "kind": "old",
+  "now": [
+   49.52,
+   73.66
+  ]
+ },
+ {
+  "id": 5159,
+  "season": 2004,
+  "ep": "E11",
+  "name": "Ancient Death Ray",
+  "start": 41.75,
+  "end": 72.5,
+  "len": 30.75,
+  "kind": "old",
+  "now": [
+   44.2,
+   68.34
+  ]
+ },
+ {
+  "id": 5160,
+  "season": 2004,
+  "ep": "E12",
+  "name": "Elevator of Death, Levitation Machine",
+  "start": 48.5,
+  "end": 77.0,
+  "len": 28.5,
+  "kind": "old",
+  "now": [
+   51.62,
+   63.26
+  ]
+ },
+ {
+  "id": 5161,
+  "season": 2004,
+  "ep": "E13",
+  "name": "Beat the Radar Detector",
+  "start": 41.0,
+  "end": 73.25,
+  "len": 32.25,
+  "kind": "old",
+  "now": [
+   46.8,
+   69.95
+  ]
+ },
+ {
+  "id": 5162,
+  "season": 2004,
+  "ep": "E14",
+  "name": "Quicksand, Bathtub Electrocution, MRI Rays and Tattoos",
+  "start": 41.75,
+  "end": 74.0,
+  "len": 32.25,
+  "kind": "old",
+  "now": [
+   41.1,
+   74.4
+  ]
+ },
+ {
+  "id": 5163,
+  "season": 2004,
+  "ep": "E15",
+  "name": "Exploding Jawbreaker",
+  "start": 44.25,
+  "end": 72.5,
+  "len": 28.25,
+  "kind": "old",
+  "now": null
+ },
+ {
+  "id": 5164,
+  "season": 2004,
+  "ep": "E16",
+  "name": "Pingpong Rescue",
+  "start": 42.0,
+  "end": 74.25,
+  "len": 32.25,
+  "kind": "old",
+  "now": [
+   41.23,
+   73.78
+  ]
+ },
+ {
+  "id": 5165,
+  "season": 2004,
+  "ep": "E17",
+  "name": "Boom Lift Catapult",
+  "start": 50.5,
+  "end": 82.75,
+  "len": 32.25,
+  "kind": "old",
+  "now": [
+   49.89,
+   83.19
+  ]
+ },
+ {
+  "id": 5166,
+  "season": 2004,
+  "ep": "E18",
+  "name": "Exploding House",
+  "start": 46.75,
+  "end": 75.0,
+  "len": 28.25,
+  "kind": "old",
+  "now": [
+   46.55,
+   72.67
+  ]
+ },
+ {
+  "id": 5167,
+  "season": 2004,
+  "ep": "E19",
+  "name": "Ming Dynasty Astronaut",
+  "start": 46.25,
+  "end": 78.5,
+  "len": 32.25,
+  "kind": "old",
+  "now": [
+   45.56,
+   72.79
+  ]
+ },
+ {
+  "id": 5168,
+  "season": 2004,
+  "ep": "E20",
+  "name": "Christmas Special",
+  "start": 46.25,
+  "end": 74.5,
+  "len": 28.25,
+  "kind": "old",
+  "now": [
+   46.18,
+   72.3
+  ]
+ },
+ {
+  "id": 5169,
+  "season": 2005,
+  "ep": "E01",
+  "name": "Buster Special",
+  "start": 44.75,
+  "end": 72.75,
+  "len": 28.0,
+  "kind": "old",
+  "now": null
+ },
+ {
+  "id": 5170,
+  "season": 2005,
+  "ep": "E02",
+  "name": "Ultimate MythBusters",
+  "start": 50.25,
+  "end": 78.25,
+  "len": 28.0,
+  "kind": "old",
+  "now": [
+   49.52,
+   67.97
+  ]
+ },
+ {
+  "id": 5171,
+  "season": 2005,
+  "ep": "E03",
+  "name": "Brown Note",
+  "start": 47.25,
+  "end": 79.75,
+  "len": 32.5,
+  "kind": "old",
+  "now": [
+   47.29,
+   71.68
+  ]
+ },
+ {
+  "id": 5172,
+  "season": 2005,
+  "ep": "E04",
+  "name": "Salsa Escape",
+  "start": 48.0,
+  "end": 80.0,
+  "len": 32.0,
+  "kind": "old",
+  "now": [
+   47.66,
+   72.05
+  ]
+ },
+ {
+  "id": 5173,
+  "season": 2005,
+  "ep": "E05",
+  "name": "Exploding Port-a-Potty",
+  "start": 44.75,
+  "end": 77.0,
+  "len": 32.25,
+  "kind": "old",
+  "now": [
+   45.19,
+   68.21
+  ]
+ },
+ {
+  "id": 5174,
+  "season": 2005,
+  "ep": "E06",
+  "name": "Is Yawning Contagious",
+  "start": 44.75,
+  "end": 76.75,
+  "len": 32.0,
+  "kind": "old",
+  "now": [
+   44.82,
+   67.84
+  ]
+ },
+ {
+  "id": 5175,
+  "season": 2005,
+  "ep": "E07",
+  "name": "MythBusters Outtakes",
+  "start": 78.0,
+  "end": 103.5,
+  "len": 25.5,
+  "kind": "old",
+  "now": [
+   77.38,
+   95.82
+  ]
+ },
+ {
+  "id": 5176,
+  "season": 2005,
+  "ep": "E08",
+  "name": "Cooling a Six-Pack",
+  "start": 49.0,
+  "end": 78.5,
+  "len": 29.5,
+  "kind": "old",
+  "now": null
+ },
+ {
+  "id": 5177,
+  "season": 2005,
+  "ep": "E09",
+  "name": "Son of a Gun",
+  "start": 49.75,
+  "end": 79.5,
+  "len": 29.75,
+  "kind": "old",
+  "now": [
+   50.26,
+   62.52
+  ]
+ },
+ {
+  "id": 5178,
+  "season": 2005,
+  "ep": "E10",
+  "name": "Shop 'til You Drop",
+  "start": 49.25,
+  "end": 76.5,
+  "len": 27.25,
+  "kind": "old",
+  "now": [
+   50.51,
+   73.04
+  ]
+ },
+ {
+  "id": 5179,
+  "season": 2005,
+  "ep": "E11",
+  "name": "MythBusters Revealed",
+  "start": 43.5,
+  "end": 72.0,
+  "len": 28.5,
+  "kind": "old",
+  "now": [
+   43.08,
+   66.36
+  ]
+ },
+ {
+  "id": 5180,
+  "season": 2005,
+  "ep": "E12",
+  "name": "Hollywood On Trial",
+  "start": 41.5,
+  "end": 67.0,
+  "len": 25.5,
+  "kind": "old",
+  "now": null
+ },
+ {
+  "id": 5181,
+  "season": 2005,
+  "ep": "E13",
+  "name": "Breaking Glass",
+  "start": 57.5,
+  "end": 87.25,
+  "len": 29.75,
+  "kind": "old",
+  "now": [
+   57.2,
+   83.81
+  ]
+ },
+ {
+  "id": 5182,
+  "season": 2005,
+  "ep": "E14",
+  "name": "Jet Pack",
+  "start": 37.25,
+  "end": 69.5,
+  "len": 32.25,
+  "kind": "old",
+  "now": [
+   37.39,
+   55.09
+  ]
+ },
+ {
+  "id": 5183,
+  "season": 2005,
+  "ep": "E15",
+  "name": "Killer Brace Position",
+  "start": 41.0,
+  "end": 68.5,
+  "len": 27.5,
+  "kind": "old",
+  "now": [
+   40.48,
+   67.1
+  ]
+ },
+ {
+  "id": 5184,
+  "season": 2005,
+  "ep": "E16",
+  "name": "Bullet Proof Water",
+  "start": 59.0,
+  "end": 88.5,
+  "len": 29.5,
+  "kind": "old",
+  "now": [
+   59.18,
+   82.45
+  ]
+ },
+ {
+  "id": 5185,
+  "season": 2005,
+  "ep": "E18",
+  "name": "Border Slingshot",
+  "start": 46.0,
+  "end": 77.75,
+  "len": 31.75,
+  "kind": "old",
+  "now": [
+   45.81,
+   69.08
+  ]
+ },
+ {
+  "id": 5186,
+  "season": 2005,
+  "ep": "E19",
+  "name": "Killer Tissue Box",
+  "start": 36.25,
+  "end": 66.0,
+  "len": 29.75,
+  "kind": "old",
+  "now": [
+   36.03,
+   64.62
+  ]
+ },
+ {
+  "id": 5187,
+  "season": 2005,
+  "ep": "E20",
+  "name": "Escape Slide Parachute",
+  "start": 46.75,
+  "end": 74.25,
+  "len": 27.5,
+  "kind": "old",
+  "now": [
+   46.55,
+   68.59
+  ]
+ },
+ {
+  "id": 5188,
+  "season": 2005,
+  "ep": "E21",
+  "name": "MythBusters Revisited",
+  "start": 56.0,
+  "end": 85.5,
+  "len": 29.5,
+  "kind": "old",
+  "now": [
+   55.83,
+   77.87
+  ]
+ },
+ {
+  "id": 5189,
+  "season": 2005,
+  "ep": "E22",
+  "name": "Chinese Invasion Alarm",
+  "start": 41.5,
+  "end": 71.25,
+  "len": 29.75,
+  "kind": "old",
+  "now": [
+   41.23,
+   69.82
+  ]
+ },
+ {
+  "id": 5190,
+  "season": 2005,
+  "ep": "E23",
+  "name": "Confederate Rocket",
+  "start": 48.0,
+  "end": 77.75,
+  "len": 29.75,
+  "kind": "old",
+  "now": null
+ },
+ {
+  "id": 5191,
+  "season": 2005,
+  "ep": "E24",
+  "name": "Vodka Myths",
+  "start": 46.25,
+  "end": 75.75,
+  "len": 29.5,
+  "kind": "old",
+  "now": null
+ },
+ {
+  "id": 5192,
+  "season": 2005,
+  "ep": "E25",
+  "name": "Steel Toe Amputation",
+  "start": 34.75,
+  "end": 72.0,
+  "len": 37.25,
+  "kind": "old",
+  "now": null
+ },
+ {
+  "id": 5193,
+  "season": 2005,
+  "ep": "E26",
+  "name": "Seasickness - Kill or Cure",
+  "start": 52.25,
+  "end": 88.5,
+  "len": 36.25,
+  "kind": "old",
+  "now": null
+ },
+ {
+  "id": 5194,
+  "season": 2006,
+  "ep": "E01",
+  "name": "Paper Crossbow",
+  "start": 50.75,
+  "end": 87.25,
+  "len": 36.5,
+  "kind": "old",
+  "now": null
+ },
+ {
+  "id": 5195,
+  "season": 2006,
+  "ep": "E02",
+  "name": "Shredded Plane",
+  "start": 36.75,
+  "end": 73.75,
+  "len": 37.0,
+  "kind": "old",
+  "now": null
+ },
+ {
+  "id": 5196,
+  "season": 2006,
+  "ep": "E03",
+  "name": "Archimedes Death Ray Revisited",
+  "start": 53.0,
+  "end": 92.75,
+  "len": 39.75,
+  "kind": "old",
+  "now": [
+   52.86,
+   91.36
+  ]
+ },
+ {
+  "id": 5197,
+  "season": 2006,
+  "ep": "E04",
+  "name": "Helium Football",
+  "start": 46.5,
+  "end": 85.5,
+  "len": 39.0,
+  "kind": "old",
+  "now": [
+   48.9,
+   67.22
+  ]
+ },
+ {
+  "id": 5198,
+  "season": 2006,
+  "ep": "E05",
+  "name": "Franklin's Kite",
+  "start": 49.25,
+  "end": 86.0,
+  "len": 36.75,
+  "kind": "old",
+  "now": [
+   70.19,
+   84.8
+  ]
+ },
+ {
+  "id": 5199,
+  "season": 2006,
+  "ep": "E06",
+  "name": "Cell Phones on Planes",
+  "start": 51.5,
+  "end": 91.0,
+  "len": 39.5,
+  "kind": "old",
+  "now": [
+   55.71,
+   75.02
+  ]
+ },
+ {
+  "id": 5200,
+  "season": 2006,
+  "ep": "E07",
+  "name": "Bullets Fired Up",
+  "start": 41.5,
+  "end": 80.5,
+  "len": 39.0,
+  "kind": "old",
+  "now": null
+ },
+ {
+  "id": 5201,
+  "season": 2006,
+  "ep": "E08",
+  "name": "Myths Reopened",
+  "start": 50.0,
+  "end": 87.75,
+  "len": 37.75,
+  "kind": "old",
+  "now": [
+   52.12,
+   81.83
+  ]
+ },
+ {
+  "id": 5202,
+  "season": 2006,
+  "ep": "E09",
+  "name": "Mind Control",
+  "start": 40.25,
+  "end": 79.25,
+  "len": 39.0,
+  "kind": "old",
+  "now": [
+   45.31,
+   71.31
+  ]
+ },
+ {
+  "id": 5203,
+  "season": 2006,
+  "ep": "E10",
+  "name": "Exploding Pants",
+  "start": 52.5,
+  "end": 90.25,
+  "len": 37.75,
+  "kind": "old",
+  "now": [
+   54.47,
+   84.18
+  ]
+ },
+ {
+  "id": 5204,
+  "season": 2006,
+  "ep": "E11",
+  "name": "Crimes and Myth-demeanors",
+  "start": 52.75,
+  "end": 91.25,
+  "len": 38.5,
+  "kind": "old",
+  "now": [
+   57.57,
+   83.57
+  ]
+ },
+ {
+  "id": 5205,
+  "season": 2006,
+  "ep": "E12",
+  "name": "Steam Cannon",
+  "start": 48.25,
+  "end": 87.75,
+  "len": 39.5,
+  "kind": "old",
+  "now": [
+   52.24,
+   71.56
+  ]
+ },
+ {
+  "id": 5206,
+  "season": 2006,
+  "ep": "E13",
+  "name": "Killer Whirlpool",
+  "start": 49.0,
+  "end": 88.75,
+  "len": 39.75,
+  "kind": "old",
+  "now": [
+   48.9,
+   84.31
+  ]
+ },
+ {
+  "id": 5207,
+  "season": 2006,
+  "ep": "E14",
+  "name": "Diet Coke and Mentos",
+  "start": 65.0,
+  "end": 104.0,
+  "len": 39.0,
+  "kind": "old",
+  "now": [
+   75.15,
+   91.86
+  ]
+ },
+ {
+  "id": 5208,
+  "season": 2006,
+  "ep": "E15",
+  "name": "Shattering Subwoofer",
+  "start": 49.5,
+  "end": 89.0,
+  "len": 39.5,
+  "kind": "old",
+  "now": [
+   53.11,
+   82.08
+  ]
+ },
+ {
+  "id": 5209,
+  "season": 2006,
+  "ep": "E16",
+  "name": "Crimes and Myth-demeanors 2",
+  "start": 56.25,
+  "end": 94.5,
+  "len": 38.25,
+  "kind": "old",
+  "now": [
+   60.04,
+   72.92
+  ]
+ },
+ {
+  "id": 5210,
+  "season": 2006,
+  "ep": "E17",
+  "name": "Earthquake Machine",
+  "start": 45.0,
+  "end": 84.0,
+  "len": 39.0,
+  "kind": "old",
+  "now": [
+   43.95,
+   76.88
+  ]
+ },
+ {
+  "id": 5211,
+  "season": 2006,
+  "ep": "E18",
+  "name": "Deadly Straw",
+  "start": 49.0,
+  "end": 87.5,
+  "len": 38.5,
+  "kind": "old",
+  "now": [
+   48.41,
+   86.91
+  ]
+ },
+ {
+  "id": 5212,
+  "season": 2006,
+  "ep": "E20",
+  "name": "Killer Cable Snaps",
+  "start": 54.5,
+  "end": 93.5,
+  "len": 39.0,
+  "kind": "old",
+  "now": null
+ },
+ {
+  "id": 5213,
+  "season": 2006,
+  "ep": "E21",
+  "name": "Air Cylinder Rocket",
+  "start": 63.5,
+  "end": 103.0,
+  "len": 39.5,
+  "kind": "old",
+  "now": [
+   63.26,
+   98.67
+  ]
+ },
+ {
+  "id": 5214,
+  "season": 2006,
+  "ep": "E22",
+  "name": "More Myths Revisited",
+  "start": 65.0,
+  "end": 104.0,
+  "len": 39.0,
+  "kind": "old",
+  "now": [
+   64.13,
+   102.63
+  ]
+ },
+ {
+  "id": 5215,
+  "season": 2006,
+  "ep": "E23",
+  "name": "Exploding Lighter",
+  "start": 62.25,
+  "end": 101.25,
+  "len": 39.0,
+  "kind": "old",
+  "now": [
+   75.39,
+   89.63
+  ]
+ },
+ {
+  "id": 5216,
+  "season": 2006,
+  "ep": "E24",
+  "name": "Concrete Glider",
+  "start": 41.0,
+  "end": 80.0,
+  "len": 39.0,
+  "kind": "old",
+  "now": [
+   39.86,
+   72.79
+  ]
+ },
+ {
+  "id": 5217,
+  "season": 2006,
+  "ep": "E25",
+  "name": "Firearms Folklore",
+  "start": 63.25,
+  "end": 102.0,
+  "len": 38.75,
+  "kind": "old",
+  "now": [
+   62.15,
+   100.65
+  ]
+ },
+ {
+  "id": 5218,
+  "season": 2006,
+  "ep": "E26",
+  "name": "Anti-Gravity Device",
+  "start": 57.5,
+  "end": 96.5,
+  "len": 39.0,
+  "kind": "old",
+  "now": [
+   67.84,
+   84.56
+  ]
+ },
+ {
+  "id": 5219,
+  "season": 2006,
+  "ep": "E27",
+  "name": "Holiday Special",
+  "start": 62.0,
+  "end": 104.25,
+  "len": 42.25,
+  "kind": "new",
+  "now": null
+ },
+ {
+  "id": 5220,
+  "season": 2006,
+  "ep": "E28",
+  "name": "22,000 Foot Fall",
+  "start": 53.25,
+  "end": 92.5,
+  "len": 39.25,
+  "kind": "old",
+  "now": [
+   63.39,
+   73.91
+  ]
+ },
+ {
+  "id": 5221,
+  "season": 2007,
+  "ep": "E01",
+  "name": "Hindenburg Mystery",
+  "start": 44.25,
+  "end": 85.0,
+  "len": 40.75,
+  "kind": "new",
+  "now": null
+ },
+ {
+  "id": 5222,
+  "season": 2007,
+  "ep": "E02",
+  "name": "Pirate Special",
+  "start": 75.25,
+  "end": 115.75,
+  "len": 40.5,
+  "kind": "new",
+  "now": [
+   94.83,
+   103.25
+  ]
+ },
+ {
+  "id": 5223,
+  "season": 2007,
+  "ep": "E03",
+  "name": "Underwater Car Escape",
+  "start": 59.25,
+  "end": 103.25,
+  "len": 44.0,
+  "kind": "new",
+  "now": [
+   79.11,
+   89.38
+  ]
+ },
+ {
+  "id": 5224,
+  "season": 2007,
+  "ep": "E04",
+  "name": "Speed Cameras",
+  "start": 55.0,
+  "end": 95.25,
+  "len": 40.25,
+  "kind": "new",
+  "now": [
+   74.4,
+   82.82
+  ]
+ },
+ {
+  "id": 5225,
+  "season": 2007,
+  "ep": "E05",
+  "name": "Dog Myths",
+  "start": 52.25,
+  "end": 93.0,
+  "len": 40.75,
+  "kind": "new",
+  "now": [
+   70.07,
+   81.96
+  ]
+ },
+ {
+  "id": 5226,
+  "season": 2007,
+  "ep": "E06",
+  "name": "More Myths Reopened",
+  "start": 46.25,
+  "end": 88.25,
+  "len": 42.0,
+  "kind": "new",
+  "now": [
+   50.76,
+   68.59
+  ]
+ },
+ {
+  "id": 5227,
+  "season": 2007,
+  "ep": "E07",
+  "name": "Voice Flame Extinguisher",
+  "start": 64.25,
+  "end": 104.75,
+  "len": 40.5,
+  "kind": "new",
+  "now": [
+   65.74,
+   81.09
+  ]
+ },
+ {
+  "id": 5228,
+  "season": 2007,
+  "ep": "E08",
+  "name": "Birds in a Truck",
+  "start": 53.25,
+  "end": 94.0,
+  "len": 40.75,
+  "kind": "new",
+  "now": [
+   57.57,
+   73.17
+  ]
+ },
+ {
+  "id": 5229,
+  "season": 2007,
+  "ep": "E09",
+  "name": "Walking On Water",
+  "start": 49.5,
+  "end": 91.5,
+  "len": 42.0,
+  "kind": "new",
+  "now": [
+   54.22,
+   72.05
+  ]
+ },
+ {
+  "id": 5230,
+  "season": 2007,
+  "ep": "E10",
+  "name": "Western Myths",
+  "start": 62.25,
+  "end": 102.75,
+  "len": 40.5,
+  "kind": "new",
+  "now": [
+   63.76,
+   79.11
+  ]
+ },
+ {
+  "id": 5231,
+  "season": 2007,
+  "ep": "E11",
+  "name": "Big Rig Myths",
+  "start": 63.0,
+  "end": 103.75,
+  "len": 40.75,
+  "kind": "new",
+  "now": [
+   63.14,
+   95.82
+  ]
+ },
+ {
+  "id": 5232,
+  "season": 2007,
+  "ep": "E12",
+  "name": "Grenades and Guts",
+  "start": 69.25,
+  "end": 110.0,
+  "len": 40.75,
+  "kind": "new",
+  "now": [
+   73.66,
+   89.26
+  ]
+ },
+ {
+  "id": 5233,
+  "season": 2007,
+  "ep": "E13",
+  "name": "Snow Special",
+  "start": 60.75,
+  "end": 102.75,
+  "len": 42.0,
+  "kind": "new",
+  "now": [
+   65.24,
+   78.49
+  ]
+ },
+ {
+  "id": 5234,
+  "season": 2007,
+  "ep": "E14",
+  "name": "Baseball Myths",
+  "start": 74.75,
+  "end": 115.5,
+  "len": 40.75,
+  "kind": "?",
+  "now": [
+   74.9,
+   107.58
+  ]
+ },
+ {
+  "id": 5235,
+  "season": 2007,
+  "ep": "E15",
+  "name": "Viewer Special",
+  "start": 70.75,
+  "end": 112.75,
+  "len": 42.0,
+  "kind": "new",
+  "now": null
+ },
+ {
+  "id": 5236,
+  "season": 2007,
+  "ep": "E16",
+  "name": "Red Flag to a Bull",
+  "start": 51.5,
+  "end": 92.25,
+  "len": 40.75,
+  "kind": "new",
+  "now": null
+ },
+ {
+  "id": 5237,
+  "season": 2007,
+  "ep": "E17",
+  "name": "Superhero Hour",
+  "start": 60.25,
+  "end": 101.25,
+  "len": 41.0,
+  "kind": "?",
+  "now": null
+ },
+ {
+  "id": 5238,
+  "season": 2007,
+  "ep": "E18",
+  "name": "Myth Evolution!",
+  "start": 63.75,
+  "end": 104.5,
+  "len": 40.75,
+  "kind": "new",
+  "now": [
+   64.38,
+   79.6
+  ]
+ },
+ {
+  "id": 5239,
+  "season": 2007,
+  "ep": "E19",
+  "name": "Trail Blazers",
+  "start": 53.5,
+  "end": 95.75,
+  "len": 42.25,
+  "kind": "new",
+  "now": null
+ },
+ {
+  "id": 5240,
+  "season": 2007,
+  "ep": "E20",
+  "name": "Exploding Water Heater",
+  "start": 63.0,
+  "end": 105.5,
+  "len": 42.5,
+  "kind": "new",
+  "now": [
+   83.19,
+   96.19
+  ]
+ },
+ {
+  "id": 5241,
+  "season": 2007,
+  "ep": "E22",
+  "name": "Shooting Fish in a Barrel",
+  "start": 54.75,
+  "end": 95.5,
+  "len": 40.75,
+  "kind": "new",
+  "now": [
+   59.92,
+   82.82
+  ]
+ },
+ {
+  "id": 5242,
+  "season": 2007,
+  "ep": "E23",
+  "name": "Pirates 2",
+  "start": 69.25,
+  "end": 110.0,
+  "len": 40.75,
+  "kind": "new",
+  "now": [
+   73.66,
+   89.26
+  ]
+ },
+ {
+  "id": 5243,
+  "season": 2007,
+  "ep": "E24",
+  "name": "Confederate Steam Gun",
+  "start": 48.25,
+  "end": 93.0,
+  "len": 44.75,
+  "kind": "new",
+  "now": [
+   69.2,
+   82.2
+  ]
+ },
+ {
+  "id": 5244,
+  "season": 2007,
+  "ep": "E25",
+  "name": "Air Plane Hour",
+  "start": 80.25,
+  "end": 124.5,
+  "len": 44.25,
+  "kind": "new",
+  "now": [
+   85.92,
+   108.82
+  ]
+ },
+ {
+  "id": 5245,
+  "season": 2008,
+  "ep": "E01",
+  "name": "James Bond Special Part 1",
+  "start": 62.5,
+  "end": 106.75,
+  "len": 44.25,
+  "kind": "new",
+  "now": null
+ },
+ {
+  "id": 5246,
+  "season": 2008,
+  "ep": "E02",
+  "name": "Lead Balloon",
+  "start": 48.75,
+  "end": 93.0,
+  "len": 44.25,
+  "kind": "new",
+  "now": null
+ },
+ {
+  "id": 5247,
+  "season": 2008,
+  "ep": "E03",
+  "name": "Airplane on a Conveyor Belt",
+  "start": 67.5,
+  "end": 110.0,
+  "len": 42.5,
+  "kind": "new",
+  "now": null
+ },
+ {
+  "id": 5248,
+  "season": 2008,
+  "ep": "E04",
+  "name": "James Bond Special Part 2",
+  "start": 90.25,
+  "end": 132.25,
+  "len": 42.0,
+  "kind": "new",
+  "now": null
+ },
+ {
+  "id": 5249,
+  "season": 2008,
+  "ep": "E05",
+  "name": "Viewers Special 2",
+  "start": 76.75,
+  "end": 120.75,
+  "len": 44.0,
+  "kind": "new",
+  "now": null
+ },
+ {
+  "id": 5250,
+  "season": 2008,
+  "ep": "E06",
+  "name": "MacGyver Myths",
+  "start": 86.0,
+  "end": 130.25,
+  "len": 44.25,
+  "kind": "new",
+  "now": null
+ },
+ {
+  "id": 5251,
+  "season": 2008,
+  "ep": "E07",
+  "name": "Alaska Special",
+  "start": 54.0,
+  "end": 98.25,
+  "len": 44.25,
+  "kind": "new",
+  "now": null
+ },
+ {
+  "id": 5252,
+  "season": 2008,
+  "ep": "E09",
+  "name": "Exploding Steak",
+  "start": 50.5,
+  "end": 93.5,
+  "len": 43.0,
+  "kind": "new",
+  "now": null
+ },
+ {
+  "id": 5253,
+  "season": 2008,
+  "ep": "E10",
+  "name": "NASA Moon Landing",
+  "start": 52.5,
+  "end": 95.5,
+  "len": 43.0,
+  "kind": "?",
+  "now": null
+ },
+ {
+  "id": 5254,
+  "season": 2008,
+  "ep": "E11",
+  "name": "Viral Hour",
+  "start": 38.75,
+  "end": 82.75,
+  "len": 44.0,
+  "kind": "new",
+  "now": [
+   58.56,
+   70.94
+  ]
+ },
+ {
+  "id": 5255,
+  "season": 2008,
+  "ep": "E12",
+  "name": "Phone Book Friction",
+  "start": 42.5,
+  "end": 87.0,
+  "len": 44.5,
+  "kind": "new",
+  "now": null
+ },
+ {
+  "id": 5256,
+  "season": 2008,
+  "ep": "E13",
+  "name": "Water Stun Gun",
+  "start": 45.25,
+  "end": 90.75,
+  "len": 45.5,
+  "kind": "new",
+  "now": null
+ },
+ {
+  "id": 5257,
+  "season": 2008,
+  "ep": "E14",
+  "name": "Blind Driving",
+  "start": 55.5,
+  "end": 99.75,
+  "len": 44.25,
+  "kind": "new",
+  "now": null
+ },
+ {
+  "id": 5258,
+  "season": 2008,
+  "ep": "E15",
+  "name": "Ninjas 2",
+  "start": 40.75,
+  "end": 85.0,
+  "len": 44.25,
+  "kind": "new",
+  "now": null
+ },
+ {
+  "id": 5259,
+  "season": 2008,
+  "ep": "E16",
+  "name": "Alcohol Myths",
+  "start": 43.25,
+  "end": 87.5,
+  "len": 44.25,
+  "kind": "new",
+  "now": [
+   63.26,
+   75.64
+  ]
+ },
+ {
+  "id": 5260,
+  "season": 2008,
+  "ep": "E17",
+  "name": "Motorcycle Flip",
+  "start": 48.0,
+  "end": 91.0,
+  "len": 43.0,
+  "kind": "new",
+  "now": null
+ },
+ {
+  "id": 5261,
+  "season": 2008,
+  "ep": "E18",
+  "name": "Coffin Punch",
+  "start": 49.25,
+  "end": 93.5,
+  "len": 44.25,
+  "kind": "new",
+  "now": null
+ },
+ {
+  "id": 5262,
+  "season": 2008,
+  "ep": "E19",
+  "name": "End With A Bang",
+  "start": 37.0,
+  "end": 80.75,
+  "len": 43.75,
+  "kind": "new",
+  "now": null
+ },
+ {
+  "id": 5263,
+  "season": 2008,
+  "ep": "E20",
+  "name": "Viewer Special Threequel",
+  "start": 57.5,
+  "end": 101.5,
+  "len": 44.0,
+  "kind": "new",
+  "now": null
+ }
+]

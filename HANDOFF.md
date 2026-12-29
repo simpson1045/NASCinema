@@ -18,7 +18,10 @@ Current version: **0.5.0+95 (b95)** on the NAS updater; ELKO runs **b94**. (The 
 - **MYTHBUSTERS SKIP INTRO 2010-2014: LIVE (12/29, Matt: "Sure").** All 91 episodes, specials included, /api/play gives the right times for
   91 of 91; not tried on the TV yet. Theme = brown Adam + Jamie title shot to the MYTHBUSTERS card's last picture (~38 s). Plan +
   scripts: tools/intro/mythbusters-2010/. The 17 old files are in data/intros/backup-20261229-mb2010. S2012E13 isn't in the library.
-  2003-2008 still use the old way (or nothing): the title shot trick may work there too, not looked at.
+- **MYTHBUSTERS 2003-2008: MEASURED, WAITING ON MATT'S OK (12/29).** 123 of 123 episodes, starts and ends looked at one by one. Old theme
+  (2003-06): Adam + Jamie on black (or its first shared clip) to the tan-shirt logo card, ~30 s, ~39 s in 2006; 2003 E1-E3 their own
+  first opening; 2007-08 like the later years, 40-45 s. Plan: tools/intro/mythbusters-2003/plan.json. On his yes: back up the 77
+  existing files to data/intros/backup-20261229-mb2003, write {start, end, method: "title_shot", made}, leave *.start.json alone.
 - 8 TB RESCUE of the SSD movies is running on the NAS (12/29 12:36 PM, about a day; memory ssd-pool-replacement-checklist). Idea for after:
   mount /mnt/ssdrescue/movies in NASCinema so those movies are back (ask Matt).
 - WAITING FOR HIS PICKS: one cartoon and one black-and-white movie to try "On screen now" on.
