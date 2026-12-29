@@ -9,8 +9,7 @@ Current version: **0.5.0+95 (b95)** on the NAS updater; ELKO runs **b94**. (The 
 
 **Where things are**
 - **b96 IS LIVE ON ELKO (12/28 10:27 PM, Matt: "Swap it now!")**: player screen + "On screen now" + subtitle timing. 96/96 hashes,
-  episode back at its spot, picture seen. Roll back with C:NASCinema
-enderer-b94-backup. Also on the NAS updater.
+  episode back at its spot, picture seen. Roll back with C:/NASCinema/renderer-b94-backup. Also on the NAS updater.
 - SERVER DEPLOYED (1cc7764), scans loaded for 1074 (Jurassic Park 35mm Open Matte) and 9167 (B99 S5E1).
 - NEXT: his impressions of the player screen on the TV; count dropped frames on ELKO while he uses it (frame-drop-count over the
   pipe); offered: scan the episode he's on (S5E6, file 9266, ~5 min).
