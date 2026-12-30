@@ -93,6 +93,7 @@ class PlayerUi {
   int _second = -1;
   String _minute = '';
   bool _peopleAsked = false;
+  double _chaptersOf = -1; // the length of the film they were asked for
   int _title = 0; // bumps with each title, so late answers don't land on the next
 
   // ── what's playing ───────────────────────────────────────────────────────
@@ -101,6 +102,7 @@ class PlayerUi {
   void setInfo(PlayerInfo info) {
     final title = ++_title;
     _peopleAsked = false;
+    _chaptersOf = -1;
     state
       ..info = info
       ..people = null
@@ -150,6 +152,21 @@ class PlayerUi {
       state.people = p;
       _refresh(const ['panel']);
     }));
+  }
+
+  /// The film's own chapters, once mpv has it open.
+  Future<void> _loadChapters() async {
+    final of = _chaptersOf = state.duration;
+    final list = of > 0 ? await getProp('chapter-list') : null;
+    if (_disposed || of != _chaptersOf) return;
+    final now = [
+      if (list is List)
+        for (final c in list)
+          if (c is Map && c['time'] is num) (c['time'] as num).toDouble()
+    ]..sort();
+    if (listEquals(now, state.chapters)) return;
+    state.chapters = now;
+    _refresh(const ['bar', 'hints']);
   }
 
   Future<void> _loadGlyphs() async {
@@ -273,6 +290,7 @@ class PlayerUi {
       ..versions = versions
       ..now = DateTime.now();
     if (!seeking) state.position = position;
+    if (duration != _chaptersOf) unawaited(_loadChapters());
     if (buttons) _refresh(const ['hints', 'panelHints']);
     final minute = '${uiClock(state.now)} ${uiEndsAt(state)}';
     if (minute != _minute) {

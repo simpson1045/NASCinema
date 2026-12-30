@@ -27,6 +27,7 @@ class PlayerUiState {
   bool paused = false;
   bool skipIntro = false; // A skips the intro right now
   bool versions = false; // Down has something to open
+  List<double> chapters = const []; // where each one starts; empty = none to skip between
   DateTime now = DateTime.now();
   int tab = 0;
   final focus = [0, 0, 0]; // per tab
@@ -235,14 +236,35 @@ void _bar(Canvas c, PlayerUiState s) {
   total.paint(c, Offset(1760 - total.width, 21 - total.height / 2));
   final bar = Rect.fromLTRB(side + 26, 16, 1760 - side - 26, 26);
   const round = Radius.circular(5);
-  c.drawRRect(RRect.fromRectAndRadius(bar, round), Paint()..color = _light.withValues(alpha: .25));
   final part = s.duration > 0 ? (s.position / s.duration).clamp(0.0, 1.0) : 0.0;
-  if (part > 0) {
-    c.drawRRect(
-        RRect.fromRectAndRadius(
-            Rect.fromLTWH(bar.left, bar.top, math.max(10, bar.width * part), bar.height), round),
-        Paint()..color = _amber);
+  final end = part > 0 ? bar.left + math.max(10, bar.width * part) : bar.left;
+  // One stretch per chapter, with a gap where LB/RB lands.
+  final cuts = [for (final x in uiChapterMarks(s, bar.width)) bar.left + x, bar.right];
+  var left = bar.left;
+  for (final cut in cuts) {
+    final stretch = RRect.fromRectAndRadius(
+        Rect.fromLTRB(left, bar.top, cut == bar.right ? cut : cut - 3, bar.bottom), round);
+    c.drawRRect(stretch, Paint()..color = _light.withValues(alpha: .25));
+    if (end > left) {
+      c.save();
+      c.clipRect(Rect.fromLTRB(left, bar.top, end, bar.bottom));
+      c.drawRRect(stretch, Paint()..color = _amber);
+      c.restore();
+    }
+    left = cut + 3;
   }
+}
+
+/// Where the chapters begin along a bar [width] wide. Not the first one, and
+/// none so close to an end or the one before that the piece couldn't be seen.
+List<double> uiChapterMarks(PlayerUiState s, double width) {
+  final out = <double>[];
+  if (s.duration <= 0) return out;
+  for (final at in s.chapters) {
+    final x = at / s.duration * width;
+    if (x - (out.isEmpty ? 0 : out.last) >= 16 && x <= width - 16) out.add(x);
+  }
+  return out;
 }
 
 void _buttons(Canvas c, PlayerUiState s, List<(List<PadGlyph>, String)> items) {
@@ -263,6 +285,7 @@ void _hints(Canvas c, PlayerUiState s) => _buttons(c, s, [
       ([PadGlyph.a], s.skipIntro ? 'Skip Intro' : (s.paused ? 'Play' : 'Pause')),
       ([PadGlyph.dpadUp], "Who's in this + facts"),
       if (s.versions) ([PadGlyph.dpadDown], 'Versions'),
+      if (s.chapters.length > 1) ([PadGlyph.lb, PadGlyph.rb], 'Chapters'),
       ([PadGlyph.x], 'Audio'),
       ([PadGlyph.y], 'Subtitles'),
       ([PadGlyph.b], 'Back'),

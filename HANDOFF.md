@@ -28,6 +28,10 @@ Current version: **0.5.0+95 (b95)** on the NAS updater; ELKO runs **b94**. (The 
   The navy shading STAYS. Next titles: his pick.
 - 12/29 Claude's `git add backend` put 11 old leftover files on public GitHub for ~2 min (LAN addresses, no secrets); removed, now in
   .git/info/exclude. Always add files BY NAME.
+- **CHAPTERS ON THE NEW TIMELINE (12/30, Matt noticed they were gone): DONE IN CODE, NOT BUILT OR INSTALLED.** The bar is one stretch per chapter (gap
+  where LB/RB lands), and "LB RB Chapters" is in the button row when a title has 2+. Read once from mpv's chapter-list when the length changes
+  (PlayerUi._loadChapters). 70 app tests pass, picture looked at; not run against the real mpv yet. Goes in b97: raise pubspec, beta.ps1,
+  deploy.sh --beta, ELKO recipe (renderer-b96-backup), on his go.
 - 8 TB RESCUE of the SSD movies is running on the NAS (12/29 12:36 PM, about a day; memory ssd-pool-replacement-checklist). Idea for after:
   mount /mnt/ssdrescue/movies in NASCinema so those movies are back (ask Matt).
 - WAITING FOR HIS PICKS: one cartoon and one black-and-white movie to try "On screen now" on.

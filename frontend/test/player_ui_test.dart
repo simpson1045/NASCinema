@@ -28,6 +28,8 @@ class FakeMpv implements MpvController {
   final log = <String>[];
   String? menu;
   double at = 100;
+  double length = 1300;
+  List<Map<String, Object>> chapters = const [];
   String subPos = '100';
 
   @override
@@ -39,7 +41,7 @@ class FakeMpv implements MpvController {
   @override
   double get position => at;
   @override
-  double get duration => 1300;
+  double get duration => length;
   @override
   bool get eofReached => false;
   @override
@@ -56,6 +58,7 @@ class FakeMpv implements MpvController {
         'osd-width' => 3840,
         'osd-height' => 2160,
         'track-list' => <dynamic>[],
+        'chapter-list' => chapters,
         _ => null,
       };
 
@@ -142,7 +145,7 @@ void main() {
   late FakeMpv mpv;
   late List<String> asked;
   // What each piece showed when it was last painted.
-  late Map<String, ({double position, int tab, int focus, bool paused, bool skip, int cast, List<int> now, String first})> painted;
+  late Map<String, ({double position, int tab, int focus, bool paused, bool skip, int cast, List<int> now, String first, List<double> chapters})> painted;
 
   Future<void> settle(WidgetTester t, [int ms = 1000]) async {
     for (var i = 0; i < ms ~/ 50; i++) {
@@ -168,7 +171,7 @@ void main() {
       painted[name] = (
         position: s.position, tab: s.tab, focus: s.focus[s.tab],
         paused: s.paused, skip: s.skipIntro, cast: s.info.cast.length,
-        now: s.onScreen, first: s.cast.isEmpty ? '' : s.cast.first.name,
+        now: s.onScreen, first: s.cast.isEmpty ? '' : s.cast.first.name, chapters: s.chapters,
       );
       return (bgra: Uint8List(0), width: 1, height: 1);
     };
@@ -253,6 +256,31 @@ void main() {
     expect(painted['bar']!.position, 133);
     expect(mpv.log.where((l) => l.contains('flash-timeline')), isEmpty, reason: 'one timeline is enough');
   }, play: noIntro);
+
+  player('chapters: marks on the timeline and LB RB in the buttons, also for the next one', (t) async {
+    await press(t, PadButton.up);
+    expect(painted['bar']!.chapters, isEmpty);
+    mpv
+      ..chapters = [for (final (i, s) in [0.0, 310.35, 733.69].indexed) {'title': 'Chapter ${i + 1}', 'time': s}]
+      ..length = 1302; // the next episode opened
+    await settle(t);
+    expect(painted['bar']!.chapters, [0, 310.35, 733.69]);
+    expect(painted['hints']!.chapters, hasLength(3));
+    mpv
+      ..chapters = const []
+      ..length = 1100;
+    await settle(t);
+    expect(painted['hints']!.chapters, isEmpty, reason: 'nothing to skip between: no button for it');
+  }, play: noIntro);
+
+  test('marks: not at 0:00, not crammed together, not off the end', () {
+    final s = PlayerUiState()
+      ..duration = 1000
+      ..chapters = const [0, 100, 101, 500, 999, 1200];
+    expect(uiChapterMarks(s, 1000), [100, 500]);
+    s.duration = 0;
+    expect(uiChapterMarks(s, 1000), isEmpty);
+  });
 
   player('up again: the panel, and the film plays on', (t) async {
     await press(t, PadButton.up);
@@ -425,7 +453,9 @@ void main() {
       final log = <List<Object?>>[];
       final p = PlayerUi(
         command: log.add,
-        getProp: (n) async => n == 'osd-width' ? 3840 : 2160,
+        getProp: (n) async => n == 'chapter-list'
+            ? [for (final s in [0, 310.35, 733.69, 1059.14, 1261.6]) {'time': s}]
+            : n == 'osd-width' ? 3840 : 2160,
         store: (n, b) async {
           final path = '$dir/out/${log.length}_$n.bgra';
           await File(path).writeAsBytes(b);
