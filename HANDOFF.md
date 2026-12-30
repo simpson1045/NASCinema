@@ -21,9 +21,9 @@ Current version: **0.5.0+95 (b95)** on the NAS updater; ELKO runs **b94**. (The 
 - **MYTHBUSTERS 2003-2008 SKIP INTRO: LIVE (12/29, 8:52 PM, Matt: "Yes - go").** 123 of 123 right in /api/play; the 77 old files are in
   data/intros/backup-20261229-mb2003. Old theme (2003-06) ~30-39 s, 2007-08 40-45 s; plan + scripts in tools/intro/mythbusters-2003.
   The whole show 2003-2014 has it now except the two 2009 specials S2009E01 + E02 (files 5264, 5265). Not tried on the TV yet.
-- **REAL TRIVIA + CONNECTIONS (12/30, Matt: "that sounds awesome!"): BUILT, 40 FACTS WRITTEN, NOT DEPLOYED.** Server only: plain deploy.sh (restarts
-  ~30 s, not while he watches), then `python tools/trivia/send.py tools/trivia/data/first-batch.json http://SERVER:8400`, then look at
-  /api/player-info/9275 (Fumero name, David 1st, 3 facts first) and one JP file. How it works + rules: tools/trivia/README.md. First batch: 26
+- **REAL TRIVIA + CONNECTIONS: LIVE (12/30, just after midnight, server 9f44d52, Matt: "Restart it").** 40 facts sent and checked over the API (Fumero
+  name right, the couple 1st and 2nd in S5E15). Not seen on the TV yet by Claude. He didn't know any of the 5 Jurassic Park ones. More titles:
+  write a batch in tools/trivia/data, then send.py (no restart needed). How it works + rules: tools/trivia/README.md. First batch: 26
   facts for 16 of B99 season 5's 22 episodes (no good ones for E2-E4, E8, E12, E18), 14 for Jurassic Park (every version). 78 tests pass.
   The navy shading STAYS. Next titles: his pick.
 - 12/29 Claude's `git add backend` put 11 old leftover files on public GitHub for ~2 min (LAN addresses, no secrets); removed, now in
