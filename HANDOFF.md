@@ -31,6 +31,10 @@ Current version: **0.5.0+95 (b95)** on the NAS updater; ELKO runs **b94**. (The 
 - **b97 IS LIVE ON ELKO (12/30, ~12:45 AM, Matt: "Now"):** chapters on the new timeline (one stretch per chapter, gap where LB/RB lands) and "LB RB
   Chapters" in the button row when a title has 2+. 96/96 hashes; seen in the real app with a real mpv on ALPINE first. Roll back with
   C:/NASCinema/renderer-b96-backup. Also on the NAS updater. Test clips for chapters: -map_chapters 1, or ffmpeg keeps the source's own.
+- **PICTURE + SOUND LOST mid-episode (12/30, ~11:11 AM), CAUSE NOT KNOWN.** Matt: audio stuttered, then both gone. Measured: the Denon was on TV Audio
+  instead of 8K and saw no video from ELKO (SSINFSIGRES I ---); mpv kept playing, no Windows errors, no driver reset. SI8K alone didn't bring
+  the picture back; house_cinema launch force=True did (driver restart). The Denon also saw no video at the start on 12/29 8:50 PM and 12/30
+  11:09 AM. Logger: ADMS job denon-watch-20261230-191815 (3 h, inputs + signal with UTC times). Which came first, input or signal, is the question.
 - 8 TB RESCUE of the SSD movies is running on the NAS (12/29 12:36 PM, about a day; memory ssd-pool-replacement-checklist). Idea for after:
   mount /mnt/ssdrescue/movies in NASCinema so those movies are back (ask Matt).
 - WAITING FOR HIS PICKS: one cartoon and one black-and-white movie to try "On screen now" on.
