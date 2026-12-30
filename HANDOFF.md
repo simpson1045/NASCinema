@@ -34,7 +34,7 @@ Current version: **0.5.0+95 (b95)** on the NAS updater; ELKO runs **b94**. (The 
 - **PICTURE + SOUND LOST mid-episode (12/30, ~11:11 AM), CAUSE NOT KNOWN.** Matt: audio stuttered, then both gone. Measured: the Denon was on TV Audio
   instead of 8K and saw no video from ELKO (SSINFSIGRES I ---); mpv kept playing, no Windows errors, no driver reset. SI8K alone didn't bring
   the picture back; house_cinema launch force=True did (driver restart). The Denon also saw no video at the start on 12/29 8:50 PM and 12/30
-  11:09 AM. Logger: ADMS job denon-watch-20261230-191815 (3 h, inputs + signal with UTC times). Which came first, input or signal, is the question.
+  11:09 AM. Logger: /jobs/denon_watch.py in the adms container, log apps/adms/jobs/denon_watch.log (3 h, inputs + signal with UTC times). Which came first, input or signal, is the question.
 - 8 TB RESCUE of the SSD movies is running on the NAS (12/29 12:36 PM, about a day; memory ssd-pool-replacement-checklist). Idea for after:
   mount /mnt/ssdrescue/movies in NASCinema so those movies are back (ask Matt).
 - WAITING FOR HIS PICKS: one cartoon and one black-and-white movie to try "On screen now" on.
