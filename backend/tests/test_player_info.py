@@ -203,3 +203,35 @@ def test_the_endpoint_describes_the_playing_episode(tmdb, monkeypatch):
 def test_an_unmatched_file_still_answers(tmdb):
     got = asyncio.run(api.player_info(1, _Session(NS(id=1, movie_id=None, episode_id=None))))
     assert got["cast"] == [] and got["facts"] == [] and got["title"] is None
+
+
+def test_trivia_leads_and_the_couple_moves_up(tmp_path, monkeypatch):
+    monkeypatch.setattr(pi, "get_settings", lambda: NS(data_dir=str(tmp_path), tmdb_api_key=""))
+    out = {"cast": [{"id": 1331652, "name": "Allison Tolman"}, {"id": 62861, "name": "Andy Samberg"},
+                    {"id": 1220767, "name": "Melissa Gallo"}, {"id": 144820, "name": "David Fumero"}],
+           "facts": [{"label": "THIS EPISODE", "text": "It first aired on April 8, 2018."}]}
+    key = pi.trivia_key(episode={"tmdb_id": 48891, "season": 5, "number": 15})
+    assert pi.with_trivia(key, out) == out  # nothing written yet: as it was
+    pi.save_trivia(key, [{"label": "MARRIED IN REAL LIFE", "text": "They are.", "source": "wikidata Q6812701"}],
+                   [144820, 1220767], {1220767: "Melissa Fumero"})
+    got = pi.with_trivia(key, out)
+    assert [p["name"] for p in got["cast"]] == ["David Fumero", "Melissa Fumero", "Allison Tolman", "Andy Samberg"]
+    assert got["facts"] == [{"label": "MARRIED IN REAL LIFE", "text": "They are."}, *out["facts"]]
+    # her name is right in every other episode too, but nothing else changes there
+    other = pi.with_trivia(pi.trivia_key(episode={"tmdb_id": 48891, "season": 5, "number": 14}), out)
+    assert [p["name"] for p in other["cast"]] == ["Allison Tolman", "Andy Samberg", "Melissa Fumero", "David Fumero"]
+    assert other["facts"] == out["facts"]
+
+
+def test_every_cut_of_a_film_shares_its_trivia_and_names_add_up(tmp_path, monkeypatch):
+    monkeypatch.setattr(pi, "get_settings", lambda: NS(data_dir=str(tmp_path), tmdb_api_key=""))
+    assert pi.trivia_key(329) == "movie-329"
+    assert pi.trivia_key() is None
+    pi.save_trivia("movie-329", [], [], {1: "One"})
+    pi.save_trivia("movie-1", [], [], {2: "Two"})
+    assert pi._read(tmp_path / "trivia" / "names.json") == {"1": "One", "2": "Two"}
+
+
+def test_a_fact_needs_a_source():
+    with pytest.raises(ValueError):
+        api.Trivia(facts=[{"label": "CASTING", "text": "Somebody said so.", "source": ""}])

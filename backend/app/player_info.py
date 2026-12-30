@@ -1,8 +1,9 @@
 """What the player's own screen says about the title that's playing: who's in it,
 what else they've been in, and a few facts. All from TMDB plus the library.
 
-Only facts that are certain (dates, credits, what's on the shelf): there is no
-trivia source, so nothing here is written by hand or guessed."""
+Only facts that are certain (dates, credits, what's on the shelf) are made here.
+Trivia comes from <data_dir>/trivia: written ahead of time, title by title, each
+one backed by a source (tools/trivia/README.md)."""
 
 from __future__ import annotations
 
@@ -299,6 +300,54 @@ def save_on_screen(file_id: int, people: dict) -> None:
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps({"people": people}), "utf-8")
     tmp.replace(path)
+
+
+def _trivia_dir() -> Path:
+    return Path(get_settings().data_dir) / "trivia"
+
+
+def _read(path: Path) -> dict:
+    try:
+        d = json.loads(path.read_text("utf-8"))
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _write(path: Path, d: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(d, ensure_ascii=False, indent=1), "utf-8")
+    tmp.replace(path)
+
+
+def trivia_key(movie_tmdb: int | None = None, episode: dict | None = None) -> str | None:
+    """One per title, not per file: every cut of a film shares its trivia."""
+    if movie_tmdb:
+        return f"movie-{movie_tmdb}"
+    if episode:
+        return f"tv-{episode['tmdb_id']}-{episode['season']}-{episode['number']}"
+    return None
+
+
+def save_trivia(key: str, facts: list[dict], first: list[int], names: dict[int, str]) -> None:
+    """[names] are for everyone's titles (TMDB goes by "Melissa Gallo")."""
+    _write(_trivia_dir() / f"{key}.json", {"facts": facts, "first": first})
+    if names:
+        path = _trivia_dir() / "names.json"
+        _write(path, {**_read(path), **{str(k): v for k, v in names.items()}})
+
+
+def with_trivia(key: str | None, out: dict) -> dict:
+    """The trivia ahead of the plain facts, people by the name they go by, and
+    the ones it's about up front."""
+    names = _read(_trivia_dir() / "names.json")
+    mine = _read(_trivia_dir() / f"{key}.json") if key else {}
+    cast = [{**p, "name": names.get(str(p["id"]), p["name"])} for p in out["cast"]]
+    first = mine.get("first") or []
+    cast.sort(key=lambda p: first.index(p["id"]) if p["id"] in first else len(first))  # stable
+    facts = [{"label": f["label"], "text": f["text"]} for f in mine.get("facts") or []]
+    return {**out, "cast": cast, "facts": facts + out["facts"]}
 
 
 def shelf_facts(cast: list[dict], who: dict[int, dict]) -> list[dict]:

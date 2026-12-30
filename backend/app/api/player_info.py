@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -36,13 +36,17 @@ async def _playing(file_id: int, session: AsyncSession) -> tuple[Movie | None, E
 
 async def _cast_and_facts(movie: Movie | None, ep: Episode | None) -> dict:
     out: dict = {"cast": [], "facts": []}
+    key = None
     if movie and movie.tmdb_id:
+        key = info.trivia_key(movie.tmdb_id)
         out = await info.movie_info(movie.tmdb_id)
     elif ep and (numbers := await tmdb_episode_numbers(ep.show, ep)):
+        key = info.trivia_key(episode=numbers)
         out = await info.episode_info(
             numbers, ep.season_number,
             # The file's second half only counts when the numbers are the folder's own.
             ep.episode_end if numbers["number"] == ep.episode_number else None)
+    out = await asyncio.to_thread(info.with_trivia, key, out)
     return {**out, "cast": out["cast"][:_MOST_PEOPLE]}
 
 
@@ -101,6 +105,30 @@ async def set_on_screen(file_id: int, body: OnScreen, session: AsyncSession = De
     people = {str(k): v.model_dump() for k, v in body.people.items()}
     await asyncio.to_thread(info.save_on_screen, file_id, people)
     return {"people": len(people)}
+
+
+class Fact(BaseModel):
+    label: str = Field(min_length=1, max_length=40)
+    text: str = Field(min_length=1, max_length=300)
+    source: str = Field(min_length=1)  # where it says so; kept, not shown
+
+
+class Trivia(BaseModel):
+    facts: list[Fact]
+    first: list[int] = []  # TMDB people to show ahead of the rest
+    names: dict[int, str] = {}  # TMDB person -> the name they go by
+
+
+@router.put("/{file_id}/trivia")
+async def set_trivia(file_id: int, body: Trivia, session: AsyncSession = Depends(get_session)) -> dict:
+    """Trivia for what this file is (all its versions). Again = replace it."""
+    movie, ep = await _playing(file_id, session)
+    numbers = await tmdb_episode_numbers(ep.show, ep) if ep else None
+    key = info.trivia_key(movie.tmdb_id if movie else None, numbers)
+    if not key:
+        raise HTTPException(status_code=409, detail="Not matched to TMDB")
+    await asyncio.to_thread(info.save_trivia, key, [f.model_dump() for f in body.facts], body.first, body.names)
+    return {"key": key, "facts": len(body.facts)}
 
 
 @router.get("/{file_id}/people")
