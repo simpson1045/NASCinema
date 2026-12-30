@@ -21,6 +21,15 @@ Current version: **0.5.0+95 (b95)** on the NAS updater; ELKO runs **b94**. (The 
 - **MYTHBUSTERS 2003-2008 SKIP INTRO: LIVE (12/29, 8:52 PM, Matt: "Yes - go").** 123 of 123 right in /api/play; the 77 old files are in
   data/intros/backup-20261229-mb2003. Old theme (2003-06) ~30-39 s, 2007-08 40-45 s; plan + scripts in tools/intro/mythbusters-2003.
   The whole show 2003-2014 has it now except the two 2009 specials S2009E01 + E02 (files 5264, 5265). Not tried on the TV yet.
+- **REAL TRIVIA IN DID YOU KNOW: PROPOSED, WAITING ON MATT'S GO (12/29, 11:50 PM).** He asked: "there should be other trivia as well". Server
+  only (facts come from the server), needs one ~30 s restart, not while he watches.
+  (1) Connections: Wikidata, by TMDB id (P4985); P26 married / P451 partner / P3373 sibling / P22 P25 parents, skip ended ones (P582). Season 5
+  of B99: 157 people, one couple in the same episode (Melissa + David Fumero, S5E15). Query must name the property pairs (p:/ps:), a
+  free ?ps gives a 500. Python on ALPINE rejects Wikidata's certificate: curl works. Also P463 (member of) may give shared groups.
+  (2) Trivia: Wikipedia article per episode/movie (API extracts), a Claude session writes short facts in its own words, each backed by a
+  sentence in the article, no plot spoilers, stored per file like the on-screen scans. No API cost.
+  (3) Guests with a connection move up in the cast row (David Fumero was 11th). (4) TMDB's main name is "Melissa Gallo": use Wikidata's name when
+  TMDB lists it under also_known_as. The navy shading STAYS ("the blue looks fine to me").
 - 8 TB RESCUE of the SSD movies is running on the NAS (12/29 12:36 PM, about a day; memory ssd-pool-replacement-checklist). Idea for after:
   mount /mnt/ssdrescue/movies in NASCinema so those movies are back (ask Matt).
 - WAITING FOR HIS PICKS: one cartoon and one black-and-white movie to try "On screen now" on.
