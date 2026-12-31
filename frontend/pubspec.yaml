@@ -38,6 +38,8 @@ dependencies:
   provider: ^6.1.5+1
   socket_io_client: ^3.1.6
   shared_preferences: ^2.5.5
+  # The sign-in token (same package as NASRadio).
+  flutter_secure_storage: ^9.2.4
   url_launcher: ^6.3.2
   web: ^1.1.1
   # In-app YouTube preview for the trailer picker (web/desktop/mobile).

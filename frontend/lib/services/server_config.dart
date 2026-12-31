@@ -2,8 +2,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Persists the backend address on-device — configurable per install, no
 /// recompile. The URL isn't a secret, so plain preferences (works in any web
-/// context, unlike secure storage) is the right tool. Token storage will use a
-/// proper secure store when auth lands.
+/// context, unlike secure storage) is the right tool. The sign-in token is in a
+/// proper secure store (auth_service.dart).
 class ServerConfig {
   static const _key = 'server_url';
 

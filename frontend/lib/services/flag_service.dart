@@ -8,6 +8,8 @@ import 'package:flutter/widgets.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 
+import 'auth_service.dart';
+
 /// What a screen reports about itself when a flag is raised. Read at the
 /// moment of the press, so it's always live: which movie, what's playing,
 /// where in it. Known keys go to their own columns (kind, movie_id,
@@ -80,10 +82,11 @@ class FlagService {
         'screenshot_png_b64': await _screenshot(),
       };
       final client = newClient();
+      final to = Uri.parse('${base.replaceAll(RegExp(r'/+$'), '')}/api/flags');
       final r = await client
           .post(
-            Uri.parse('${base.replaceAll(RegExp(r'/+$'), '')}/api/flags'),
-            headers: {'Content-Type': 'application/json'},
+            to,
+            headers: {'Content-Type': 'application/json', ...Auth.instance.headersFor(to)},
             body: jsonEncode(body),
           )
           .timeout(const Duration(seconds: 20))

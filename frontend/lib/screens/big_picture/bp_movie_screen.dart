@@ -10,6 +10,7 @@ import '../../models/franchise.dart';
 import '../../models/movie.dart';
 import '../../models/movie_file.dart';
 import '../../services/api_service.dart';
+import '../../services/auth_service.dart';
 import '../../services/flag_service.dart';
 import '../../services/gamepad/pad_dispatch.dart';
 import '../../services/hdr_prefs.dart';
@@ -1362,7 +1363,7 @@ class _BpTrailerScreenState extends State<_BpTrailerScreen> {
       setStartTracks(null, null);
       setState(() {
         _native = buildPlayerView(
-          hdr ? '${widget.url}?variant=hdr' : widget.url,
+          Auth.instance.media(hdr ? '${widget.url}?variant=hdr' : widget.url),
           false,
         );
         _playing = true;
@@ -1390,7 +1391,7 @@ class _BpTrailerScreenState extends State<_BpTrailerScreen> {
         ..onFinished = _close
         ..onError = _close;
       _player = p;
-      unawaited(p.open(widget.url, muted: false));
+      unawaited(p.open(Auth.instance.media(widget.url), muted: false));
       // Progress bar + time refresh while the controls are showing.
       _tick = Timer.periodic(const Duration(milliseconds: 250), (_) {
         if (mounted && _controls) setState(() {});

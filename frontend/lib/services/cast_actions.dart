@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../screens/remote_screen.dart';
 import 'api_service.dart';
+import 'auth_service.dart';
 import 'cast_controller.dart';
 
 /// Send a library file to the connected TV and switch the phone to the remote.
@@ -42,7 +43,7 @@ Future<void> castFileToTv(
       final id = i + 1;
       subtitleTracks.add({
         'trackId': id,
-        'url': '$castBase$u',
+        'url': Auth.instance.media('$castBase$u', castBase: castBase),
         'name': (s['label'] ?? 'Subtitle $id').toString(),
         'language': 'und',
         'subId': s['id'],
@@ -64,7 +65,7 @@ Future<void> castFileToTv(
 
   await cast.castVideo(
     fileId: fileId,
-    url: '$castBase${web.url}',
+    url: Auth.instance.media('$castBase${web.url}', castBase: castBase),
     contentType:
         web.mode == 'direct' ? 'video/mp4' : 'application/vnd.apple.mpegurl',
     title: title,

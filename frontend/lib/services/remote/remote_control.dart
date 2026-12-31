@@ -22,6 +22,8 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 
+import '../auth_service.dart';
+
 typedef RemoteReply = Map<String, dynamic>;
 
 /// What the open player screen registers while it's up.
@@ -71,6 +73,8 @@ class RemoteControl {
           .setReconnectionDelay(2000)
           .setReconnectionDelayMax(15000)
           .disableAutoConnect()
+          // Asked again at every (re)connect, so it's always the current one.
+          .setAuthFn((send) => send({'token': Auth.instance.sessionToken}))
           .build(),
     );
     _socket = s;
@@ -93,6 +97,11 @@ class RemoteControl {
       ack?.call(reply);
       sendStatus();
     });
+    // Refused (not signed in, or the server was still starting): Socket.IO
+    // doesn't try that again by itself.
+    s.onConnectError((_) => Timer(const Duration(seconds: 15), () {
+          if (_socket == s && !s.connected) s.connect();
+        }));
     s.connect();
     _beat = Timer.periodic(const Duration(seconds: 5), (_) => sendStatus());
   }
@@ -138,7 +147,7 @@ class RemoteControl {
     return false;
   }
 
-  @visibleForTesting
+  /// Signed out: off the server until the home starts it again.
   static void stop() {
     _beat?.cancel();
     _socket?.dispose();

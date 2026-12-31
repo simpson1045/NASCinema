@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 
 import '../../models/movie.dart';
 import '../../services/api_service.dart';
+import '../../services/auth_service.dart';
 import '../../theme/app_theme.dart';
 import '../hero_reel.dart';
 import '../hero_trailer.dart';
@@ -229,7 +230,7 @@ class BpHeroState extends State<BpHero> {
     // Only trailers already cached server-side — never wait on a download.
     if (!_hasTrailer(m)) return;
     if (_follow != null && _follow!.id != m.id) return;
-    final url = '${widget.baseUrl}${m.trailerUrl}';
+    final url = Auth.instance.media('${widget.baseUrl}${m.trailerUrl}');
     if (_reelMode) {
       final req = ++_reelReq;
       _reel
@@ -309,7 +310,7 @@ class BpHeroState extends State<BpHero> {
       // fullscreen never waits on a process launch.
       final m = current;
       if (_reel.supported && m != null && m.trailerUrl != null) {
-        unawaited(_reel.warm('${widget.baseUrl}${m.trailerUrl}'));
+        unawaited(_reel.warm(Auth.instance.media('${widget.baseUrl}${m.trailerUrl}')));
       }
     }
   }
@@ -417,7 +418,7 @@ class BpHeroState extends State<BpHero> {
         _trailer.setMuted(false); // sound now; mpv takes it over
         final req = ++_reelReq;
         _reel
-            .handoff('${widget.baseUrl}${m!.trailerUrl}',
+            .handoff(Auth.instance.media('${widget.baseUrl}${m!.trailerUrl}'),
                 sourcePos: () => _trailer.positionSeconds,
                 overlay: () => _captureOverlay(m.id))
             .then((ok) {
@@ -436,7 +437,7 @@ class BpHeroState extends State<BpHero> {
     // step mpv aside and slide back (see [_finishExit]).
     if (_reel.showing && _hasTrailer(m)) {
       _exitPending = true;
-      _trailer.open('${widget.baseUrl}${m!.trailerUrl}',
+      _trailer.open(Auth.instance.media('${widget.baseUrl}${m!.trailerUrl}'),
           muted: true, start: _reel.positionSeconds + 0.3);
       // Never hang on it: if the texture doesn't start, leave anyway.
       Timer(const Duration(seconds: 3), () {

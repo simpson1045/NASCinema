@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../models/home.dart';
 import '../models/movie.dart';
+import '../services/auth_service.dart';
 import '../theme/app_theme.dart';
 import 'big_picture/bp_hero.dart' show bpLogoOver;
 import 'hero_trailer.dart';
@@ -142,7 +143,7 @@ class _FeaturedHeroState extends State<FeaturedHero> {
     final m = _movie;
     // Only trailers already cached server-side — never wait on a download.
     if (!m.trailerReady || m.trailerUrl == null) return;
-    _trailer.open('${widget.baseUrl}${m.trailerUrl}', muted: !_active);
+    _trailer.open(Auth.instance.media('${widget.baseUrl}${m.trailerUrl}'), muted: !_active);
   }
 
   void _onTrailerFrames() {

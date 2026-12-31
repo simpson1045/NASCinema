@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/movie_file.dart';
 import '../models/player_info.dart';
 import '../services/api_service.dart';
+import '../services/auth_service.dart';
 import '../services/cast/cast_device.dart';
 import '../services/cast_actions.dart';
 import '../services/cast_controller.dart';
@@ -551,7 +552,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     if (track != null) {
       playerCommand(['set', 'sid', '${track['id']}']); // it's already loaded
     } else {
-      playerAddSubtitle('${widget.baseUrl}${sub['url']}',
+      playerAddSubtitle(Auth.instance.media('${widget.baseUrl}${sub['url']}'),
           'Downloaded: ${sub['release'] ?? sub['label'] ?? ''}',
           lang: '${sub['lang'] ?? 'und'}', select: true);
     }
@@ -928,7 +929,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       if (!mounted) return;
       next.onStart?.call();
       _handoffAt = DateTime.now();
-      final url = p.path ?? '${widget.baseUrl}${p.url}';
+      final url = p.path ?? Auth.instance.media('${widget.baseUrl}${p.url}');
       playerLoadMedia(url, start: p.startAt, alang: lang, play: true); // past any logo
       _resumeSubtitle = next.externalSubtitle ?? p.resumeSubtitle;
       // The delay was the last episode's: mpv would keep it for this one.
@@ -1044,7 +1045,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     try {
       final p = await ApiService(widget.baseUrl).getPlay(id, client: 'native');
       if (!mounted) return;
-      playerLoadMedia(p.path ?? '${widget.baseUrl}${p.url}',
+      playerLoadMedia(p.path ?? Auth.instance.media('${widget.baseUrl}${p.url}'),
           start: at, alang: lang);
       setState(() {
         _fileId = id;
@@ -1314,7 +1315,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       setState(() {
         _mode = p.mode;
         _reason = p.reason;
-        _playUrl = '${widget.baseUrl}${p.url}';
+        _playUrl = Auth.instance.media('${widget.baseUrl}${p.url}');
         _isHls = p.mode != 'direct';
         _source = p.source;
         _forcePassthrough = passthrough;
@@ -1431,7 +1432,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
           final title = rel.isNotEmpty
               ? 'Downloaded: $rel'
               : 'Downloaded ${s['label'] ?? ''} #$n';
-          if (playerAddSubtitle('${widget.baseUrl}${s['url']}', title,
+          if (playerAddSubtitle(Auth.instance.media('${widget.baseUrl}${s['url']}'), title,
                   lang: (s['lang'] ?? 'und').toString(), select: sel) &&
               sel) {
             setState(() => _activeSub = s['id'] as String?);
@@ -1856,7 +1857,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   }
 
   void _selectSub(Map<String, dynamic> sub) {
-    playerSetSubtitle('${widget.baseUrl}${sub['url']}');
+    playerSetSubtitle(Auth.instance.media('${widget.baseUrl}${sub['url']}'));
     setState(() => _activeSub = sub['id'] as String?);
   }
 

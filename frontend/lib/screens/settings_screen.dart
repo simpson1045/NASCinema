@@ -10,6 +10,7 @@ import '../services/hdr_prefs.dart';
 import '../services/theater/theater_prefs.dart';
 import '../services/theater/webos_control.dart';
 import '../theme/app_theme.dart';
+import 'account_section.dart';
 
 /// Client settings. The Home Theater section only appears on the Windows
 /// renderer — it drives hardware wired to THAT machine (AVR input switching,
@@ -229,6 +230,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          const AccountSection(),
           if (_isRenderer) ...[
             _section('RECEIVER (DENON AVR)', [
               _toggle(

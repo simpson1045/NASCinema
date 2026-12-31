@@ -5,11 +5,14 @@ import 'package:provider/provider.dart';
 
 import 'screens/big_picture/big_picture_screen.dart';
 import 'screens/library_screen.dart';
+import 'screens/sign_in_screen.dart';
 import 'services/api_service.dart';
+import 'services/auth_service.dart';
 import 'services/big_picture_prefs.dart';
 import 'services/cast_controller.dart';
 import 'services/fullscreen.dart';
 import 'services/gamepad/pad_dispatch.dart';
+import 'services/remote/remote_control.dart';
 import 'services/server_config.dart';
 import 'theme/app_theme.dart';
 import 'widgets/cursor_auto_hide.dart';
@@ -55,7 +58,7 @@ class NasCinemaApp extends StatelessWidget {
   }
 }
 
-/// Configure the backend address, validate it, then enter the library.
+/// Configure the backend address, validate it, sign in, then enter the library.
 class ConnectScreen extends StatefulWidget {
   const ConnectScreen({super.key});
 
@@ -76,9 +79,14 @@ class _ConnectScreenState extends State<ConnectScreen> {
   // on first run, on failure, or when backing out of the library to switch.
   bool _autoConnecting = false;
 
+  bool _signingIn = false;
+  bool _inLibrary = false;
+  bool _bigPicture = false;
+
   @override
   void initState() {
     super.initState();
+    Auth.instance.addListener(_authChanged);
     _config.get().then((saved) {
       if (!mounted) return;
       // The big picture preview connects to the server that served the page.
@@ -96,8 +104,40 @@ class _ConnectScreenState extends State<ConnectScreen> {
 
   @override
   void dispose() {
+    Auth.instance.removeListener(_authChanged);
     _urlController.dispose();
     super.dispose();
+  }
+
+  /// Signed out while in the app, by choice or because the server ended the
+  /// session: back here from wherever we are, to sign in again.
+  void _authChanged() {
+    if (!_inLibrary || Auth.instance.state == AuthState.ready || !mounted) return;
+    RemoteControl.stop();
+    setState(() => _signingIn = true);
+    Navigator.of(context).popUntil((r) => r.isFirst);
+  }
+
+  void _enterLibrary() {
+    final url = _urlController.text.trim();
+    _inLibrary = true;
+    Navigator.of(context)
+        .push(
+          MaterialPageRoute(
+            builder: (_) => _bigPicture
+                ? BigPictureScreen(baseUrl: url)
+                : LibraryScreen(baseUrl: url),
+            // Named so the cast remote can pop straight back to the library.
+            settings: const RouteSettings(name: 'library'),
+          ),
+        )
+        .whenComplete(() => _inLibrary = false);
+    // Backing out of the library lands on the form (to switch servers),
+    // not a stuck splash.
+    setState(() {
+      _autoConnecting = false;
+      _signingIn = false;
+    });
   }
 
   Future<void> _connect() async {
@@ -109,20 +149,17 @@ class _ConnectScreenState extends State<ConnectScreen> {
     try {
       await ApiService(url).health(); // validate reachability
       await _config.set(url);
-      final bigPicture = await startInBigPicture();
+      _bigPicture = await startInBigPicture();
+      final state = await Auth.instance.open(url);
       if (!mounted) return;
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => bigPicture
-              ? BigPictureScreen(baseUrl: url)
-              : LibraryScreen(baseUrl: url),
-          // Named so the cast remote can pop straight back to the library.
-          settings: const RouteSettings(name: 'library'),
-        ),
-      );
-      // Backing out of the library lands on the form (to switch servers),
-      // not a stuck splash.
-      setState(() => _autoConnecting = false);
+      if (state == AuthState.ready) {
+        _enterLibrary();
+      } else {
+        setState(() {
+          _autoConnecting = false;
+          _signingIn = true;
+        });
+      }
     } catch (e) {
       // Auto-connect failure drops back to the form (with the error shown)
       // so an unreachable server never strands the user on a splash.
@@ -137,6 +174,13 @@ class _ConnectScreenState extends State<ConnectScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (_signingIn) {
+      return SignInScreen(
+        couch: _bigPicture,
+        onDone: _enterLibrary,
+        onBack: () => setState(() => _signingIn = false),
+      );
+    }
     // Splash while auto-connecting — the saved-server hop to the library
     // shouldn't flash a form the user never needs to touch.
     if (_autoConnecting) {

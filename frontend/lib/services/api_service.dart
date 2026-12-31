@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:http/http.dart' as http;
 
 import '../models/cast_member.dart';
 import '../models/extra.dart';
@@ -11,6 +10,7 @@ import '../models/movie_file.dart';
 import '../models/player_info.dart';
 import '../models/show.dart';
 import '../models/video.dart';
+import 'auth_service.dart';
 
 /// Parsed result of GET /api/health.
 class HealthStatus {
@@ -46,7 +46,7 @@ class ApiService {
   Uri _u(String path) => Uri.parse('${baseUrl.replaceAll(RegExp(r'/+$'), '')}$path');
 
   Future<HealthStatus> health() async {
-    final r = await http
+    final r = await serverHttp
         .get(_u('/api/health'))
         .timeout(const Duration(seconds: 8));
     if (r.statusCode != 200) {
@@ -56,7 +56,7 @@ class ApiService {
   }
 
   Future<List<Movie>> listMovies() async {
-    final r = await http.get(_u('/api/movies')).timeout(const Duration(seconds: 20));
+    final r = await serverHttp.get(_u('/api/movies')).timeout(const Duration(seconds: 20));
     if (r.statusCode != 200) {
       throw Exception('Backend returned HTTP ${r.statusCode}');
     }
@@ -69,7 +69,8 @@ class ApiService {
   /// Server-composed home: featured set (for the hero) + rails. This is the same
   /// payload the Roku renders — the carousel home is just a different presenter.
   Future<HomeData> getHome() async {
-    final r = await http.get(_u('/api/home')).timeout(const Duration(seconds: 25));
+    await Auth.instance.readyForMedia(); // the trailers on it
+    final r = await serverHttp.get(_u('/api/home')).timeout(const Duration(seconds: 25));
     if (r.statusCode != 200) {
       throw Exception('Backend returned HTTP ${r.statusCode}');
     }
@@ -80,7 +81,7 @@ class ApiService {
   /// server can't say (or is too old to): the screen does without.
   Future<PlayerInfo?> getPlayerInfo(int fileId) async {
     try {
-      final r = await http.get(_u('/api/player-info/$fileId')).timeout(const Duration(seconds: 20));
+      final r = await serverHttp.get(_u('/api/player-info/$fileId')).timeout(const Duration(seconds: 20));
       if (r.statusCode != 200) return null;
       return PlayerInfo.fromJson(jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>);
     } catch (_) {
@@ -91,7 +92,7 @@ class ApiService {
   /// The panel's extra: what else the cast is in.
   Future<PlayerPeople?> getPlayerPeople(int fileId) async {
     try {
-      final r = await http.get(_u('/api/player-info/$fileId/people')).timeout(const Duration(seconds: 25));
+      final r = await serverHttp.get(_u('/api/player-info/$fileId/people')).timeout(const Duration(seconds: 25));
       if (r.statusCode != 200) return null;
       return PlayerPeople.fromJson(jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>);
     } catch (_) {
@@ -103,7 +104,7 @@ class ApiService {
   /// Null when the server has nothing (or is too old to say).
   Future<({Movie movie, String reason})?> getMovieUpNext(int id) async {
     try {
-      final r = await http.get(_u('/api/movies/$id/up-next')).timeout(const Duration(seconds: 15));
+      final r = await serverHttp.get(_u('/api/movies/$id/up-next')).timeout(const Duration(seconds: 15));
       if (r.statusCode != 200) return null;
       final j = jsonDecode(r.body) as Map<String, dynamic>;
       if (j['movie'] is! Map) return null;
@@ -120,7 +121,7 @@ class ApiService {
   /// server has no /api/shows), so the home screen still loads.
   Future<List<Show>> getShows() async {
     try {
-      final r = await http.get(_u('/api/shows')).timeout(const Duration(seconds: 15));
+      final r = await serverHttp.get(_u('/api/shows')).timeout(const Duration(seconds: 15));
       if (r.statusCode != 200) return const [];
       return ((jsonDecode(r.body) as Map)['shows'] as List)
           .map((e) => Show.fromJson(e as Map<String, dynamic>))
@@ -133,7 +134,7 @@ class ApiService {
   /// Shows you're partway through, with the episode to play next.
   Future<List<UpNext>> getShowsUpNext() async {
     try {
-      final r = await http.get(_u('/api/shows/continue')).timeout(const Duration(seconds: 15));
+      final r = await serverHttp.get(_u('/api/shows/continue')).timeout(const Duration(seconds: 15));
       if (r.statusCode != 200) return const [];
       return ((jsonDecode(r.body) as Map)['items'] as List)
           .map((e) => UpNext.fromJson(e as Map<String, dynamic>))
@@ -144,7 +145,7 @@ class ApiService {
   }
 
   Future<ShowDetail> getShow(int id) async {
-    final r = await http.get(_u('/api/shows/$id')).timeout(const Duration(seconds: 20));
+    final r = await serverHttp.get(_u('/api/shows/$id')).timeout(const Duration(seconds: 20));
     if (r.statusCode != 200) {
       throw Exception('Backend returned HTTP ${r.statusCode}');
     }
@@ -155,7 +156,7 @@ class ApiService {
   /// Best-effort — if it's slow/unreachable the caller still reloads the list.
   Future<void> triggerScan() async {
     try {
-      await http.post(_u('/api/scan')).timeout(const Duration(seconds: 180));
+      await serverHttp.post(_u('/api/scan')).timeout(const Duration(seconds: 180));
     } catch (_) {
       // scan keeps running server-side; the list reload still reflects progress
     }
@@ -163,7 +164,7 @@ class ApiService {
 
   /// Where a movie's cached trailer came from (`hdr`, `source`, `video` …).
   Future<Map<String, dynamic>> getTrailerSource(int id) async {
-    final r = await http
+    final r = await serverHttp
         .get(_u('/api/movies/$id/trailer/source'))
         .timeout(const Duration(seconds: 8));
     if (r.statusCode != 200) return const {};
@@ -183,7 +184,7 @@ class ApiService {
       getMovieDetail(
       int id) async {
     final r =
-        await http.get(_u('/api/movies/$id')).timeout(const Duration(seconds: 15));
+        await serverHttp.get(_u('/api/movies/$id')).timeout(const Duration(seconds: 15));
     if (r.statusCode != 200) {
       throw Exception('Backend returned HTTP ${r.statusCode}');
     }
@@ -216,7 +217,7 @@ class ApiService {
   /// Add to / remove from My List. Returns the new state.
   Future<bool> setWatchlist(int movieId, bool on) async {
     final u = _u('/api/watchlist/$movieId');
-    final r = await (on ? http.put(u) : http.delete(u))
+    final r = await (on ? serverHttp.put(u) : serverHttp.delete(u))
         .timeout(const Duration(seconds: 10));
     if (r.statusCode != 200) {
       throw Exception('Backend returned HTTP ${r.statusCode}');
@@ -227,7 +228,7 @@ class ApiService {
   /// Cast + "More like this" (library movies only) for a movie page.
   Future<({List<CastMember> cast, List<Movie> moreLikeThis})> getRelated(
       int id) async {
-    final r = await http
+    final r = await serverHttp
         .get(_u('/api/movies/$id/related'))
         .timeout(const Duration(seconds: 20));
     if (r.statusCode != 200) {
@@ -248,7 +249,7 @@ class ApiService {
 
   /// A franchise page: its art + its movies in release order.
   Future<Franchise> getCollection(int id) async {
-    final r = await http
+    final r = await serverHttp
         .get(_u('/api/collections/$id'))
         .timeout(const Duration(seconds: 20));
     if (r.statusCode != 200) {
@@ -258,7 +259,7 @@ class ApiService {
   }
 
   Future<List<Video>> getMovieVideos(int id) async {
-    final r = await http
+    final r = await serverHttp
         .get(_u('/api/movies/$id/videos'))
         .timeout(const Duration(seconds: 15));
     if (r.statusCode != 200) {
@@ -286,7 +287,8 @@ class ApiService {
         ({double start, double end})? intro,
         double startAt,
       })> getPlay(int fileId, {String client = 'web'}) async {
-    final r = await http
+    await Auth.instance.readyForMedia(); // its address goes to a player
+    final r = await serverHttp
         .get(_u('/api/play/$fileId?client=$client'))
         .timeout(const Duration(seconds: 45));
     if (r.statusCode != 200) {
@@ -323,7 +325,7 @@ class ApiService {
   /// Where the user left off in a file, seconds (0 = not started / unknown).
   Future<double> getProgress(int fileId) async {
     try {
-      final r = await http
+      final r = await serverHttp
           .get(_u('/api/progress/$fileId'))
           .timeout(const Duration(seconds: 8));
       if (r.statusCode != 200) return 0;
@@ -337,7 +339,7 @@ class ApiService {
   /// resumes there. Best-effort — never throws into the playback path.
   Future<void> saveProgress(int fileId, double position, String? subtitle) async {
     try {
-      await http
+      await serverHttp
           .put(
             _u('/api/progress/$fileId'),
             headers: {'Content-Type': 'application/json'},
@@ -352,7 +354,7 @@ class ApiService {
   /// Converted spans (seconds) for the scrubber, plus the film's duration.
   Future<({double duration, List<List<double>> ranges})> getCached(
       int fileId) async {
-    final r = await http
+    final r = await serverHttp
         .get(_u('/api/stream/$fileId/cached'))
         .timeout(const Duration(seconds: 10));
     if (r.statusCode != 200) {
@@ -372,7 +374,7 @@ class ApiService {
   /// Downloaded subtitle tracks for a file, plus the saved sync offset.
   Future<({List<Map<String, dynamic>> subtitles, double offset})> getSubtitles(
       int fileId) async {
-    final r = await http
+    final r = await serverHttp
         .get(_u('/api/subtitles/$fileId'))
         .timeout(const Duration(seconds: 15));
     if (r.statusCode != 200) {
@@ -387,7 +389,7 @@ class ApiService {
 
   /// Persist the per-file subtitle sync offset (seconds).
   Future<void> setSubtitleOffset(int fileId, double seconds) async {
-    await http
+    await serverHttp
         .put(
           _u('/api/subtitles/$fileId/offset'),
           headers: {'Content-Type': 'application/json'},
@@ -399,7 +401,7 @@ class ApiService {
   /// Search OpenSubtitles for this file (exact hash, then title/year).
   Future<List<Map<String, dynamic>>> searchSubtitles(
       int fileId, String lang) async {
-    final r = await http
+    final r = await serverHttp
         .get(_u('/api/subtitles/$fileId/search?lang=$lang'))
         .timeout(const Duration(seconds: 40));
     if (r.statusCode != 200) {
@@ -412,7 +414,7 @@ class ApiService {
   /// Track Manager plan for the whole library: {totals, strip, protected,
   /// no_english} — rows sorted by space saved. Read-only on the server.
   Future<Map<String, dynamic>> getTrackPlan() async {
-    final r = await http
+    final r = await serverHttp
         .get(_u('/api/track-manager/plan'))
         .timeout(const Duration(seconds: 40));
     if (r.statusCode != 200) {
@@ -423,7 +425,7 @@ class ApiService {
 
   /// One file's plan: every track with keep/drop and why.
   Future<Map<String, dynamic>> getTrackFile(int fileId) async {
-    final r = await http
+    final r = await serverHttp
         .get(_u('/api/track-manager/file/$fileId'))
         .timeout(const Duration(seconds: 15));
     if (r.statusCode != 200) {
@@ -434,7 +436,7 @@ class ApiService {
 
   /// Track Manager's "Protect this movie" (never strip it).
   Future<void> setTrackProtect(int movieId, bool on) async {
-    final r = await http
+    final r = await serverHttp
         .put(_u('/api/track-manager/protect/$movieId'),
             headers: {'Content-Type': 'application/json'},
             body: jsonEncode({'protected': on}))
@@ -447,7 +449,7 @@ class ApiService {
   /// Queue Track Manager strips. `fileIds == null` = "Strip all" (every
   /// worthwhile file). Returns {queued: [...], skipped: [...]}.
   Future<Map<String, dynamic>> queueStrip(List<int>? fileIds) async {
-    final r = await http
+    final r = await serverHttp
         .post(_u('/api/track-manager/strip'),
             headers: {'Content-Type': 'application/json'},
             body: jsonEncode({'file_ids': fileIds}))
@@ -460,7 +462,7 @@ class ApiService {
 
   /// Strip jobs + worker state: {worker, totals, jobs}.
   Future<Map<String, dynamic>> getStripJobs() async {
-    final r = await http
+    final r = await serverHttp
         .get(_u('/api/track-manager/jobs'))
         .timeout(const Duration(seconds: 15));
     if (r.statusCode != 200) {
@@ -471,7 +473,7 @@ class ApiService {
 
   /// `action`: "cancel" (a queued job) or "undo" (a finished strip).
   Future<void> stripJobAction(int jobId, String action) async {
-    final r = await http
+    final r = await serverHttp
         .post(_u('/api/track-manager/jobs/$jobId/$action'))
         .timeout(const Duration(seconds: 10));
     if (r.statusCode != 200) {
@@ -482,7 +484,7 @@ class ApiService {
   /// "Confirm & free space": delete the kept originals of finished strips
   /// (`jobIds == null` = all of them).
   Future<void> confirmStrips(List<int>? jobIds) async {
-    final r = await http
+    final r = await serverHttp
         .post(_u('/api/track-manager/confirm'),
             headers: {'Content-Type': 'application/json'},
             body: jsonEncode({'job_ids': jobIds}))
@@ -495,7 +497,7 @@ class ApiService {
   /// Download a chosen subtitle; returns {id, label, lang, url}.
   Future<Map<String, dynamic>> downloadSubtitle(
       int fileId, int osFileId, String language, {String? release}) async {
-    final r = await http
+    final r = await serverHttp
         .post(
           _u('/api/subtitles/$fileId/download'),
           headers: {'Content-Type': 'application/json'},
@@ -521,7 +523,7 @@ class ApiService {
     final body = <String, dynamic>{};
     if (blurayUrl != null) body['bluray_url'] = blurayUrl;
     if (trailerYoutube != null) body['trailer_youtube'] = trailerYoutube;
-    final r = await http
+    final r = await serverHttp
         .patch(
           _u('/api/movies/$id'),
           headers: {'Content-Type': 'application/json'},
@@ -534,7 +536,7 @@ class ApiService {
   }
 
   Future<void> updateExtra(int id, {String? title, String? type}) async {
-    final r = await http
+    final r = await serverHttp
         .patch(
           _u('/api/extras/$id'),
           headers: {'Content-Type': 'application/json'},
