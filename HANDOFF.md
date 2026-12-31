@@ -43,9 +43,10 @@ Current version: **0.5.0+97 (b97)** on ELKO and on the NAS updater; server at 9f
   with a sign-in and not without one.
 - SERVER DEPLOYED 12/30 6:36 PM (fa47858, migration 0019), LOGIN STILL OFF. Checked: ELKO's b97 reconnected, B99 still paused at its spot. Database
   backup: apps/nascinema/backups/before-login-20261230.sql.gz. deploy.sh now ships manage_users.py. night_intros.py (NAS only) signs in by itself.
-- **b98 IS LIVE ON ELKO (12/30, 6:49 PM, Matt: "Yes - now")**, 97/97 hashes, sign-in screen seen on the TV; NOT on the updater. Roll back with
-  C:/NASCinema/renderer-b97-backup. He has a temporary password (set with manage_users.py) to change in Settings. B99 S5E21 is safe at 8:12.
-- **b99 (49779c8) BUILT and staged on ELKO (update-b99.zip), swap when he says so.** His three asks on the couch keyboard: left/right wrap around, left
+- **b99 IS LIVE ON ELKO (12/30, 7:19 PM, Matt: "Now pleeeeease")**, 98/98 hashes, sign-in screen seen on the TV; NOT on the updater. b98 was there from
+  6:49 PM. Roll back with C:/NASCinema/renderer-b97-backup (before sign-in) or renderer-b98-backup. Right after the start a second, empty
+  nascinema.exe (child of the first, no window) was there for under a minute; no crash or error logged, cause not known. He has a temporary password (set with manage_users.py) to change in Settings. B99 S5E21 is safe at 8:12.
+- In b99 (49779c8): his three asks on the couch keyboard: left/right wrap around, left
   stick click = Shift for one letter (long press = Caps Lock), special characters easy to find (Y = symbols; Shift turns the number row into !@#).
   81 tests; the long press itself is read from the real controller (gamepad_windows.dart) and only he can try that.
 - house_cinema launch says "didn't connect" and doesn't bring the app to the front while it waits at the sign-in screen: run
