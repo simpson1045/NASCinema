@@ -74,6 +74,11 @@ Current version: **0.5.0+97 (b97)** on ELKO and on the NAS updater; server at 9f
   Wikidata by TMDB id (never by name: that gave the wrong Michael Mosley and Reggie Lee tonight), works for anyone's library; (2) maybe later, trivia packs
   we make on our side (by hand or the Agent SDK on his plan), downloaded by TMDB id.
 
+**TINY PLAYER SCREEN AFTER UP NEXT (12/31, 10:48 AM, b102, his TV): FIXED IN b103, tests pass, NOT ON ELKO YET (wait for his "now").** Credits window (1440x810), A = next
+  episode, A again = pause: the screen came up while the window was still growing back and stayed in the corner. Now it waits for the slide, and redraws
+  everything if the window's size changed. Also: a second A before the next episode had loaded was lost (loaded twice); now it starts paused. HIS HABIT, KEEP IT:
+  A for the next one, A again to pause for a pee break. Never ignore presses there. Way out on b102: A unpauses, the next time it comes up it's right.
+
 **"STILL WATCHING?" (12/30, Matt: "Yes - go"): LIVE ON ELKO (b102, c5f3926, 12/30 ~9:55 PM), 98/98 hashes, S6E1 back at 11:15.** Roll back with
   C:/NASCinema/renderer-b100-backup. NOT on the updater yet (that has b100): publish once he's tried it. Episodes keep rolling; after 3 without a press (the one he
   pressed in + 2) nothing is saved anymore (services/awake.dart). It never asks a sleeping person: the FIRST press after that pauses and opens

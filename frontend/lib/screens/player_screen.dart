@@ -394,7 +394,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
   /// Something else has the picture, or the controller.
   bool get _uiBlocked =>
-      _asking || _pip || _timing || _subSearching || _holdAtEnd || playerMenuOpen();
+      _asking || _pip || (_pipSync?.isActive ?? false) || // still sliding: it would be drawn for a small window
+      _timing || _subSearching || _holdAtEnd || playerMenuOpen();
 
   void _uiPress() {
     if (_ui?.mode != PlayerUiMode.panel && !_uiBlocked) _ui?.show(at: playerSeekTarget());
@@ -648,9 +649,17 @@ class _PlayerScreenState extends State<PlayerScreen> {
     });
   }
 
+  bool _starting = false; // the next one is on its way
+  bool _startPaused = false;
+
   void _playNextNow() {
     final n = _next;
     if (n == null) return;
+    // A again before the next one has loaded: he wants it paused.
+    if (_starting) {
+      _startPaused = !_startPaused;
+      return;
+    }
     _saveEnded();
     unawaited(_startNext(n));
   }
@@ -1059,14 +1068,17 @@ class _PlayerScreenState extends State<PlayerScreen> {
   /// [byItself]: nobody asked for it, the last one just ended. [at]: go back
   /// to this spot instead of the beginning.
   Future<void> _startNext(UpNextInfo next, {bool byItself = false, double? at}) async {
-    final lang = await playerCurrentAudioLang();
+    _starting = true;
+    _startPaused = false;
     try {
+      final lang = await playerCurrentAudioLang();
       final p = await ApiService(widget.baseUrl).getPlay(next.fileId, client: 'native');
       if (!mounted) return;
       next.onStart?.call();
       _handoffAt = DateTime.now();
       final url = p.path ?? Auth.instance.media('${widget.baseUrl}${p.url}');
       playerLoadMedia(url, start: at ?? p.startAt, alang: lang, play: true); // past any logo
+      if (_startPaused) playerSetProp('pause', true);
       _resumeSubtitle = next.externalSubtitle ?? p.resumeSubtitle;
       // The delay was the last episode's: mpv would keep it for this one.
       _endTiming();
@@ -1115,6 +1127,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
       unawaited(_loadSubsAfterSwitch(url, next.fileId, track: next.subtitleTrack));
     } catch (_) {
       if (mounted) Navigator.of(context).pop('ended');
+    } finally {
+      _starting = false;
     }
   }
 

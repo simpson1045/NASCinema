@@ -31,6 +31,7 @@ class FakeMpv implements MpvController {
   double length = 1300;
   List<Map<String, Object>> chapters = const [];
   String subPos = '100';
+  int width = 3840;
 
   @override
   bool paused = false;
@@ -55,8 +56,8 @@ class FakeMpv implements MpvController {
 
   @override
   Future<dynamic> getProperty(String name) async => switch (name) {
-        'osd-width' => 3840,
-        'osd-height' => 2160,
+        'osd-width' => width,
+        'osd-height' => width * 9 ~/ 16,
         'track-list' => <dynamic>[],
         'chapter-list' => chapters,
         _ => null,
@@ -145,6 +146,7 @@ void main() {
   late FakeMpv mpv;
   late List<String> asked;
   // What each piece showed when it was last painted.
+  final scales = <String, double>{};
   late Map<String, ({double position, int tab, int focus, bool paused, bool skip, int cast, List<int> now, String first, List<double> chapters})> painted;
 
   Future<void> settle(WidgetTester t, [int ms = 1000]) async {
@@ -168,6 +170,7 @@ void main() {
     PlayerUi.debugImage = (_) async => null;
     PlayerUi.debugPaint = (piece, s, scale, steps) async {
       final name = uiPieces.entries.firstWhere((e) => e.value == piece).key;
+      scales[name] = scale;
       painted[name] = (
         position: s.position, tab: s.tab, focus: s.focus[s.tab],
         paused: s.paused, skip: s.skipIntro, cast: s.info.cast.length,
@@ -236,6 +239,19 @@ void main() {
     await press(t, PadButton.a);
     await settle(t, 7000);
     expect(mpv.up, isEmpty);
+  }, play: noIntro);
+
+  player('the window grew while it was up: all of it is drawn again', (t) async {
+    mpv.width = 1440;
+    await press(t, PadButton.up);
+    expect(scales['cast'], 0.75);
+    mpv
+      ..width = 3840
+      ..at = 101;
+    await settle(t);
+    expect({for (final n in ['logo', 'title', 'bar', 'cast', 'hints', 'clock']) scales[n]}, {2.0});
+    final last = mpv.log.lastWhere((l) => l.startsWith('overlay-add ${_id('cast')} ')).split(' ');
+    expect(int.parse(last[2]), (uiPieces['cast']!.rect.left * 2).round(), reason: 'and put in the right place');
   }, play: noIntro);
 
   player('paused from somewhere else (the remote): it comes up too', (t) async {

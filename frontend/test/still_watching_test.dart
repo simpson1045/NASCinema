@@ -13,6 +13,8 @@ import 'package:nascinema/services/awake.dart';
 import 'package:nascinema/services/cast_controller.dart';
 import 'package:nascinema/services/gamepad/pad_dispatch.dart';
 import 'package:nascinema/services/mpv/mpv_controller.dart';
+import 'package:nascinema/services/mpv/player_ui.dart';
+import 'package:nascinema/services/mpv/player_ui_art.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -44,7 +46,12 @@ class ClockMpv implements MpvController {
   @override
   Map<String, String> stats() => const {};
   @override
-  Future<dynamic> getProperty(String name) async => null;
+  Future<dynamic> getProperty(String name) async => switch (name) {
+        'osd-width' when width > 0 => width,
+        'osd-height' when width > 0 => width * 9 ~/ 16,
+        _ => null,
+      };
+  int width = 0; // of the video window; 0 = no answer, so nothing is drawn
   @override
   void setProperty(String name, Object? value) {
     if (name == 'pause') paused = value == true;
@@ -88,6 +95,7 @@ void main() {
   late List<int> order;
   late List<int> wentBack;
   Object? closed;
+  var slow = Duration.zero; // how long the server takes to answer Play
 
   UpNextInfo ep(int n) => UpNextInfo(fileId: n, title: 'Show · S1E$n · Name $n', heading: 'Show');
 
@@ -127,6 +135,7 @@ void main() {
     order = [];
     wentBack = [];
     closed = null;
+    slow = Duration.zero;
     var current = 1;
     final nav = GlobalKey<NavigatorState>();
     await http.runWithClient(() async {
@@ -167,6 +176,7 @@ void main() {
             return http.Response('{}', 200);
           }
           if (path.startsWith('/api/play/')) {
+            await Future<void>.delayed(slow);
             return http.Response(jsonEncode({
                   'mode': 'direct',
                   'url': '/api/stream/$id/direct',
@@ -357,6 +367,64 @@ void main() {
       expect(find.byType(BpStillWatching), findsNothing);
       expect(saved.keys, [1, 2, 3, 4, 5, 6]);
     });
+  });
+
+  /// The credits of episode 1, with the Up Next screen on.
+  Future<void> credits(WidgetTester t) async {
+    mpv.position = 1262;
+    await settle(t);
+    mpv.position = 1287;
+    await settle(t);
+  }
+
+  testWidgets('Up Next: A starts it, A again pauses it, also before it has loaded', (t) async {
+    await withPlayer(t, () async {
+      await credits(t);
+      slow = const Duration(milliseconds: 600);
+      PadDispatch.dispatch(PadButton.a);
+      await settle(t, 200);
+      expect(mpv.loaded, isEmpty);
+      await press(t, PadButton.a);
+      expect(mpv.loaded.map((l) => l.$1), ['2'], reason: 'loaded once');
+      expect(mpv.paused, isTrue);
+      await press(t, PadButton.a);
+      expect(mpv.paused, isFalse);
+      await credits(t);
+      await press(t, PadButton.a);
+      expect((mpv.loaded.last.$1, mpv.paused), ('3', false), reason: 'one press just plays it');
+      await press(t, PadButton.a);
+      expect((mpv.loaded.last.$1, mpv.paused), ('3', true));
+    });
+  });
+
+  // B99 S6E6, 2026-12-31: paused while the picture was still growing back from
+  // the credits, and the whole screen stayed tiny in the corner.
+  testWidgets('Up Next: A, then A right away: the screen is drawn for the full window', (t) async {
+    final scales = <String, double>{};
+    PlayerUi.debugImage = (_) async => null;
+    PlayerUi.debugPaint = (piece, s, scale, steps) async {
+      scales[uiPieces.entries.firstWhere((e) => e.value == piece).key] = scale;
+      return (bgra: Uint8List(0), width: 1, height: 1);
+    };
+    debugStoreBitmap = (name, _) async => 'C:/x/$name.bgra';
+    await withPlayer(t, () async {
+      await credits(t);
+      mpv.width = 1440;
+      PadDispatch.dispatch(PadButton.a);
+      await t.pump(const Duration(milliseconds: 50));
+      PadDispatch.dispatch(PadButton.a);
+      for (final w in [1474, 1706, 2447, 3305, 3741, 3839, 3840]) {
+        await t.pump(const Duration(milliseconds: 60));
+        mpv.width = w;
+      }
+      await settle(t, 3000);
+      expect(mpv.paused, isTrue);
+      expect(scales.keys, containsAll(['logo', 'title', 'bar', 'cast', 'hints', 'clock']));
+      expect(scales.values.toSet(), {2.0});
+    });
+    PlayerUi.debugImage = null;
+    PlayerUi.debugPaint = null;
+    debugStoreBitmap = null;
   });
 
   testWidgets('Space on a real keyboard asks too, and leaves it paused', (t) async {

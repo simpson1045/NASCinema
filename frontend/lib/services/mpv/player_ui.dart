@@ -352,6 +352,13 @@ class PlayerUi {
       _w = w.round();
       _h = h.round();
       _ready.clear();
+      // What's up was drawn for the old size: all of it again, not piece by piece.
+      if (_shown.isNotEmpty) {
+        final gen = _gen;
+        _run(() async {
+          if (gen == _gen) await _present(_mode, gen);
+        });
+      }
     }
     return true;
   }
@@ -442,6 +449,7 @@ class PlayerUi {
     _run(() async {
       // Held buttons ask faster than this paints: one pass takes them all.
       _updating = false;
+      await _measure(); // the window may have grown since
       final now = _dirty.toList();
       _dirty.clear();
       for (final n in now) {
