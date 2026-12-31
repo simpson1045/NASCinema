@@ -10,8 +10,9 @@ Current version: **0.5.0+97 (b97)** on ELKO and on the NAS updater; server at 9f
 **RIGHT NOW: two drives are being checked in a two-slot USB dock on the NAS. NOBODY touches the dock, presses its Clone button, or restarts the NAS.**
 (Full story and every command: memory `ssd-pool-replacement-checklist`.)
 - **Barracuda 8 TB** (pool `ssdrescue`) = the BEST copy of the 312 movies from the dying SSDs (301 perfect, 11 with 0.7-3.5 MB gaps, list on the NAS in
-  documents). Its scrub: 22% at 4:32 PM, ~6 AM 12/31. So far 4K repaired, 2 checksum errors, no movie named. Must END with no movie in
-  `zpool status -v ssdrescue` before the SSDs are wiped or go to Samsung. (The old 8564 errors are from when it was unplugged mid-scrub.)
+  documents). Its scrub: 24% at 4:58 PM, ~6 AM 12/31. `zpool status -v` names 4 movies (Aquaman, Madagascar, Moana, Willy Wonka 1971) + metadata:
+  all 8564 errors are from when it was unplugged mid-scrub, not one new since. They should clear when this scrub ends (ZFS can need a second
+  one). If any movie is STILL named then: copy it again from the SSDs. No wiping or shipping the SSDs before that list is empty.
 - **New 14 TB** (replaces the slow 6 TB `sdd` in the main pool): read-only pass over every sector, unit `newdrive-read`, log /root/newdrive/read.log,
   ~0.4 TB at 4:30 PM with 0 bad, ~midnight 12/31. READ-DONE bad 0 = keep it; else it goes back (30 days). Its own SMART test can't finish on this
   dock (reset every 90 min).
