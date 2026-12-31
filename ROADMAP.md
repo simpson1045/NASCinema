@@ -159,6 +159,7 @@ The soul of the app — what makes it NASCinema and not a sterile grid.
 - [ ] **"Because it's raining" rows** — tie into NASRadio's NWS weather ⭐ 🎬 🟡 🔁
 - [ ] **Scheduled premieres** — "Dune plays at 8pm Friday" 🎬 🟡
 - [ ] **Lobby ambiance** — subtle theme music on the home screen (toggle) 🎬 🟢
+- [ ] **Holiday trailers on the home screen** (Matt, 2026-12-30) — the big picture plays trailers that fit the date: Christmas, Groundhog Day, July 4th (Independence Day, The Patriot, National Treasure)... Server only: a date → movies list for the featured pick in `/api/home`; the Christmas row and tag already exist 🎬 🟢
 - [ ] Now-playing ambient blurred backdrop 🟢 🔁
 
 ---
@@ -217,7 +218,7 @@ this; every ripper wants it. Full design in **[EXTRAS_DB.md](EXTRAS_DB.md)**.
 - [ ] Clip sharing — timestamped link to a scene
 - [ ] Co-watching chat / reactions overlay
 - [ ] **Linux desktop client** — Flutter `linux` target (no `frontend/linux` yet; CI builds Windows/Android/web only). Uses the media_kit player leg, not the Windows mpv `--wid` path; needs a CI job + testing on Linux Mint 🟡
-- [ ] iOS + tvOS native clients
+- [ ] **Apps for Roku, Fire TV, Android, Mac, iOS** (Matt, 2026-12-30: "at some point"). Roku channel exists in `roku/` (not in use); Android is in the Flutter app; Mac + iOS + tvOS not started
 - [ ] Multi-NAS / multi-library federation
 - [ ] Extract shared **`nas-core`** package (auth, tokens, transcode-cache, TV shell) once duplication with NASRadio is real
 

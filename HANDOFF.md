@@ -27,6 +27,10 @@ Current version: **0.5.0+97 (b97)** on ELKO and on the NAS updater; server at 9f
   same state (2 / 2, three readings; no second test notification sent). NOT measured: programs that draw their own popups
   (Steam, GeForce etc.), which don't go through Windows. No fix needed unless one of those shows up.
 
+**HIS WISH LIST (12/30, "at some point, not necessarily now"):** apps for Roku, Fire TV, Android (Mac, iOS), casting (built and working in June, not
+  tried lately), holiday trailers on the home screen (easy, server only; Christmas row + tag exist, all the movies he named are in the library
+  with trailers). All in ROADMAP.md.
+
 **OFFERED, no answer yet:** "On screen now" + trivia for B99 Season 6 (he's at S5E20 on 12/30, 5:10 PM; S5E21-S6E3 played by themselves overnight, set back to unwatched 5:12 PM at his ask; tools/onscreen/season.py is set to season 5, change
   the number), the two 2009 MythBusters specials, the frame-drop logger on ELKO, frames dropped with a 4K HDR movie.
 
