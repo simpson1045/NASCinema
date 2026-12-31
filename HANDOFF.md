@@ -21,9 +21,11 @@ Current version: **0.5.0+97 (b97)** on ELKO and on the NAS updater; server at 9f
   nascinema-strip, jellyfin, transmission, then the swap, with Matt. Offered: NASCinema plays the rescued movies straight off the Barracuda.
 - ADMS down? `adms-spare` on PCREPS works (memory adms-spare-on-pcreps). One command through it: python C:\Temp\adms-spare\s.py NASHOST 60 < script.
 
-**ASKED 12/30, 4:55 PM: does NASCinema keep Windows notifications off the screen? NO.** Nothing in the app does it (searched lib + the Windows runner).
-  Windows has its own automatic do-not-disturb rules, but whether they notice NASCinema (a borderless window) is NOT measured: with the app CLOSED
-  ELKO reported "accepts notifications". NEXT: measure SHQueryUserNotificationState with NASCinema open and with a film playing, then propose a fix.
+**WINDOWS NOTIFICATIONS OVER NASCINEMA: WINDOWS HOLDS THEM BACK BY ITSELF (measured on ELKO 12/30, evening, b97).** Nothing in our app does it, but
+  with NASCinema open full screen in movie mode, sitting in the MENU, Windows reports "full-screen app" (state 2, focus assist 2; with the app closed it was 5). A
+  real test notification did not show in two screenshots of the TV and went to the notification center instead. NOT measured: with something
+  PLAYING (same check next time he's watching: SHQueryUserNotificationState should say 2, 3 or 4), and programs that draw their own popups
+  (Steam, GeForce etc.), which don't go through Windows. No fix needed unless one of those shows up.
 
 **OFFERED, no answer yet:** "On screen now" + trivia for B99 Season 6 (he's in it: S6E4 on 12/30; tools/onscreen/season.py is set to season 5, change
   the number), the two 2009 MythBusters specials, the frame-drop logger on ELKO, frames dropped with a 4K HDR movie.
