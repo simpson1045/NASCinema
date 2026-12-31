@@ -11,6 +11,7 @@ enum PadGlyph {
   y('button_color_y'),
   lb('lb'),
   rb('rb'),
+  leftClick('stick_l_press'),
   dpadHorizontal('dpad_horizontal'),
   dpadVertical('dpad_vertical'),
   dpadUp('dpad_up'),

@@ -23,13 +23,14 @@ typedef _GetStateDart = int Function(int userIndex, Pointer<Uint8> state);
 // XINPUT_GAMEPAD wButtons bits.
 const _dpadUp = 0x0001, _dpadDown = 0x0002, _dpadLeft = 0x0004;
 const _dpadRight = 0x0008, _start = 0x0010, _back = 0x0020;
-const _lb = 0x0100, _rb = 0x0200;
+const _ls = 0x0040, _lb = 0x0100, _rb = 0x0200;
 const _a = 0x1000, _b = 0x2000, _x = 0x4000, _y = 0x8000;
 
 const _stickDeadzone = 16000; // of ±32767 — firm push, not a resting drift
 const _scrollDeadzone = 8000; // right stick scrolls, so it can start gentler
 const _repeatDelay = Duration(milliseconds: 400);
 const _repeatEvery = Duration(milliseconds: 110);
+const _longPress = Duration(milliseconds: 500);
 
 class Gamepad {
   Gamepad._();
@@ -42,6 +43,14 @@ class Gamepad {
   /// scaled from the deadzone edge so a light push scrolls slowly.
   final _scroll = StreamController<double>.broadcast();
   Stream<double> get scroll => _scroll.stream;
+
+  /// Left stick pressed in: false for a click (when it's let go), true for a
+  /// long press (as soon as it is one). Apart from [presses] because only
+  /// keyboards care about it.
+  final _leftClick = StreamController<bool>.broadcast();
+  Stream<bool> get leftClick => _leftClick.stream;
+  DateTime? _leftSince;
+  bool _leftWasLong = false;
 
   _GetStateDart? _getState;
   Pointer<Uint8>? _state;
@@ -84,6 +93,7 @@ class Gamepad {
     if (get(_slot!, st) != 0) {
       _slot = null; // pad turned off / unplugged
       _held = {};
+      _leftSince = null;
       return;
     }
     final bytes = st.asTypedList(16);
@@ -92,7 +102,20 @@ class Gamepad {
       final v = bytes[lo] | (bytes[lo + 1] << 8);
       return v >= 0x8000 ? v - 0x10000 : v;
     }
-    final lx = s16(8), ly = s16(10), ry = s16(14);
+    // Pressing the stick in tilts it a little: that isn't a direction.
+    final clicked = buttons & _ls != 0;
+    final lx = clicked ? 0 : s16(8), ly = clicked ? 0 : s16(10), ry = s16(14);
+    if (clicked) {
+      final since = _leftSince ??= now;
+      if (!_leftWasLong && now.difference(since) >= _longPress) {
+        _leftWasLong = true;
+        _leftClick.add(true);
+      }
+    } else if (_leftSince != null) {
+      if (!_leftWasLong) _leftClick.add(false);
+      _leftSince = null;
+      _leftWasLong = false;
+    }
     if (ry.abs() > _scrollDeadzone) {
       final v = (ry.abs() - _scrollDeadzone) / (32767 - _scrollDeadzone);
       _scroll.add(ry > 0 ? v : -v);

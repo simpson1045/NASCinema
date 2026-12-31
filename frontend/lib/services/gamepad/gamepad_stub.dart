@@ -11,5 +11,7 @@ class Gamepad {
 
   Stream<double> get scroll => const Stream.empty();
 
+  Stream<bool> get leftClick => const Stream.empty();
+
   void start() {}
 }

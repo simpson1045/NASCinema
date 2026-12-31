@@ -198,10 +198,9 @@ void main() {
         for (final ch in text.split('')) {
           final row = rows.indexWhere((x) => x.contains(ch.toLowerCase()));
           final up = ch != ch.toLowerCase();
-          if (up) PadDispatch.dispatch(PadButton.y);
+          if (up) PadDispatch.clickLeft(); // Shift, for this one letter
           await go(row, rows[row].indexOf(ch.toLowerCase()));
           PadDispatch.dispatch(PadButton.a);
-          if (up) PadDispatch.dispatch(PadButton.y);
           await t.pump();
         }
       }
@@ -226,6 +225,67 @@ void main() {
       expect(done(), 1);
       expect(auth.username, 'matt');
       auth.debugSet(); // stops its hourly timer
+    });
+  });
+
+  testWidgets('couch: around the edges, Shift, Caps Lock and symbols', (t) async {
+    await on(FakeServer(), () async {
+      await auth.open(nas);
+      await show(t, couch: true);
+      void press(List<PadButton> b) => b.forEach(PadDispatch.dispatch);
+      Future<void> says(String s) async {
+        await t.pump();
+        expect(find.text('$s▏'), findsOneWidget);
+      }
+
+      const a = PadButton.a, left = PadButton.left, right = PadButton.right;
+      press([left, a]); // q, around to p
+      await says('p');
+      press([right, a]); // and back
+      await says('pq');
+
+      PadDispatch.clickLeft();
+      press([a, a]); // one capital, then small again
+      await says('pqQq');
+      PadDispatch.clickLeft(long: true);
+      press([a, a]);
+      await says('pqQqQQ');
+      PadDispatch.clickLeft(); // a click ends Caps Lock
+      press([a]);
+      await says('pqQqQQq');
+
+      press([PadButton.up]);
+      PadDispatch.clickLeft();
+      press([a, a]); // Shift+1, then 1
+      await says('pqQqQQq!1');
+
+      press([PadButton.y, PadButton.down, a, PadButton.y, a]); // ! then q again
+      await says('pqQqQQq!1!q');
+    });
+  });
+
+  testWidgets('couch: every character a password can have is on the keyboard', (t) async {
+    await on(FakeServer(), () async {
+      await auth.open(nas);
+      await show(t, couch: true);
+      final seen = <String>{' '}; // Space has a key of its own
+      void look() => seen.addAll([
+            for (final w in t.widgetList<Text>(find.byType(Text)))
+              if ((w.data ?? '').length == 1) w.data!
+          ]);
+      await t.pump();
+      look();
+      PadDispatch.clickLeft(long: true);
+      await t.pump();
+      look();
+      PadDispatch.dispatch(PadButton.y);
+      await t.pump();
+      look();
+      final missing = [
+        for (var c = 32; c < 127; c++)
+          if (!seen.contains(String.fromCharCode(c))) String.fromCharCode(c)
+      ];
+      expect(missing, isEmpty);
     });
   });
 

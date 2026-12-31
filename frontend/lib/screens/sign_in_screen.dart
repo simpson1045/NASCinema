@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -9,6 +11,9 @@ import '../widgets/pad_hints.dart';
 enum _Mode { signIn, invite, setup }
 
 enum _Field { code, username, password }
+
+/// Shift: once = the next letter only, lock = until it's turned off.
+enum _Shift { off, once, lock }
 
 /// Sign in, make the first account on a new server, or make your own account
 /// with an invite code. [couch] draws it for the TV, with its own keyboard for
@@ -39,12 +44,15 @@ class _SignInScreenState extends State<SignInScreen> {
   String? _error;
 
   // The couch keyboard.
-  bool _caps = false;
+  _Shift _shift = _Shift.off;
+  StreamSubscription<bool>? _stick;
   bool _symbols = false;
   int _row = 1, _col = 0;
   bool _typing = false; // the last key came from a real keyboard
 
   static const _letters = ['1234567890', 'qwertyuiop', 'asdfghjkl-', 'zxcvbnm._@'];
+  // What Shift makes of the number row, as on a real keyboard.
+  static const _shifted = r'!@#$%^&*()';
   static const _signs = ['1234567890', r'!@#$%^&*()', "-_=+[]{};:", r"""'",.<>/?\|`~"""];
   static const _actions = ['SHIFT', 'SIGNS', 'SPACE', 'DELETE', 'SHOW'];
 
@@ -60,8 +68,14 @@ class _SignInScreenState extends State<SignInScreen> {
 
   /// Keyboard rows, top to bottom: four of characters, the actions, the buttons.
   List<List<String>> get _rows => [
-        for (final r in _symbols ? _signs : _letters)
-          [for (final c in r.split('')) _caps ? c.toUpperCase() : c],
+        if (_symbols)
+          for (final r in _signs) r.split('')
+        else
+          for (final (i, r) in _letters.indexed)
+            if (i == 0 && _shift == _Shift.once)
+              _shifted.split('')
+            else
+              [for (final c in r.split('')) _shift == _Shift.off ? c : c.toUpperCase()],
         _actions,
         _buttons,
       ];
@@ -69,12 +83,18 @@ class _SignInScreenState extends State<SignInScreen> {
   @override
   void initState() {
     super.initState();
-    if (widget.couch) PadDispatch.add(_onPad);
+    if (widget.couch) {
+      PadDispatch.add(_onPad);
+      _stick = PadDispatch.leftClick.listen((long) => setState(() => _shift = long
+          ? (_shift == _Shift.lock ? _Shift.off : _Shift.lock)
+          : (_shift == _Shift.off ? _Shift.once : _Shift.off)));
+    }
   }
 
   @override
   void dispose() {
     if (widget.couch) PadDispatch.remove(_onPad);
+    _stick?.cancel();
     for (final c in _text.values) {
       c.dispose();
     }
@@ -155,7 +175,8 @@ class _SignInScreenState extends State<SignInScreen> {
   void _press(String k) {
     switch (k) {
       case 'SHIFT':
-        setState(() => _caps = !_caps);
+        // With A there's no long press: again for Caps Lock, again for off.
+        setState(() => _shift = _Shift.values[(_shift.index + 1) % _Shift.values.length]);
       case 'SIGNS':
         setState(() => _symbols = !_symbols);
       case 'SPACE':
@@ -175,6 +196,7 @@ class _SignInScreenState extends State<SignInScreen> {
         _setMode(_Mode.signIn);
       default:
         _type(k);
+        if (_shift == _Shift.once) setState(() => _shift = _Shift.off);
     }
   }
 
@@ -196,7 +218,7 @@ class _SignInScreenState extends State<SignInScreen> {
         _col = (at * rows[to].length).floor().clamp(0, rows[to].length - 1);
         _row = to;
       } else {
-        _col = (_col + dx).clamp(0, rows[_row].length - 1);
+        _col = (_col + dx) % rows[_row].length; // off one side, back on the other
       }
     });
   }
@@ -218,7 +240,7 @@ class _SignInScreenState extends State<SignInScreen> {
       case PadButton.x:
         _press('DELETE');
       case PadButton.y:
-        _press('SHIFT');
+        _press('SIGNS');
       case PadButton.lb:
         _switchField(-1);
       case PadButton.rb:
@@ -404,11 +426,12 @@ class _SignInScreenState extends State<SignInScreen> {
                       ),
                     ),
                     PadHints([
-                      (PadGlyph.a, 'Type'),
-                      (PadGlyph.x, 'Delete'),
-                      (PadGlyph.y, 'Capitals'),
-                      (PadGlyph.lb, 'Field up'),
-                      (PadGlyph.rb, 'Field down'),
+                      const (PadGlyph.a, 'Type'),
+                      const (PadGlyph.x, 'Delete'),
+                      (PadGlyph.y, _symbols ? 'Letters' : 'Symbols'),
+                      const (PadGlyph.leftClick, 'Shift (hold: Caps Lock)'),
+                      const (PadGlyph.lb, 'Field up'),
+                      const (PadGlyph.rb, 'Field down'),
                       (PadGlyph.menu, _field == _fields.last ? _goLabel : 'Next'),
                       (PadGlyph.b, _mode == _Mode.invite ? 'Back' : 'Change server'),
                     ]),
@@ -511,8 +534,8 @@ class _SignInScreenState extends State<SignInScreen> {
 
   Widget _keyCap(String k, {required bool focused}) {
     final label = switch (k) {
-      'SHIFT' => 'Capitals',
-      'SIGNS' => _symbols ? 'Letters' : 'Symbols',
+      'SHIFT' => _shift == _Shift.lock ? 'CAPS LOCK' : 'Shift',
+      'SIGNS' => _symbols ? 'abc' : r'!#$ Symbols',
       'SPACE' => 'Space',
       'DELETE' => '⌫',
       'SHOW' => _show ? 'Hide' : 'Show',
@@ -521,7 +544,7 @@ class _SignInScreenState extends State<SignInScreen> {
       'SIGNIN' => 'I have an account',
       _ => k,
     };
-    final on = (k == 'SHIFT' && _caps) || (k == 'SHOW' && _show);
+    final on = (k == 'SHIFT' && _shift != _Shift.off) || (k == 'SHOW' && _show);
     final color = focused
         ? Colors.white
         : k == 'GO'

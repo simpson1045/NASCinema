@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 
 import '../flag_service.dart';
@@ -33,6 +35,7 @@ class PadDispatch {
     });
     Gamepad.instance.presses.listen(_dispatch);
     Gamepad.instance.scroll.listen(_scrollPage);
+    Gamepad.instance.leftClick.listen(_leftClick.add);
   }
 
   /// Right stick: scroll whatever vertical list the focused page has — the
@@ -68,6 +71,14 @@ class PadDispatch {
     (ctx as Element).visitChildren(visit);
     return found;
   }
+
+  /// Left stick pressed in: false = a click, true = a long press.
+  static Stream<bool> get leftClick => _leftClick.stream;
+  static final _leftClick = StreamController<bool>.broadcast(sync: true);
+
+  /// Tests only: click the left stick.
+  @visibleForTesting
+  static void clickLeft({bool long = false}) => _leftClick.add(long);
 
   static void add(PadHandler h) => _handlers.add(h);
 
