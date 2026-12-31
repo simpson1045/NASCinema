@@ -51,7 +51,9 @@ Current version: **0.5.0+97 (b97)** on ELKO and on the NAS updater; server at 9f
   81 tests; the long press itself is read from the real controller (gamepad_windows.dart) and only he can try that.
 - house_cinema launch says "didn't connect" and doesn't bring the app to the front while it waits at the sign-in screen: run
   C:/Users/matth/.adms-desktop/front_app.ps1 on ELKO (run_desktop) by hand.
-- LEFT: (1) he signs in; (2) with his yes: NASCINEMA_REQUIRE_LOGIN=true + `docker compose up -d` (a plain restart does NOT reread .env), then prove it
+- **b100 (d37761c) BUILT and staged on ELKO (update-b100.zip), swap when he says so:** Shift and Caps Lock light up (his ask): gold outline for one letter, solid
+  gold for Caps Lock. 81 tests, every state looked at. HE SIGNED IN on b99 with the controller (~7:30 PM, the app reconnected).
+- LEFT: (1) swap b100; (2) with his yes: NASCINEMA_REQUIRE_LOGIN=true + `docker compose up -d` (a plain restart does NOT reread .env), then prove it
   from the shop's network; (3) publish b99 to the updater; (4) new web app on the NAS (the live one is from October and can't sign in). At Dad's and the
   shop he uses JELLYFIN, so web and Android aren't blockers. Android (updater has build 71 from October) needs a real release or a Gradle build.
 - SHOP IDEA (his): NASCinema on the Windows PC on the LG (B4, he thinks) there = same app as ELKO; or the TV's own browser with the new web app (not tried).
