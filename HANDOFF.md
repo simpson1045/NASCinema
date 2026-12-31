@@ -27,11 +27,12 @@ Current version: **0.5.0+97 (b97)** on ELKO and on the NAS updater; server at 9f
   same state (2 / 2, three readings; no second test notification sent). NOT measured: programs that draw their own popups
   (Steam, GeForce etc.), which don't go through Windows. No fix needed unless one of those shows up.
 
-**IN PROGRESS: SIGN-IN, THE SAME WAY AS NASRADIO (12/30, Matt: "Yes please"; plan + why: memory nascinema-public-no-login).**
+**SIGN-IN, THE SAME WAY AS NASRADIO: LIVE AND ON (12/30, 7:46 PM, Matt: "Yes to both"; story: memory nascinema-public-no-login).** Proven from the shop's
+  network: 14 addresses answer 401 without a sign-in, the live connection too; ELKO stayed signed in and reconnected by itself.
 - SERVER PART WRITTEN, 100 tests pass (b45f4de), NOT DEPLOYED: app/auth.py (accounts, tokens, invites), app/guard.py (one gate in front of every endpoint:
   open / media token / admins only), app/api/auth.py, migration 0019 (invites), tests/test_login.py (walks EVERY endpoint as a stranger; a new
   endpoint that changes something must be put on the admin or the user side there). Needs aiosqlite in the test venv.
-- Switch: NASCINEMA_REQUIRE_LOGIN, ON by default. The NAS .env has it false so the app on ELKO (b97, can't sign in) keeps working.
+- Switch: NASCINEMA_REQUIRE_LOGIN, on by default.
 - APP PART WRITTEN, 79 tests pass (ada18b5), NOT BUILT FOR WINDOWS: services/auth_service.dart (Auth + serverHttp: every request to our server goes
   through it; Auth.media() for addresses handed to players/TV), screens/sign_in_screen.dart (couch keyboard + ordinary form),
   screens/account_section.dart (Settings: change password, sign out, people, invites). New package: flutter_secure_storage (as NASRadio).
@@ -43,19 +44,18 @@ Current version: **0.5.0+97 (b97)** on ELKO and on the NAS updater; server at 9f
   with a sign-in and not without one.
 - SERVER DEPLOYED 12/30 6:36 PM (fa47858, migration 0019), LOGIN STILL OFF. Checked: ELKO's b97 reconnected, B99 still paused at its spot. Database
   backup: apps/nascinema/backups/before-login-20261230.sql.gz. deploy.sh now ships manage_users.py. night_intros.py (NAS only) signs in by itself.
-- **b99 IS LIVE ON ELKO (12/30, 7:19 PM, Matt: "Now pleeeeease")**, 98/98 hashes, sign-in screen seen on the TV; NOT on the updater. b98 was there from
-  6:49 PM. Roll back with C:/NASCinema/renderer-b97-backup (before sign-in) or renderer-b98-backup. Right after the start a second, empty
-  nascinema.exe (child of the first, no window) was there for under a minute; no crash or error logged, cause not known. He has a temporary password (set with manage_users.py) to change in Settings. B99 S5E21 is safe at 8:12.
+- **b100 (0.5.0+100, d37761c) IS LIVE ON ELKO (12/30, ~7:44 PM)**, 98/98 hashes, still signed in after the swap. NOT on the updater. Roll back with
+  C:/NASCinema/renderer-b99-backup or -b98-backup (b97 and older can't sign in: they need the switch off). In it: Shift and Caps Lock light up.
+- To switch sign-in off in an emergency: NASCINEMA_REQUIRE_LOGIN=false in apps/nascinema/.env + `docker compose up -d` there (~40 s; a plain restart
+  does NOT reread .env).
+- His password is still the temporary one from chat (token version 2 at 7:47 PM): remind him, Settings > Change password.
 - In b99 (49779c8): his three asks on the couch keyboard: left/right wrap around, left
   stick click = Shift for one letter (long press = Caps Lock), special characters easy to find (Y = symbols; Shift turns the number row into !@#).
   81 tests; the long press itself is read from the real controller (gamepad_windows.dart) and only he can try that.
 - house_cinema launch says "didn't connect" and doesn't bring the app to the front while it waits at the sign-in screen: run
   C:/Users/matth/.adms-desktop/front_app.ps1 on ELKO (run_desktop) by hand.
-- **b100 (d37761c) BUILT and staged on ELKO (update-b100.zip), swap when he says so:** Shift and Caps Lock light up (his ask): gold outline for one letter, solid
-  gold for Caps Lock. 81 tests, every state looked at. HE SIGNED IN on b99 with the controller (~7:30 PM, the app reconnected).
-- LEFT: (1) swap b100; (2) with his yes: NASCINEMA_REQUIRE_LOGIN=true + `docker compose up -d` (a plain restart does NOT reread .env), then prove it
-  from the shop's network; (3) publish b99 to the updater; (4) new web app on the NAS (the live one is from October and can't sign in). At Dad's and the
-  shop he uses JELLYFIN, so web and Android aren't blockers. Android (updater has build 71 from October) needs a real release or a Gradle build.
+- LEFT: publish b100 to the updater; new web app on the NAS (the live one is from October and can't sign in, so the browser shows nothing useful now);
+  Android (updater has build 71 from October, can't sign in) needs a real release or a Gradle build. At Dad's and the shop he uses JELLYFIN.
 - SHOP IDEA (his): NASCinema on the Windows PC on the LG (B4, he thinks) there = same app as ELKO; or the TV's own browser with the new web app (not tried).
 - NOT TESTED: casting to a real TV, Android, a real controller on the sign-in screen.
 - Claude's Bash refuses commands with `rm -rf` in them, even with Matt's OK: leave deletes out.
