@@ -63,8 +63,10 @@ Current version: **0.5.0+97 (b97)** on ELKO and on the NAS updater; server at 9f
   of the 8), New Year's, Groundhog Day (all 8 the same one, his favorite), Valentine's, April Fools' (spoofs), May the 4th, June 11 (only Jurassic), July 1-4,
   July 20 (Apollo 11), Oct 21, Halloween (Oct 15-31), Thanksgiving week. Skipped: St. Patrick's (nothing fits), Easter (only The Passion of the Christ).
   Tried on the real library for every date. Rogue One + Solo are listed for when they're back. NASCINEMA_TIMEZONE sets where "today" is.
-- "spdif" in the library = OUR 40 s TrueHD test clip (/movies/spdif_truehd_sample.mkv, Revenge of the Sith sound). KEEP the file (note further down);
-  Matt was asked whether it may move out of the movies folder so it stops showing up.
+- "spdif" IS OUT OF THE LIBRARY (12/30, 10:26 PM, Matt: "Yes"): OUR 40 s TrueHD test clip (Revenge of the Sith sound) moved, same hash, to
+  apps/nascinema/test-files/spdif_truehd_sample.mkv on the NAS (KEEP it); movie 362 + file 926 deleted from the database, no scan run. 567 movies now.
+- NEXT, HIS YES (12/30, 10:2x PM): B99 SEASON 6 "On screen now" + trivia, AFTER the Barracuda's scrub is done (~8:30 AM 12/31). Set the season number in
+  tools/onscreen/season.py, run with NASCINEMA_TOKEN; trivia rules in tools/trivia/README.md, show him the facts before sending them.
 
 **"STILL WATCHING?" (12/30, Matt: "Yes - go"): LIVE ON ELKO (b102, c5f3926, 12/30 ~9:55 PM), 98/98 hashes, S6E1 back at 11:15.** Roll back with
   C:/NASCinema/renderer-b100-backup. NOT on the updater yet (that has b100): publish once he's tried it. Episodes keep rolling; after 3 without a press (the one he
@@ -1236,7 +1238,7 @@ safe to remove once Matt is happy with the holiday look).
   lengths — The Mask, The Incredibles, Monty Python & the Holy Grail, First Blood never
   saved (commentary titles >256, Atmos channel_layout >32). Deploy, then rescan.
 - b60 installed on ELKO + published (home refresh, fresh movie pages, bitstream guard).
-- spdif_truehd_sample.mkv = KEEP (memory file) — I wrongly suggested deleting it.
+- spdif_truehd_sample.mkv = KEEP (memory file) — I wrongly suggested deleting it. (Since 12/30 in apps/nascinema/test-files.)
 - **Step 2 = app, b61 (979dcd2):** home "Up Next" (after Continue Watching; opens the
   show and plays that episode) + "TV Shows" (after Franchises); BpShowScreen (header,
   Play/Resume S·E + Start Over, season tabs, LB/RB, episode cards w/ progress + watched);
@@ -1271,7 +1273,7 @@ safe to remove once Matt is happy with the holiday look).
   uses fresh detail data. Next build (b60) = b59 + guard.
 - **Backend 9743879 live:** TMDB retries shorter titles; /api/rematch-unmatched fixed John
   Williams: The Berlin Concert + Wonder Woman 1984. Left: "PAR OWN 1080 (2014)" (unknown),
-  `/movies/spdif_truehd_sample.mkv` (40 s test clip — delete only on Matt's word).
+  `spdif_truehd_sample.mkv` (40 s test clip, since 12/30 in apps/nascinema/test-files — delete only on Matt's word).
 - LWAN 5.1: the downloaded DVD has NO audio in VOBs 1–2 (first 42.5 min) — not encrypted
   (0 scrambled packets). Needs a complete DVD source.
 
