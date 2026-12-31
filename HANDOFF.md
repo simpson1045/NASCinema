@@ -70,11 +70,10 @@ Current version: **0.5.0+97 (b97)** on ELKO and on the NAS updater; server at 9f
   http://SERVER:8400 go` skips the finished ones. The sign-in key is in C:/Temp/nascinema-xray/nc_t: remove that file when the scan is done.
 - B99 SEASON 6 TRIVIA: LIVE (12/30, Matt: "Yeah"): tools/trivia/data/b99-season-6.json, 39 facts, all 18 episodes, checked over the API. wiki_fetch.py and
   relations.py take the season / files and the server as arguments now.
-- AUTOMATIC TRIVIA FOR EVERYTHING (his question 12/30, PROPOSED, no go yet; 567 movies, 5766 episodes, 57 shows). Plan: articles found by TMDB id through
-  Wikidata, never by name (by name gave the wrong Michael Mosley and Reggie Lee tonight); facts about PEOPLE written once and reused in every title they're in;
-  a small Claude model writes them in batches, each with the exact source sentence; code checks that the sentence is really in the article, a second pass
-  checks the fact against it and for spoilers; nothing good = no fact. New titles get theirs after a scan. Trial first: B99 season 6 again, against the
-  hand-made set, plus a few movies he picks. Costs API money: his yes and a hard limit first.
+- AUTOMATIC TRIVIA FOR EVERYTHING (his question 12/30, NOT DECIDED, he isn't sure he wants it; 567 movies, 5766 episodes): NO API (that's for the shop), and
+  the app must not need Claude: it's public, for people replacing Plex. Proposed instead: (1) built into the server, no AI: marriages, family and awards from
+  Wikidata by TMDB id (never by name: that gave the wrong Michael Mosley and Reggie Lee tonight), works for anyone's library; (2) maybe later, trivia packs
+  we make on our side (by hand or the Agent SDK on his plan), downloaded by TMDB id.
 
 **"STILL WATCHING?" (12/30, Matt: "Yes - go"): LIVE ON ELKO (b102, c5f3926, 12/30 ~9:55 PM), 98/98 hashes, S6E1 back at 11:15.** Roll back with
   C:/NASCinema/renderer-b100-backup. NOT on the updater yet (that has b100): publish once he's tried it. Episodes keep rolling; after 3 without a press (the one he
