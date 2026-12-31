@@ -43,11 +43,17 @@ Current version: **0.5.0+97 (b97)** on ELKO and on the NAS updater; server at 9f
   with a sign-in and not without one.
 - SERVER DEPLOYED 12/30 6:36 PM (fa47858, migration 0019), LOGIN STILL OFF. Checked: ELKO's b97 reconnected, B99 still paused at its spot. Database
   backup: apps/nascinema/backups/before-login-20261230.sql.gz. deploy.sh now ships manage_users.py. night_intros.py (NAS only) signs in by itself.
-- b98 (0.5.0+98, 016b42a) BUILT on ALPINE (C:/Temp/nascinema-beta/out), NOT on the updater, NOT on ELKO.
-- LEFT, each with Matt's yes: (1) b98 on ELKO; (2) new password: `docker exec nascinema python manage_users.py passwd NAME --random`, he signs in and
-  changes it in Settings; (3) new web app on the NAS (the live one is from October and can't sign in; build it like C:/Temp/nascinema-uitest, keep
-  the old as web.prev) and a new ANDROID app (the updater has build 71 from October, can't sign in either; needs a real release from GitHub or a
-  Gradle build); (4) NASCINEMA_REQUIRE_LOGIN=true + `docker compose up -d` (a plain restart does NOT reread .env); (5) prove it from another network.
+- **b98 IS LIVE ON ELKO (12/30, 6:49 PM, Matt: "Yes - now")**, 97/97 hashes, sign-in screen seen on the TV; NOT on the updater. Roll back with
+  C:/NASCinema/renderer-b97-backup. He has a temporary password (set with manage_users.py) to change in Settings. B99 S5E21 is safe at 8:12.
+- **b99 (49779c8) BUILT and staged on ELKO (update-b99.zip), swap when he says so.** His three asks on the couch keyboard: left/right wrap around, left
+  stick click = Shift for one letter (long press = Caps Lock), special characters easy to find (Y = symbols; Shift turns the number row into !@#).
+  81 tests; the long press itself is read from the real controller (gamepad_windows.dart) and only he can try that.
+- house_cinema launch says "didn't connect" and doesn't bring the app to the front while it waits at the sign-in screen: run
+  C:/Users/matth/.adms-desktop/front_app.ps1 on ELKO (run_desktop) by hand.
+- LEFT: (1) he signs in; (2) with his yes: NASCINEMA_REQUIRE_LOGIN=true + `docker compose up -d` (a plain restart does NOT reread .env), then prove it
+  from the shop's network; (3) publish b99 to the updater; (4) new web app on the NAS (the live one is from October and can't sign in). At Dad's and the
+  shop he uses JELLYFIN, so web and Android aren't blockers. Android (updater has build 71 from October) needs a real release or a Gradle build.
+- SHOP IDEA (his): NASCinema on the Windows PC on the LG (B4, he thinks) there = same app as ELKO; or the TV's own browser with the new web app (not tried).
 - NOT TESTED: casting to a real TV, Android, a real controller on the sign-in screen.
 - Claude's Bash refuses commands with `rm -rf` in them, even with Matt's OK: leave deletes out.
 
