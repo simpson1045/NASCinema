@@ -1,6 +1,9 @@
 """The rest of B99 season 5, one at a time, next ones first. A file named STOP here ends it after the current one."""
-import json, subprocess, sys, time, urllib.request as u
+import json, os, subprocess, sys, time, urllib.request as u
 from pathlib import Path
+# NASCINEMA_TOKEN: a sign-in for scripts (python manage_users.py token NAME, on the server).
+_op = u.build_opener(); _op.addheaders = [("Authorization", "Bearer " + os.environ.get("NASCINEMA_TOKEN", ""))]
+u.install_opener(_op)
 B, W = "http://SERVER:8400", Path("C:/Temp/nascinema-xray")
 def get(p): return json.load(u.urlopen(B + p, timeout=60))
 shows = get("/api/shows"); shows = shows if isinstance(shows, list) else shows.get("shows") or shows.get("items")

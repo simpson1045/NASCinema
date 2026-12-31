@@ -117,7 +117,11 @@ def run(*args):
     return r.stdout
 
 
-show = get_json(f"{base}/api/shows/{show_id}")
+# A sign-in for scripts: manage_users.py token NAME
+SIGNED = {"Authorization": "Bearer " + os.environ.get("NASCINEMA_TOKEN", "")}
+show = get_json(f"{base}/api/shows/{show_id}", headers=SIGNED)
+media = ("?token=" + get_json(f"{base}/api/auth/media-token", headers=SIGNED)["media_token"]
+         if os.environ.get("NASCINEMA_TOKEN") else "")
 eps = sorted((e for e in show["episodes"] if e["season_number"] == season
               and e["episode_number"] is not None and first <= e["episode_number"] <= last
               and e.get("files")), key=lambda e: e["episode_number"])
@@ -139,7 +143,7 @@ for e in eps:
         words = json.load(open(words_p, encoding="utf-8"))
         log(f"  {len(words)} words from the earlier transcript")
     else:
-        subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", f"{base}/api/stream/{fid}/direct",
+        subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", f"{base}/api/stream/{fid}/direct{media}",
                         "-map", "0:a:0", "-vn", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", wav],
                        check=True)
         res = model.transcribe(wav, language="en", word_timestamps=True,

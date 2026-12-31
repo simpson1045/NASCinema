@@ -1,4 +1,7 @@
-import json, urllib.request as u, urllib.parse as p
+import json, os, urllib.request as u, urllib.parse as p
+# NASCINEMA_TOKEN: a sign-in for scripts (python manage_users.py token NAME, on the server).
+_op = u.build_opener(); _op.addheaders = [("Authorization", "Bearer " + os.environ.get("NASCINEMA_TOKEN", ""))]
+u.install_opener(_op)
 B="http://SERVER:8400"; ids={}; ep={}
 for f in [9167]+list(range(9262,9283)):
     j=json.load(u.urlopen(f"{B}/api/player-info/{f}",timeout=60)); ep[f]=(j["line"].split()[-1],j["title"],{c["id"]:c for c in j["cast"]})

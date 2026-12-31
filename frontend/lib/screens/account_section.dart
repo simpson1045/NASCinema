@@ -159,6 +159,7 @@ class _AccountSectionState extends State<AccountSection> {
     final auth = Auth.instance;
     if (!auth.signedIn) return const SizedBox.shrink();
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _card('ACCOUNT', [
           Text('Signed in as ${auth.username}${auth.isAdmin ? ' (admin)' : ''}',

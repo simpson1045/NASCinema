@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import time
 import urllib.request
@@ -135,7 +136,9 @@ def main() -> None:
     def ask(path: str, body: dict | None = None):
         r = urllib.request.Request(f"{o.server.rstrip('/')}{path}", method="PUT" if body else "GET",
                                    data=json.dumps(body).encode() if body else None,
-                                   headers={"Content-Type": "application/json"})
+                                   headers={"Content-Type": "application/json",
+                                            # a sign-in for scripts: manage_users.py token NAME
+                                            "Authorization": "Bearer " + os.environ.get("NASCINEMA_TOKEN", "")})
         return json.loads(urllib.request.urlopen(r, timeout=120).read())
 
     cv2, np, faces, film = _load(o.models, o.ffmpeg)
@@ -158,7 +161,11 @@ def main() -> None:
         z = np.load(o.faces)
         when, height, vecs = z["when"], z["height"] if "height" in z else z["boxes"][:, 3], z["vecs"]
     else:
-        source = o.source or f"{o.server.rstrip('/')}/api/stream/{o.file_id}/direct"
+        source = o.source
+        if not source:
+            source = f"{o.server.rstrip('/')}/api/stream/{o.file_id}/direct"
+            if os.environ.get("NASCINEMA_TOKEN"):
+                source += "?token=" + ask("/api/auth/media-token")["media_token"]
         rows = []
         for t, img in film(source, o.rate):
             rows += [(t, h, v) for h, v in faces(img)]
