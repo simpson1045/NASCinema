@@ -7,21 +7,33 @@ import '../../widgets/pad_hints.dart';
 
 enum StillWatching { keepGoing, firstUncounted, lastTouched }
 
+/// The spot they chose, and whether to close there instead of playing on.
+typedef StillWatchingChoice = ({StillWatching spot, bool close});
+
 /// Somebody's back after episodes rolled on by themselves for a while: where
-/// to pick up? The movie waits, paused, behind it. B (null) = stop watching.
+/// to pick up? The movie waits, paused, behind it. A plays from there, X keeps
+/// that spot for next time and closes. B (null) = close, change nothing.
+///
+/// [closing]: they pressed B to leave, so A keeps the spot and closes, and the
+/// last press comes first (it's where they dozed off).
 class BpStillWatching extends StatefulWidget {
   const BpStillWatching({
     super.key,
     required this.now,
     required this.nowAt,
-    required this.uncounted,
+    this.uncounted,
+    this.closing = false,
     required this.touched,
     required this.touchedAt,
     this.backdropUrl,
   });
 
   /// Titles as the player shows them: "Show · S5E22 · Jake & Amy".
-  final String now, uncounted, touched;
+  final String now, touched;
+
+  /// The first one that doesn't count; null while they all still do.
+  final String? uncounted;
+  final bool closing;
   final double nowAt, touchedAt;
   final String? backdropUrl;
 
@@ -34,20 +46,38 @@ class _BpStillWatchingState extends State<BpStillWatching> {
   int _at = 0;
 
   late final _options = [
-    (StillWatching.keepGoing, Icons.play_arrow_rounded, 'Keep going', _spot(widget.now, widget.nowAt)),
+    if (widget.closing) _lastPress,
     (
-      StillWatching.firstUncounted,
-      Icons.replay_rounded,
-      widget.uncounted == widget.now ? 'Start this one over' : 'Go back to where it stopped counting',
-      _spot(widget.uncounted, 0)
+      StillWatching.keepGoing,
+      widget.closing ? Icons.bookmark_outline_rounded : Icons.play_arrow_rounded,
+      widget.closing ? 'Right here' : 'Keep going',
+      _spot(widget.now, widget.nowAt)
     ),
-    (
-      StillWatching.lastTouched,
-      Icons.history_rounded,
-      'Go back to when you last pressed a button',
-      _spot(widget.touched, widget.touchedAt)
-    ),
+    if (widget.uncounted case final first?)
+      (
+        StillWatching.firstUncounted,
+        Icons.replay_rounded,
+        widget.closing
+            ? 'Where it stopped counting'
+            : first == widget.now
+                ? 'Start this one over'
+                : 'Go back to where it stopped counting',
+        _spot(first, 0)
+      ),
+    if (!widget.closing) _lastPress,
   ];
+
+  late final _lastPress = (
+    StillWatching.lastTouched,
+    Icons.history_rounded,
+    widget.closing
+        ? 'When you last pressed a button'
+        : 'Go back to when you last pressed a button',
+    _spot(widget.touched, widget.touchedAt)
+  );
+
+  void _choose({required bool close}) => Navigator.of(context)
+      .pop<StillWatchingChoice>((spot: _options[_at].$1, close: close || widget.closing));
 
   /// Without the show's name: it's the same one all along.
   static String _short(String title) {
@@ -81,7 +111,9 @@ class _BpStillWatchingState extends State<BpStillWatching> {
       case PadButton.down:
         setState(() => _at = (_at + 1) % _options.length);
       case PadButton.a:
-        Navigator.of(context).pop(_options[_at].$1);
+        _choose(close: false);
+      case PadButton.x when !widget.closing:
+        _choose(close: true);
       case PadButton.b:
         Navigator.of(context).pop();
       default:
@@ -96,6 +128,7 @@ class _BpStillWatchingState extends State<BpStillWatching> {
       LogicalKeyboardKey.arrowUp: PadButton.up,
       LogicalKeyboardKey.arrowDown: PadButton.down,
       LogicalKeyboardKey.enter: PadButton.a,
+      LogicalKeyboardKey.keyX: PadButton.x,
       LogicalKeyboardKey.escape: PadButton.b,
     }[e.logicalKey];
     if (b != null) _onPad(b);
@@ -134,15 +167,17 @@ class _BpStillWatchingState extends State<BpStillWatching> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text('Still watching?',
-                                  style: TextStyle(
+                              Text(widget.closing ? 'Where should it pick up next time?' : 'Still watching?',
+                                  style: const TextStyle(
                                       color: Colors.white, fontSize: 76, fontWeight: FontWeight.w800)),
                               const SizedBox(height: 18),
                               SizedBox(
                                 width: 1300,
                                 child: Text(
-                                    'Nobody has pressed a button for a while, so nothing from '
-                                    '${_short(widget.uncounted)} on is marked as watched.',
+                                    widget.uncounted == null
+                                        ? 'A whole episode or more went by without a button press.'
+                                        : 'Nobody has pressed a button for a while, so nothing from '
+                                            '${_short(widget.uncounted!)} on is marked as watched.',
                                     style: const TextStyle(
                                         color: Color(0xFFC9CFEA), fontSize: 32, height: 1.4)),
                               ),
@@ -152,11 +187,18 @@ class _BpStillWatchingState extends State<BpStillWatching> {
                           ),
                         ),
                       ),
-                      const PadHints([
-                        (PadGlyph.dpadVertical, 'Move'),
-                        (PadGlyph.a, 'Choose'),
-                        (PadGlyph.b, 'Stop watching'),
-                      ]),
+                      PadHints(widget.closing
+                          ? const [
+                              (PadGlyph.dpadVertical, 'Move'),
+                              (PadGlyph.a, 'Save and close'),
+                              (PadGlyph.b, 'Just close'),
+                            ]
+                          : const [
+                              (PadGlyph.dpadVertical, 'Move'),
+                              (PadGlyph.a, 'Play from there'),
+                              (PadGlyph.x, 'Save that spot and close'),
+                              (PadGlyph.b, 'Just close'),
+                            ]),
                     ],
                   ),
                 ),
@@ -171,7 +213,10 @@ class _BpStillWatchingState extends State<BpStillWatching> {
   Widget _option(int i, IconData icon, String title, String where) {
     final on = i == _at;
     return GestureDetector(
-      onTap: () => Navigator.of(context).pop(_options[i].$1),
+      onTap: () {
+        _at = i;
+        _choose(close: false);
+      },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 120),
         width: 1300,

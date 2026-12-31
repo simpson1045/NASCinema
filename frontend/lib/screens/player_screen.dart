@@ -264,9 +264,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
   bool _screenKeys(KeyEvent e) {
     if (e is! KeyDownEvent || !mounted) return false;
     if (!(ModalRoute.of(context)?.isCurrent ?? false)) return false;
-    if (_pressed()) return true;
     final k = e.logicalKey;
-    if (k == LogicalKeyboardKey.escape || k == LogicalKeyboardKey.backspace) {
+    final leave = k == LogicalKeyboardKey.escape || k == LogicalKeyboardKey.backspace;
+    if (_pressed(leave: leave)) return true;
+    if (leave) {
+      if (_asksOnClose()) return true;
       Navigator.of(context).pop();
       return true;
     }
@@ -305,6 +307,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     FlagService.unregister(this);
     if (RemoteControl.player == _remote) RemoteControl.player = null;
     _sleepTimer?.cancel();
+    _awakeAgain?.cancel();
     _saveProgress(); // capture the resume point on the way out
     _poll?.cancel();
     _cachePoll?.cancel();
@@ -674,18 +677,40 @@ class _PlayerScreenState extends State<PlayerScreen> {
             UpNextInfo(fileId: _fileId, title: _title, heading: _title, versions: _versions),
       );
 
+  bool _spotKept = false; // chosen and saved: closing must not save over it
+  Timer? _awakeAgain;
+
   /// Every press goes through here first. True = it was the one that woke the
-  /// question up, and does nothing else.
-  bool _pressed() {
-    if (!_awake.dozing || _holdAtEnd) {
-      if (!_awake.dozing) _awake.touched(_awake.current, _position);
-      return false;
+  /// question up, and does nothing else. [leave]: it was the one that closes.
+  bool _pressed({bool leave = false}) {
+    if (_asking) return true;
+    if (_awake.dozing && !_holdAtEnd) {
+      unawaited(_askWhere(_awake, closing: leave));
+      return true;
     }
-    if (!_asking) unawaited(_askWhere());
+    if (!_awake.dozing) _touch(_position);
+    return false;
+  }
+
+  void _touch(double at) {
+    if (_awake.alone) {
+      // Closing in the next few minutes still asks about the stretch before.
+      _awakeAgain?.cancel();
+      _awakeAgain = Timer(const Duration(minutes: 3), _awake.settled);
+    }
+    _awake.touched(_awake.current, at);
+  }
+
+  /// B out of the player. True = it asks first where to pick up next time,
+  /// because a whole episode or more went by without a press.
+  bool _asksOnClose() {
+    final stretch = _awake.closing;
+    if (stretch == null || _asking || _holdAtEnd) return _asking;
+    unawaited(_askWhere(stretch, closing: true));
     return true;
   }
 
-  Future<void> _askWhere() async {
+  Future<void> _askWhere(AwakeTracker<UpNextInfo> stretch, {required bool closing}) async {
     _asking = true;
     final api = ApiService(widget.baseUrl);
     final here = _awake.current, at = _position;
@@ -696,38 +721,50 @@ class _PlayerScreenState extends State<PlayerScreen> {
     });
     playerSetOverlayOpen(true);
     try {
-      final choice = await Navigator.of(context).push<StillWatching>(MaterialPageRoute(
+      final choice = await Navigator.of(context).push<StillWatchingChoice>(MaterialPageRoute(
         builder: (_) => BpStillWatching(
+          closing: closing,
           now: here.title,
           nowAt: at,
-          uncounted: _awake.firstUncounted.title,
-          touched: _awake.lastTouched.title,
-          touchedAt: _awake.touchedAt,
+          uncounted: stretch.dozing ? stretch.firstUncounted.title : null,
+          touched: stretch.lastTouched.title,
+          touchedAt: stretch.touchedAt,
           backdropUrl: here.info?.backdropUrl,
         ),
       ));
       if (!mounted) return;
-      playerDiag('awake: back at ${_hms(at)} of "${here.title}": ${choice?.name ?? 'stop'}');
-      switch (choice) {
-        case null:
-          Navigator.of(context).pop('cancelled'); // still not counting: nothing saved
-          return;
+      playerDiag('awake: back at ${_hms(at)} of "${here.title}": '
+          '${choice == null ? 'close' : '${choice.spot.name}${choice.close ? ', close' : ''}'}');
+      switch (choice?.spot) {
+        case null || StillWatching.firstUncounted when choice?.close ?? true:
+          break; // what's saved is already right: nothing since it stopped counting
         case StillWatching.keepGoing:
-          for (final e in _awake.skipped) {
+          for (final e in stretch.skipped) {
             await api.saveProgress(e.fileId, e.duration, e.subtitle);
           }
-          _awake.touched(here, at);
+          _awake
+            ..touched(here, at)
+            ..settled();
           _saveProgress();
-          playerSetProp('pause', false);
+          if (!choice!.close) playerSetProp('pause', false);
         case StillWatching.firstUncounted:
-          await _backTo(_awake.firstUncounted, null);
+          await _backTo(stretch.firstUncounted, null);
         case StillWatching.lastTouched:
-          final to = _awake.lastTouched, spot = _awake.touchedAt;
-          for (final e in _awake.countedAfterTouch) {
+          final to = stretch.lastTouched;
+          _spotKept = true; // the 15 s save must not put this one back
+          for (final e in stretch.countedAfterTouch) {
             await api.saveProgress(e.fileId, 0, e.subtitle);
           }
-          await _backTo(to, spot);
+          if (choice!.close) {
+            await api.saveProgress(to.fileId, stretch.touchedAt, to.subtitle);
+          } else {
+            await _backTo(to, stretch.touchedAt);
+            _spotKept = false;
+          }
+        case null:
+          break;
       }
+      if (mounted && (choice?.close ?? true)) Navigator.of(context).pop('cancelled');
     } finally {
       _asking = false;
       if (mounted) playerSetOverlayOpen(false);
@@ -1063,7 +1100,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
         _stallGaveUp = false;
       });
       final ep = _thisEpisode(next);
-      byItself ? _awake.rolled(ep) : _awake.touched(ep, at ?? 0);
+      if (byItself) {
+        _awake.rolled(ep);
+      } else {
+        _awake
+          ..touched(ep, at ?? 0)
+          ..settled();
+      }
       if (_awake.dozing) playerDiag('awake: no press for ${AwakeTracker.limit} episodes, not counting "${next.title}"');
       if (_pip) _setPip(false);
       _ui?.setInfo(PlayerInfo(title: next.title));
@@ -1132,6 +1175,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
     _hideIntroBox();
     _introSkippedFor = _fileId;
     if (i == null) return;
+    // Wide awake, and past the intro is where to come back to.
+    _awake
+      ..touched(_awake.current, i.end)
+      ..settled();
     playerSeek(i.end);
     playerDiag('intro: skipped to ${_hms(i.end)} (file $_fileId)');
   }
@@ -1175,7 +1222,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       _stallSince = null;
       return true;
     }
-    if (_pressed()) return true;
+    if (_pressed(leave: b == PadButton.b)) return true;
     if (_pip) {
       switch (b) {
         case PadButton.a:
@@ -1202,7 +1249,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     if (_uiPad(b)) return true;
     if (_nativeVideo && playerPad(b)) return true;
     if (b == PadButton.b) {
-      Navigator.of(context).maybePop();
+      if (!_asksOnClose()) Navigator.of(context).maybePop();
       return true;
     }
     return false;
@@ -1235,7 +1282,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
   Future<RemoteReply> _remoteHandle(String action, Map<String, dynamic> a) async {
     double? num_(String k) => (a[k] as num?)?.toDouble();
-    if (!_awake.dozing) _awake.touched(_awake.current, _position); // somebody asked for it
+    if (!_awake.dozing) _touch(_position); // somebody asked for it
     switch (action) {
       case 'pause':
         playerSetProp('pause', true);
@@ -1387,7 +1434,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   /// Persist the local playback position + active subtitle for resume. Skips
   /// the very start/end so we don't clobber a good resume point with 0.
   void _saveProgress() {
-    if (_awake.dozing) return; // nobody's watching: keep the spot they were at
+    if (_awake.dozing || _spotKept) return; // nobody's watching: keep the spot they were at
     if (_duration <= 0 || _position <= 2) return;
     if (_position >= _duration - 5) return; // basically finished
     ApiService(widget.baseUrl).saveProgress(_fileId, _position, _activeSub);

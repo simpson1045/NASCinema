@@ -167,7 +167,11 @@ void main() {
             return http.Response('{}', 200);
           }
           if (path.startsWith('/api/play/')) {
-            return http.Response(jsonEncode({'mode': 'direct', 'url': '/api/stream/$id/direct'}), 200);
+            return http.Response(jsonEncode({
+                  'mode': 'direct',
+                  'url': '/api/stream/$id/direct',
+                  'intro': {'start': 40, 'end': 75},
+                }), 200);
           }
           return http.Response('{}', 404);
         }));
@@ -217,7 +221,7 @@ void main() {
   testWidgets('back to where it stopped counting', (t) async {
     await withPlayer(t, () async {
       await asleep(t);
-      await press(t, PadButton.b);
+      await press(t, PadButton.x);
       await press(t, PadButton.down);
       await press(t, PadButton.a);
       expect(mpv.loaded.last, ('4', 0.0));
@@ -250,7 +254,96 @@ void main() {
       await press(t, PadButton.a);
       await press(t, PadButton.b);
       expect(closed, 'cancelled');
+      await settle(t, 16000);
       expect(saved, {1: 1300, 2: 1300, 3: 1300});
+    });
+  });
+
+  testWidgets('X: the spot of the last press is kept, and it closes', (t) async {
+    await withPlayer(t, () async {
+      await asleep(t);
+      await press(t, PadButton.a);
+      await press(t, PadButton.up); // round to the last one
+      await press(t, PadButton.x);
+      expect(closed, 'cancelled');
+      expect(mpv.loaded.last.$1, '5', reason: 'it did not start playing again');
+      await settle(t, 32000);
+      expect(saved, {1: 300, 2: 0, 3: 0});
+      expect(order.last, 1);
+    });
+  });
+
+  testWidgets('B to leave asks first; A keeps where they dozed off', (t) async {
+    await withPlayer(t, () async {
+      await asleep(t);
+      await press(t, PadButton.b);
+      expect(find.text('Where should it pick up next time?'), findsOneWidget);
+      await press(t, PadButton.a); // the last press is the first one here
+      expect(closed, 'cancelled');
+      expect(saved, {1: 300, 2: 0, 3: 0});
+    });
+  });
+
+  testWidgets('waking up after one episode: B asks, twice B just closes', (t) async {
+    await withPlayer(t, () async {
+      mpv.position = 300;
+      await settle(t);
+      await press(t, PadButton.up);
+      await playOut(t);
+      await press(t, PadButton.b);
+      expect(find.text('Where should it pick up next time?'), findsOneWidget);
+      expect(find.textContaining('stopped counting'), findsNothing, reason: 'it still counts');
+      mpv.position = 200;
+      await press(t, PadButton.b);
+      expect(closed, 'cancelled');
+      expect(saved, {1: 1300, 2: 200});
+    });
+  });
+
+  testWidgets('pausing first does not forget it', (t) async {
+    await withPlayer(t, () async {
+      mpv.position = 300;
+      await settle(t);
+      await press(t, PadButton.up);
+      await playOut(t);
+      await press(t, PadButton.a);
+      expect(mpv.paused, isTrue);
+      expect(find.byType(BpStillWatching), findsNothing);
+      await press(t, PadButton.b);
+      expect(find.text('S1E1 · Name 1, at 5:00'), findsOneWidget);
+      await press(t, PadButton.a);
+      expect(saved, {1: 300, 2: 0});
+      expect(closed, 'cancelled');
+    });
+  });
+
+  testWidgets('Skip Intro, then asleep: it comes back right after the intro', (t) async {
+    await withPlayer(t, () async {
+      mpv.position = 45;
+      await settle(t);
+      await press(t, PadButton.a); // Skip Intro
+      expect(mpv.paused, isFalse);
+      for (var i = 0; i < 5; i++) {
+        await playOut(t);
+      }
+      await press(t, PadButton.b);
+      expect(find.text('S1E1 · Name 1, at 1:15'), findsOneWidget);
+      await press(t, PadButton.a);
+      expect(saved, {1: 75, 2: 0, 3: 0});
+    });
+  });
+
+  testWidgets('awake and watching: B just closes', (t) async {
+    await withPlayer(t, () async {
+      await press(t, PadButton.up);
+      await playOut(t);
+      await press(t, PadButton.up); // back in episode 2
+      await settle(t, 185000); // three minutes on
+      await press(t, PadButton.b);
+      expect(find.byType(BpStillWatching), findsNothing);
+      expect(closed, isNull);
+      expect(find.byType(PlayerScreen), findsNothing);
+      expect(saved, {1: 1300, 2: 200});
     });
   });
 
