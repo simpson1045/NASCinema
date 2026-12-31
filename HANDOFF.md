@@ -59,6 +59,13 @@ Current version: **0.5.0+97 (b97)** on ELKO and on the NAS updater; server at 9f
 - NOT TESTED: casting to a real TV, Android, a real controller on the sign-in screen.
 - Claude's Bash refuses commands with `rm -rf` in them, even with Matt's OK: leave deletes out.
 
+**HOLIDAY TRAILERS: LIVE (12/30, 10:3x PM, server ecd7114, Matt: "Love it all! Especially the Groundhog Day and JP ideas!").** backend/app/holidays.py, by TMDB id: Christmas (half
+  of the 8), New Year's, Groundhog Day (all 8 the same one, his favorite), Valentine's, April Fools' (spoofs), May the 4th, June 11 (only Jurassic), July 1-4,
+  July 20 (Apollo 11), Oct 21, Halloween (Oct 15-31), Thanksgiving week. Skipped: St. Patrick's (nothing fits), Easter (only The Passion of the Christ).
+  Tried on the real library for every date. Rogue One + Solo are listed for when they're back. NASCINEMA_TIMEZONE sets where "today" is.
+- "spdif" in the library = OUR 40 s TrueHD test clip (/movies/spdif_truehd_sample.mkv, Revenge of the Sith sound). KEEP the file (note further down);
+  Matt was asked whether it may move out of the movies folder so it stops showing up.
+
 **"STILL WATCHING?" (12/30, Matt: "Yes - go"): LIVE ON ELKO (b102, c5f3926, 12/30 ~9:55 PM), 98/98 hashes, S6E1 back at 11:15.** Roll back with
   C:/NASCinema/renderer-b100-backup. NOT on the updater yet (that has b100): publish once he's tried it. Episodes keep rolling; after 3 without a press (the one he
   pressed in + 2) nothing is saved anymore (services/awake.dart). It never asks a sleeping person: the FIRST press after that pauses and opens
@@ -77,8 +84,7 @@ Current version: **0.5.0+97 (b97)** on ELKO and on the NAS updater; server at 9f
   Checked over the API at his pause (10:51): Samberg, Lo Truglio, Gass, Fumero. An episode that's already open keeps its old list until it's reopened.
 
 **HIS WISH LIST (12/30, "at some point, not necessarily now"):** apps for Roku, Fire TV, Android (Mac, iOS), casting (built and working in June, not
-  tried lately), holiday trailers on the home screen (easy, server only; Christmas row + tag exist, all the movies he named are in the library
-  with trailers). All in ROADMAP.md.
+  tried lately); holiday trailers are DONE. All in ROADMAP.md.
 
 **OFFERED, no answer yet:** "On screen now" + trivia for B99 Season 6 (he's at S5E20 on 12/30, 5:10 PM; S5E21-S6E3 played by themselves overnight, set back to unwatched 5:12 PM at his ask; tools/onscreen/season.py is set to season 5, change
   the number), the two 2009 MythBusters specials, the frame-drop logger on ELKO, frames dropped with a 4K HDR movie.

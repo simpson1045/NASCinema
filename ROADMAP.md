@@ -159,7 +159,7 @@ The soul of the app — what makes it NASCinema and not a sterile grid.
 - [ ] **"Because it's raining" rows** — tie into NASRadio's NWS weather ⭐ 🎬 🟡 🔁
 - [ ] **Scheduled premieres** — "Dune plays at 8pm Friday" 🎬 🟡
 - [ ] **Lobby ambiance** — subtle theme music on the home screen (toggle) 🎬 🟢
-- [ ] **Holiday trailers on the home screen** (Matt, 2026-12-30) — the big picture plays trailers that fit the date: Christmas, Groundhog Day, July 4th (Independence Day, The Patriot, National Treasure)... Server only: a date → movies list for the featured pick in `/api/home`; the Christmas row and tag already exist 🎬 🟢
+- [x] **Holiday trailers on the home screen** (Matt, 2026-12-30) — `backend/app/holidays.py`: a date → movies list for the featured pick in `/api/home`. Groundhog Day fills all 8 spots with itself 🎬 🟢
 - [ ] Now-playing ambient blurred backdrop 🟢 🔁
 
 ---
