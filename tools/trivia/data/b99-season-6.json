@@ -1,0 +1,380 @@
+{
+ "titles": [
+  {
+   "show": "Brooklyn Nine-Nine",
+   "season": 6,
+   "episode": 1,
+   "facts": [
+    {
+     "label": "HELLO, NBC",
+     "text": "This is the first episode NBC aired after Fox canceled the show. Almost twice as many people watched it as the one before.",
+     "source": "Wikipedia: Honeymoon (Brooklyn Nine-Nine), lead and viewers (3.54 vs 1.79 million)"
+    },
+    {
+     "label": "BLEEP",
+     "text": "It's also the first episode with bleeped swearing. Fox didn't allow that.",
+     "source": "Wikipedia: Honeymoon (Brooklyn Nine-Nine), lead"
+    }
+   ],
+   "first": []
+  },
+  {
+   "show": "Brooklyn Nine-Nine",
+   "season": 6,
+   "episode": 2,
+   "facts": [
+    {
+     "label": "THAT'S REACHER",
+     "text": "Young Scully is Alan Ritchson, who went on to play Jack Reacher. Before that he was Aquaman on Smallville.",
+     "source": "Wikipedia: Alan Ritchson, lead; TMDB cast"
+    },
+    {
+     "label": "FOUR EPISODES",
+     "text": "Dirk Blocker (Hitchcock) and Joel McKinnon Miller (Scully) were only signed for four episodes at first.",
+     "source": "Wikipedia: Joel McKinnon Miller, career"
+    },
+    {
+     "label": "HOSS'S SON",
+     "text": "Dirk Blocker's dad was Dan Blocker: Hoss on Bonanza.",
+     "source": "Wikipedia: Dirk Blocker, lead; Dan Blocker, lead"
+    },
+    {
+     "label": "SCULLY CAN SING",
+     "text": "Joel McKinnon Miller took opera lessons as a kid and studied opera in college.",
+     "source": "Wikipedia: Joel McKinnon Miller, early life"
+    },
+    {
+     "label": "BAYWATCH",
+     "text": "Donna D'Errico (Marissa Costa) was on Baywatch for two seasons, playing a character named Donna.",
+     "source": "Wikipedia: Donna D'Errico, career; TMDB cast"
+    }
+   ],
+   "first": [
+    64295,
+    72442
+   ]
+  },
+  {
+   "show": "Brooklyn Nine-Nine",
+   "season": 6,
+   "episode": 3,
+   "facts": [
+    {
+     "label": "REAL CLASSMATES",
+     "text": "Chelsea Peretti and Andy Samberg really did go to elementary school together.",
+     "source": "Wikipedia: Chelsea Peretti, early life"
+    },
+    {
+     "label": "PEE-WEE'S CO-WRITER",
+     "text": "Paul Rust (Mikey Joseph) wrote the 2016 Pee-wee Herman movie with Paul Reubens.",
+     "source": "Wikipedia: Paul Rust, career; TMDB cast"
+    }
+   ],
+   "first": []
+  },
+  {
+   "show": "Brooklyn Nine-Nine",
+   "season": 6,
+   "episode": 4,
+   "facts": [
+    {
+     "label": "SMALL WORLD",
+     "text": "Eugene Lee Yang (Theo Lorql) got famous with The Try Guys at BuzzFeed, the company Chelsea Peretti's brother co-founded.",
+     "source": "Wikipedia: The Try Guys, BuzzFeed era; Chelsea Peretti, early life; TMDB cast"
+    },
+    {
+     "label": "A.C. SLATER",
+     "text": "Mario Lopez, playing himself here, was on his high school's wrestling team before he played A.C. Slater on Saved by the Bell.",
+     "source": "Wikipedia: Mario Lopez, early life and career; TMDB cast"
+    }
+   ],
+   "first": [
+    19185,
+    1745968
+   ]
+  },
+  {
+   "show": "Brooklyn Nine-Nine",
+   "season": 6,
+   "episode": 5,
+   "facts": [
+    {
+     "label": "A REAL MARINE",
+     "text": "Rob Riggle spent 23 years in the Marine Corps and its Reserve and made lieutenant colonel.",
+     "source": "Wikipedia: Rob Riggle, lead and military career"
+    },
+    {
+     "label": "DUNDER MIFFLIN",
+     "text": "Craig Robinson was Darryl on The Office. Rob Riggle was on it too: Captain Jack in Booze Cruise.",
+     "source": "Wikipedia: Craig Robinson (actor), lead; Rob Riggle, career"
+    },
+    {
+     "label": "NAILED IT!",
+     "text": "Nicole Byer (Trudy Judy) hosted the baking show Nailed It! and got four Emmy nominations for it.",
+     "source": "Wikipedia: Nicole Byer, lead; TMDB cast"
+    }
+   ],
+   "first": [
+    64342,
+    71403,
+    1381399
+   ]
+  },
+  {
+   "show": "Brooklyn Nine-Nine",
+   "season": 6,
+   "episode": 6,
+   "facts": [
+    {
+     "label": "THE MADRIGALS",
+     "text": "Rosa and her mom are both in Encanto. Stephanie Beatriz is Mirabel, and Olga Merediz is Abuela's singing voice.",
+     "source": "Wikipedia: Encanto, cast; TMDB cast"
+    },
+    {
+     "label": "IN THE HEIGHTS",
+     "text": "Olga Merediz played Abuela Claudia on Broadway for the show's whole run, then again in the movie. Stephanie Beatriz is in the movie too.",
+     "source": "Wikipedia: Olga Merediz, lead; In the Heights (film), cast"
+    }
+   ],
+   "first": [
+    53937
+   ]
+  },
+  {
+   "show": "Brooklyn Nine-Nine",
+   "season": 6,
+   "episode": 7,
+   "facts": [
+    {
+     "label": "DOPINDER!",
+     "text": "Karan Soni (Gordon Lundt) is Dopinder, the cab driver in all three Deadpool movies.",
+     "source": "Wikipedia: Karan Soni, lead; TMDB cast"
+    },
+    {
+     "label": "SPIDER-MAN INDIA",
+     "text": "Karan Soni is also the voice of Spider-Man India in Across the Spider-Verse.",
+     "source": "Wikipedia: Karan Soni, lead"
+    }
+   ],
+   "first": [
+    1109702
+   ]
+  },
+  {
+   "show": "Brooklyn Nine-Nine",
+   "season": 6,
+   "episode": 8,
+   "facts": [
+    {
+     "label": "DIRECTED BY ROSA",
+     "text": "Stephanie Beatriz directed this one. It was her first time directing, and she was the first of the cast to do it.",
+     "source": "Wikipedia: He Said, She Said (Brooklyn Nine-Nine), production"
+    },
+    {
+     "label": "HELP FROM WUNTCH",
+     "text": "She got advice from Kyra Sedgwick, who plays Madeline Wuntch.",
+     "source": "Wikipedia: He Said, She Said (Brooklyn Nine-Nine), production"
+    }
+   ],
+   "first": []
+  },
+  {
+   "show": "Brooklyn Nine-Nine",
+   "season": 6,
+   "episode": 9,
+   "facts": [
+    {
+     "label": "#RENEWB99",
+     "text": "The day Fox canceled the show, Lin-Manuel Miranda tweeted: \"I ONLY WATCH LIKE 4 THINGS. THIS IS ONE OF THE THINGS.\"",
+     "source": "Wikipedia: The Golden Child (Brooklyn Nine-Nine), production"
+    },
+    {
+     "label": "THE CANTINA",
+     "text": "Lin-Manuel Miranda wrote the song in Maz Kanata's cantina in Star Wars: The Force Awakens.",
+     "source": "Wikipedia: Lin-Manuel Miranda, film"
+    }
+   ],
+   "first": [
+    1179651
+   ]
+  },
+  {
+   "show": "Brooklyn Nine-Nine",
+   "season": 6,
+   "episode": 10,
+   "facts": [
+    {
+     "label": "A MILLION DOLLARS",
+     "text": "In 2024, Ike Barinholtz (Gintars) and his dad won the $1,000,000 on Who Wants to Be a Millionaire, for charity.",
+     "source": "Wikipedia: Ike Barinholtz; TMDB cast"
+    },
+    {
+     "label": "MADTV",
+     "text": "Ike Barinholtz was on MADtv with Jordan Peele, Chelsea Peretti's husband.",
+     "source": "Wikipedia: Ike Barinholtz, career; Wikidata: Chelsea Peretti spouse (P26)"
+    },
+    {
+     "label": "SEEN HIM BEFORE?",
+     "text": "Reggie Lee (Dr. Yee) was Sergeant Wu on Grimm. He's also in The Fast and the Furious and Tropic Thunder.",
+     "source": "Wikipedia: Reggie Lee (actor), lead; TMDB cast"
+    }
+   ],
+   "first": [
+    198150,
+    22075
+   ]
+  },
+  {
+   "show": "Brooklyn Nine-Nine",
+   "season": 6,
+   "episode": 11,
+   "facts": [
+    {
+     "label": "OSCAR NOMINEE",
+     "text": "David Paymer (Dr. Tate) was nominated for an Oscar for Mr. Saturday Night, with Billy Crystal.",
+     "source": "Wikipedia: David Paymer, lead; Mr. Saturday Night; TMDB cast"
+    }
+   ],
+   "first": [
+    19839
+   ]
+  },
+  {
+   "show": "Brooklyn Nine-Nine",
+   "season": 6,
+   "episode": 12,
+   "facts": [
+    {
+     "label": "IT'S PAT!",
+     "text": "Julia Sweeney (Pam) was on Saturday Night Live for four years. Her most famous character was Pat.",
+     "source": "Wikipedia: Julia Sweeney, lead and career; TMDB cast"
+    },
+    {
+     "label": "THE PODCAST",
+     "text": "Marc Evan Jackson (Kevin) hosted the show's official podcast.",
+     "source": "Wikipedia: Marc Evan Jackson, career; TMDB cast"
+    }
+   ],
+   "first": [
+    11806,
+    141956
+   ]
+  },
+  {
+   "show": "Brooklyn Nine-Nine",
+   "season": 6,
+   "episode": 13,
+   "facts": [
+    {
+     "label": "KEVIN THE SAILOR",
+     "text": "After college, Marc Evan Jackson (Kevin) spent a few years working on sailing schooners in Michigan and Maine.",
+     "source": "Wikipedia: Marc Evan Jackson, early life ('schooners')"
+    }
+   ],
+   "first": [
+    141956
+   ]
+  },
+  {
+   "show": "Brooklyn Nine-Nine",
+   "season": 6,
+   "episode": 14,
+   "facts": [
+    {
+     "label": "NINE",
+     "text": "Sean Astin has the word \"nine\" tattooed on his ankle in Elvish letters. Most of the Fellowship of the Ring got the same one.",
+     "source": "Wikipedia: Sean Astin, personal life"
+    },
+    {
+     "label": "THE FAMILY BUSINESS",
+     "text": "Sean Astin is president of the actors' union. So was his mom, Patty Duke, 40 years earlier.",
+     "source": "Wikipedia: Sean Astin, SAG-AFTRA (elected September 12, 2025)"
+    }
+   ],
+   "first": [
+    1328
+   ]
+  },
+  {
+   "show": "Brooklyn Nine-Nine",
+   "season": 6,
+   "episode": 15,
+   "facts": [
+    {
+     "label": "DIRECTED BY AMY",
+     "text": "Melissa Fumero directed this one. It was her first time directing.",
+     "source": "Wikipedia: Return of the King (Brooklyn Nine-Nine), lead"
+    },
+    {
+     "label": "THE OTHER ONE",
+     "text": "Sean Astin, last episode's guest, was Sam in the other Return of the King.",
+     "source": "Wikipedia: Sean Astin, The Lord of the Rings; TMDB cast of S6E14"
+    }
+   ],
+   "first": []
+  },
+  {
+   "show": "Brooklyn Nine-Nine",
+   "season": 6,
+   "episode": 16,
+   "facts": [
+    {
+     "label": "WHY MAY?",
+     "text": "NBC started this season in January, long after Halloween. So the writers moved the heist to Cinco de Mayo.",
+     "source": "Wikipedia: Cinco de Mayo (Brooklyn Nine-Nine), production"
+    }
+   ],
+   "first": []
+  },
+  {
+   "show": "Brooklyn Nine-Nine",
+   "season": 6,
+   "episode": 17,
+   "facts": [
+    {
+     "label": "SIX DEGREES",
+     "text": "Kyra Sedgwick (Wuntch) is married to Kevin Bacon. They've been together since the 1980s.",
+     "source": "Wikipedia: Kyra Sedgwick, personal life (married September 4, 1988); TMDB cast"
+    },
+    {
+     "label": "TEN SEASONS",
+     "text": "Tim Meadows (Caleb) was on Saturday Night Live for ten seasons. He's also the principal in Mean Girls.",
+     "source": "Wikipedia: Tim Meadows, lead; TMDB cast"
+    },
+    {
+     "label": "DAD BAND",
+     "text": "Ken Marino (Stentley) sings in a real band: the Middle Aged Dad Jam Band.",
+     "source": "Wikipedia: Ken Marino, lead; TMDB cast"
+    }
+   ],
+   "first": [
+    26467,
+    51857,
+    77089
+   ]
+  },
+  {
+   "show": "Brooklyn Nine-Nine",
+   "season": 6,
+   "episode": 18,
+   "facts": [
+    {
+     "label": "THE OTHER SUICIDE SQUAD",
+     "text": "Ike Barinholtz, who played Gintars this season, is in the 2016 movie Suicide Squad.",
+     "source": "Wikipedia: Ike Barinholtz, lead; TMDB cast of S6E10"
+    },
+    {
+     "label": "A BETTER COP",
+     "text": "Kyra Sedgwick won an Emmy and a Golden Globe for playing a deputy police chief on The Closer.",
+     "source": "Wikipedia: Kyra Sedgwick, lead"
+    }
+   ],
+   "first": [
+    26467
+   ]
+  }
+ ],
+ "names": {
+  "1220767": "Melissa Fumero"
+ }
+}

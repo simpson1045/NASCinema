@@ -1,10 +1,11 @@
-"""The rest of B99 season 5, one at a time, next ones first. A file named STOP here ends it after the current one."""
+"""One Brooklyn Nine-Nine season, one episode at a time: python season.py 6 http://SERVER:8400 go
+Episodes that already have a scan are skipped. A file named STOP in W ends it after the current one."""
 import json, os, subprocess, sys, time, urllib.request as u
 from pathlib import Path
 # NASCINEMA_TOKEN: a sign-in for scripts (python manage_users.py token NAME, on the server).
 _op = u.build_opener(); _op.addheaders = [("Authorization", "Bearer " + os.environ.get("NASCINEMA_TOKEN", ""))]
 u.install_opener(_op)
-B, W = "http://SERVER:8400", Path("C:/Temp/nascinema-xray")
+S, B, W = int(sys.argv[1]), sys.argv[2].rstrip("/"), Path("C:/Temp/nascinema-xray")
 def get(p): return json.load(u.urlopen(B + p, timeout=60))
 shows = get("/api/shows"); shows = shows if isinstance(shows, list) else shows.get("shows") or shows.get("items")
 sid = next(s["id"] for s in shows if "Brooklyn" in (s.get("title") or s.get("name")))
@@ -14,12 +15,12 @@ def walk(x):
     if isinstance(x, dict):
         s, e = x.get("season_number", x.get("season")), x.get("episode_number", x.get("episode"))
         f = (x.get("files") or [{}])[0].get("id")
-        if s == 5 and isinstance(e, int) and f: eps[e] = f
+        if s == S and isinstance(e, int) and f: eps[e] = f
         for v in x.values(): walk(v)
     elif isinstance(x, list):
         for v in x: walk(v)
 walk(d)
-order = [e for e in range(7, 30) if e in eps] + [e for e in range(2, 6) if e in eps]
+order = [e for e in sorted(eps) if not get(f"/api/player-info/{eps[e]}").get("on_screen")]
 print(sid, "episodes", eps, "order", order, flush=True)
 if "go" not in sys.argv: sys.exit(print(json.dumps(d)[:900]) if not eps else None)
 for e in order:

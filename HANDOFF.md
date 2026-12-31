@@ -65,8 +65,11 @@ Current version: **0.5.0+97 (b97)** on ELKO and on the NAS updater; server at 9f
   Tried on the real library for every date. Rogue One + Solo are listed for when they're back. NASCINEMA_TIMEZONE sets where "today" is.
 - "spdif" IS OUT OF THE LIBRARY (12/30, 10:26 PM, Matt: "Yes"): OUR 40 s TrueHD test clip (Revenge of the Sith sound) moved, same hash, to
   apps/nascinema/test-files/spdif_truehd_sample.mkv on the NAS (KEEP it); movie 362 + file 926 deleted from the database, no scan run. 567 movies now.
-- NEXT, HIS YES (12/30, 10:2x PM): B99 SEASON 6 "On screen now" + trivia, AFTER the Barracuda's scrub is done (~8:30 AM 12/31). Set the season number in
-  tools/onscreen/season.py, run with NASCINEMA_TOKEN; trivia rules in tools/trivia/README.md, show him the facts before sending them.
+- B99 SEASON 6 SCAN RUNNING (12/30, started 10:32 PM, Matt: "Go ahead"): the shows are on the main pool, not on the dock, so it didn't have to wait. All 18, one at a
+  time, ~5.5 min each, live as each one finishes; done ~12:15 AM. Log C:/Temp/nascinema-xray/season6.log; if it stopped: `python tools/onscreen/season.py 6
+  http://SERVER:8400 go` skips the finished ones. The sign-in key is in C:/Temp/nascinema-xray/nc_t: remove that file when the scan is done.
+- B99 SEASON 6 TRIVIA WRITTEN, NOT SENT: tools/trivia/data/b99-season-6.json, 39 facts, all 18 episodes. Shown to Matt 12/30; on his yes: send.py (no restart).
+  wiki_fetch.py and relations.py take the season / files and the server as arguments now.
 
 **"STILL WATCHING?" (12/30, Matt: "Yes - go"): LIVE ON ELKO (b102, c5f3926, 12/30 ~9:55 PM), 98/98 hashes, S6E1 back at 11:15.** Roll back with
   C:/NASCinema/renderer-b100-backup. NOT on the updater yet (that has b100): publish once he's tried it. Episodes keep rolling; after 3 without a press (the one he
