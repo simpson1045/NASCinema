@@ -544,24 +544,61 @@ class _SignInScreenState extends State<SignInScreen> {
       'SIGNIN' => 'I have an account',
       _ => k,
     };
-    final on = (k == 'SHIFT' && _shift != _Shift.off) || (k == 'SHOW' && _show);
-    final color = focused
-        ? Colors.white
-        : k == 'GO'
+    // Lit while it does something: a gold outline, and solid gold for Caps Lock.
+    final lit = (k == 'SHIFT' && _shift != _Shift.off) ||
+        (k == 'SIGNS' && _symbols) ||
+        (k == 'SHOW' && _show);
+    final solid = k == 'GO' || (k == 'SHIFT' && _shift == _Shift.lock);
+    final ink = solid || focused
+        ? NasColors.bg
+        : lit
             ? NasColors.amber
-            : Colors.white.withValues(alpha: on ? 0.24 : 0.08);
+            : Colors.white;
     return AnimatedScale(
       duration: const Duration(milliseconds: 120),
       scale: focused ? 1.08 : 1,
       child: Container(
         height: 82,
         alignment: Alignment.center,
-        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(10)),
-        child: Text(label,
-            style: TextStyle(
-                color: focused || k == 'GO' ? NasColors.bg : Colors.white,
-                fontSize: k.length > 1 ? 26 : 34,
-                fontWeight: FontWeight.w700)),
+        decoration: BoxDecoration(
+          color: solid && !(focused && k == 'GO')
+              ? NasColors.amber
+              : focused
+                  ? Colors.white
+                  : lit
+                      ? NasColors.amber.withValues(alpha: 0.16)
+                      : Colors.white.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+              width: 5,
+              color: focused && solid
+                  ? Colors.white
+                  : lit
+                      ? NasColors.amber
+                      : Colors.transparent),
+        ),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (k == 'SHIFT') ...[
+                Icon(_shift == _Shift.lock ? Icons.keyboard_capslock : Icons.arrow_upward,
+                    color: ink, size: 30),
+                const SizedBox(width: 8),
+              ],
+              Text(label,
+                  style: TextStyle(
+                      color: ink,
+                      fontSize: k == 'SHIFT' && _shift == _Shift.lock
+                          ? 22
+                          : k.length > 1
+                              ? 26
+                              : 34,
+                      fontWeight: FontWeight.w700)),
+            ],
+          ),
+        ),
       ),
     );
   }
