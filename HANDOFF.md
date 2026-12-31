@@ -23,11 +23,11 @@ Current version: **0.5.0+97 (b97)** on ELKO and on the NAS updater; server at 9f
 
 **WINDOWS NOTIFICATIONS OVER NASCINEMA: WINDOWS HOLDS THEM BACK BY ITSELF (measured on ELKO 12/30, evening, b97).** Nothing in our app does it, but
   with NASCinema open full screen in movie mode, sitting in the MENU, Windows reports "full-screen app" (state 2, focus assist 2; with the app closed it was 5). A
-  real test notification did not show in two screenshots of the TV and went to the notification center instead. NOT measured: with something
-  PLAYING (same check next time he's watching: SHQueryUserNotificationState should say 2, 3 or 4), and programs that draw their own popups
+  real test notification did not show in two screenshots of the TV and went to the notification center instead. With B99 PLAYING: the
+  same state (2 / 2, three readings; no second test notification sent). NOT measured: programs that draw their own popups
   (Steam, GeForce etc.), which don't go through Windows. No fix needed unless one of those shows up.
 
-**OFFERED, no answer yet:** "On screen now" + trivia for B99 Season 6 (he's in it: S6E4 on 12/30; tools/onscreen/season.py is set to season 5, change
+**OFFERED, no answer yet:** "On screen now" + trivia for B99 Season 6 (he's at S5E20 on 12/30, 5:10 PM; S5E21-S6E3 played by themselves overnight and are marked watched; tools/onscreen/season.py is set to season 5, change
   the number), the two 2009 MythBusters specials, the frame-drop logger on ELKO, frames dropped with a 4K HDR movie.
 
 **Where things are**
