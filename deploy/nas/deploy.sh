@@ -27,7 +27,7 @@ GH_REPO="${NASCINEMA_GH_REPO:-simpson1045/NASCinema}"
 
 # Backend files a code deploy ships (the apps come only from --release).
 CODE_PATHS=(backend/app backend/alembic backend/alembic.ini backend/cast
-            backend/requirements.txt backend/nascinema_run.py backend/Dockerfile
+            backend/requirements.txt backend/nascinema_run.py backend/manage_users.py backend/Dockerfile
             backend/docker-entrypoint.sh)
 
 mkdir -p "$APP/repo" "$APP/data"
