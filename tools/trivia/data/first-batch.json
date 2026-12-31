@@ -254,12 +254,24 @@
    "episode": 22,
    "facts": [
     {
+     "label": "THAT'S KG",
+     "text": "Kyle Gass (Dario Moretti) is the other half of Tenacious D. He plays lead guitar, and he met Jack Black in the early 1990s in The Actors' Gang, Tim Robbins' theater group.",
+     "source": "Wikipedia: Kyle Gass, lead, Early life and Music"
+    },
+    {
+     "label": "NOT A JUILLIARD GRAD",
+     "text": "Kyle Gass once claimed he was Juilliard's youngest graduate, at 13. It was a joke that got repeated for years, and in 2008 he apologized to the school.",
+     "source": "Wikipedia: Kyle Gass, Music (Late Night 2006, Adam Carolla Show 2008)"
+    },
+    {
      "label": "GOODBYE, FOX",
      "text": "This was the last episode to air on Fox. The show moved to NBC after it.",
      "source": "Wikipedia: Jake & Amy, lead"
     }
    ],
-   "first": []
+   "first": [
+    22297
+   ]
   },
   {
    "movie": "Jurassic Park",

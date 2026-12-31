@@ -60,6 +60,11 @@ Current version: **0.5.0+97 (b97)** on ELKO and on the NAS updater; server at 9f
 - NOT TESTED: casting to a real TV, Android, a real controller on the sign-in screen.
 - Claude's Bash refuses commands with `rm -rf` in them, even with Matt's OK: leave deletes out.
 
+**"ON SCREEN NOW" KEEPS PEOPLE THROUGH 8-SECOND GAPS NOW (12/30, 8:35 PM, Matt: "Why the FUCK is KYLE FUCKING GASS not listed?!?!", then "Yes - go").** He was recognized, but
+  lost for 8 s between two sightings (limit was 4). FILL in tools/onscreen/scan.py is 10 (frame to frame); all 23 scanned titles recalculated from
+  their own sightings and sent, no rescan. Old ones: data/onscreen-backup-20261230-gap6 on the NAS. S5E22 also got two Kyle Gass cards and has him first.
+  Checked over the API at his pause (10:51): Samberg, Lo Truglio, Gass, Fumero. An episode that's already open keeps its old list until it's reopened.
+
 **HIS WISH LIST (12/30, "at some point, not necessarily now"):** apps for Roku, Fire TV, Android (Mac, iOS), casting (built and working in June, not
   tried lately), holiday trailers on the home screen (easy, server only; Christmas row + tag exist, all the movies he named are in the library
   with trailers). All in ROADMAP.md.

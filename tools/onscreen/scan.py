@@ -27,7 +27,8 @@ STEP = 2        # seconds between frames
 CUT = 0.35      # a face against a photo: at least this alike
 CUT_FILM = 0.5  # against a face from the same film (more alike to begin with)
 AHEAD = 0.1     # and this far ahead of the next person
-FILL = 6        # seen before and after a gap this short = still there (turned away, a cut to the other one)
+FILL = 10       # seen again this soon (frame to frame) = there all along (turned away, a cut to the other one).
+                # Was 6: it dropped Kyle Gass from his own scene, B99 S5E22, 2026-12-30
 
 
 def ranges(times: list[int], step: int = STEP, fill: int = FILL) -> dict:
