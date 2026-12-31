@@ -39,10 +39,17 @@ Current version: **0.5.0+97 (b97)** on ELKO and on the NAS updater; server at 9f
 - SEEN WORKING in a real browser against a local server with login ON (C:/Temp/nascinema-login: serve.py + drive*.py): first account, sign in,
   still in after a reload, wrong password, converted clip playing with the token on every piece, invite made, and a password changed elsewhere
   sends the playing one back to "Sign in". Scripts in tools/ take NASCINEMA_TOKEN (`manage_users.py token NAME`), not run yet.
-- NOT TESTED: Windows keeping the sign-in after closing the app, the remote control's live connection with a token (a hidden test build on ALPINE
-  was denied 12/30: ask Matt first), casting to a real TV, Android.
-- NEXT: with Matt's yes each time: deploy + migration, build + swap on ELKO, new password (`manage_users.py passwd NAME --random`), flip the
-  switch, test from another network. The public address STAYS open to the internet (he uses it at Dad's and the shop).
+- WINDOWS TESTED on ALPINE (hidden test build, Matt's yes): still signed in after closing the app; the remote control's live connection is let in
+  with a sign-in and not without one.
+- SERVER DEPLOYED 12/30 6:36 PM (fa47858, migration 0019), LOGIN STILL OFF. Checked: ELKO's b97 reconnected, B99 still paused at its spot. Database
+  backup: apps/nascinema/backups/before-login-20261230.sql.gz. deploy.sh now ships manage_users.py. night_intros.py (NAS only) signs in by itself.
+- b98 (0.5.0+98, 016b42a) BUILT on ALPINE (C:/Temp/nascinema-beta/out), NOT on the updater, NOT on ELKO.
+- LEFT, each with Matt's yes: (1) b98 on ELKO; (2) new password: `docker exec nascinema python manage_users.py passwd NAME --random`, he signs in and
+  changes it in Settings; (3) new web app on the NAS (the live one is from October and can't sign in; build it like C:/Temp/nascinema-uitest, keep
+  the old as web.prev) and a new ANDROID app (the updater has build 71 from October, can't sign in either; needs a real release from GitHub or a
+  Gradle build); (4) NASCINEMA_REQUIRE_LOGIN=true + `docker compose up -d` (a plain restart does NOT reread .env); (5) prove it from another network.
+- NOT TESTED: casting to a real TV, Android, a real controller on the sign-in screen.
+- Claude's Bash refuses commands with `rm -rf` in them, even with Matt's OK: leave deletes out.
 
 **HIS WISH LIST (12/30, "at some point, not necessarily now"):** apps for Roku, Fire TV, Android (Mac, iOS), casting (built and working in June, not
   tried lately), holiday trailers on the home screen (easy, server only; Christmas row + tag exist, all the movies he named are in the library
