@@ -15,6 +15,8 @@ Current version: **0.5.0+97 (b97)** on ELKO and on the NAS updater; server at 9f
   ~0.4 TB at 4:30 PM with 0 bad, ~midnight 12/31. READ-DONE bad 0 = keep it; else it goes back (30 days). Its own SMART test can't finish on this
   dock (reset every 90 min). 12/31, 11:45 AM: 3.97 TB read, 0 bad; alone in the dock it does ~240 MB/s (39 before): done ~2-4 AM 1/1.
 - CHECK PROGRESS, not just "is it connected" (Claude got that wrong 12/30). A background watcher is running; if it's gone, look at both by hand.
+- 12/31, 12:10 PM, Matt: no room inside for both, KEEP THE SCAN GOING. After it passes: the 14 TB takes over from the 6 TB over USB (old one stays in), then moves
+  inside. Details: the memory above. The 6 TB never comes out before that's finished (the pool survives losing one drive only).
 - After both pass, in this order: export `scratch` + `ssdrescue` BEFORE any power-off, take the /mnt/scratch mounts out of nascinema,
   nascinema-strip, jellyfin, transmission, then the swap, with Matt. Offered: NASCinema plays the rescued movies straight off the Barracuda.
 - ADMS down? `adms-spare` on PCREPS works (memory adms-spare-on-pcreps). One command through it: python C:\Temp\adms-spare\s.py NASHOST 60 < script.
