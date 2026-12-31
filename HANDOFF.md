@@ -1,11 +1,31 @@
 # NASCinema — Handoff (honest current state)
 
-*Last updated: 2026-12-28, afternoon. The vision and full plan live in [README.md](README.md) and
+*Last updated: 2026-12-30, 5 PM. The vision and full plan live in [README.md](README.md) and
 [ROADMAP.md](ROADMAP.md) — **read those first**; this file is just "where we actually are and what's next."
-Current version: **0.5.0+95 (b95)** on the NAS updater; ELKO runs **b94**. (The version was reset from 0.9.0 on
-2026-12-26; older entries below use the old numbers.)*
+Current version: **0.5.0+97 (b97)** on ELKO and on the NAS updater; server at 9f44d52. (The version was reset from
+0.9.0 on 2026-12-26; older entries below use the old numbers.)*
 
-## RESUME HERE (2026-12-28, evening) - read this whole section first
+## RESUME HERE (2026-12-30, 5 PM) - read this whole section first
+
+**RIGHT NOW: two drives are being checked in a two-slot USB dock on the NAS. NOBODY touches the dock, presses its Clone button, or restarts the NAS.**
+(Full story and every command: memory `ssd-pool-replacement-checklist`.)
+- **Barracuda 8 TB** (pool `ssdrescue`) = the BEST copy of the 312 movies from the dying SSDs (301 perfect, 11 with 0.7-3.5 MB gaps, list on the NAS in
+  documents). Its scrub: 22% at 4:32 PM, ~6 AM 12/31. So far 4K repaired, 2 checksum errors, no movie named. Must END with no movie in
+  `zpool status -v ssdrescue` before the SSDs are wiped or go to Samsung. (The old 8564 errors are from when it was unplugged mid-scrub.)
+- **New 14 TB** (replaces the slow 6 TB `sdd` in the main pool): read-only pass over every sector, unit `newdrive-read`, log /root/newdrive/read.log,
+  ~0.4 TB at 4:30 PM with 0 bad, ~midnight 12/31. READ-DONE bad 0 = keep it; else it goes back (30 days). Its own SMART test can't finish on this
+  dock (reset every 90 min).
+- CHECK PROGRESS, not just "is it connected" (Claude got that wrong 12/30). A background watcher is running; if it's gone, look at both by hand.
+- After both pass, in this order: export `scratch` + `ssdrescue` BEFORE any power-off, take the /mnt/scratch mounts out of nascinema,
+  nascinema-strip, jellyfin, transmission, then the swap, with Matt. Offered: NASCinema plays the rescued movies straight off the Barracuda.
+- ADMS down? `adms-spare` on PCREPS works (memory adms-spare-on-pcreps). One command through it: python C:\Temp\adms-spare\s.py NASHOST 60 < script.
+
+**ASKED 12/30, 4:55 PM: does NASCinema keep Windows notifications off the screen? NO.** Nothing in the app does it (searched lib + the Windows runner).
+  Windows has its own automatic do-not-disturb rules, but whether they notice NASCinema (a borderless window) is NOT measured: with the app CLOSED
+  ELKO reported "accepts notifications". NEXT: measure SHQueryUserNotificationState with NASCinema open and with a film playing, then propose a fix.
+
+**OFFERED, no answer yet:** "On screen now" + trivia for B99 Season 6 (he's in it: S6E4 on 12/30; tools/onscreen/season.py is set to season 5, change
+  the number), the two 2009 MythBusters specials, the frame-drop logger on ELKO, frames dropped with a 4K HDR movie.
 
 **Where things are**
 - **b96 IS LIVE ON ELKO (12/28 10:27 PM, Matt: "Swap it now!")**: player screen + "On screen now" + subtitle timing. 96/96 hashes,
@@ -32,11 +52,10 @@ Current version: **0.5.0+95 (b95)** on the NAS updater; ELKO runs **b94**. (The 
   Chapters" in the button row when a title has 2+. 96/96 hashes; seen in the real app with a real mpv on ALPINE first. Roll back with
   C:/NASCinema/renderer-b96-backup. Also on the NAS updater. Test clips for chapters: -map_chapters 1, or ffmpeg keeps the source's own.
 - **PICTURE + SOUND LOST mid-episode (12/30, ~11:11 AM), CAUSE NOT KNOWN.** Matt: audio stuttered, then both gone. Measured: the Denon was on TV Audio
-  instead of 8K and saw no video from ELKO (SSINFSIGRES I ---); mpv kept playing, no Windows errors, no driver reset. SI8K alone didn't bring
-  the picture back; house_cinema launch force=True did (driver restart). The Denon also saw no video at the start on 12/29 8:50 PM and 12/30
-  11:09 AM. Logger: /jobs/denon_watch.py in the adms container, log apps/adms/jobs/denon_watch.log (3 h, inputs + signal with UTC times). Which came first, input or signal, is the question.
-- 8 TB RESCUE of the SSD movies is running on the NAS (12/29 12:36 PM, about a day; memory ssd-pool-replacement-checklist). Idea for after:
-  mount /mnt/ssdrescue/movies in NASCinema so those movies are back (ask Matt).
+  instead of 8K and saw no video from ELKO; mpv kept playing, no Windows errors, no driver reset. SI8K alone didn't bring the picture back;
+  house_cinema launch force=True did (driver restart). The Denon also saw no video at the start on 12/29 8:50 PM and 12/30 11:09 AM. After the
+  restart it held for 2.5 hours (logged). If he says "it did it again": start /jobs/denon_watch.py in the adms container again (3 h, log beside
+  it, UTC) and see which goes first, the signal or the input. On a normal switch to game mode the signal goes first, the input 5 s later.
 - WAITING FOR HIS PICKS: one cartoon and one black-and-white movie to try "On screen now" on.
 - **After every feature or break: commit, push, update this section, tell him it's ready to compact.** He types /compact.
 - This session is NASCinema only. PC Reps, NASRadio etc. have their own sessions.
