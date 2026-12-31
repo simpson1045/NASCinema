@@ -10,7 +10,7 @@ import asyncio
 import random
 import re
 from collections import Counter
-from datetime import date, datetime, timedelta, timezone
+from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import FileResponse
@@ -19,7 +19,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from .. import apple_trailers
+from .. import apple_trailers, holidays
 from ..db import SessionLocal, get_session
 from ..metadata import (
     CURATED,
@@ -276,6 +276,7 @@ async def home(session: AsyncSession = Depends(get_session)) -> dict:
 
     # Featured hero — a random handful from EVERY movie that has a cached
     # trailer (and a backdrop), so the whole library rotates through the hero.
+    # Around a holiday, the movies that go with it come first (app/holidays.py).
     # Falls back to the most popular titles until enough trailers exist.
     pool = [m for m in movies if m.backdrop_path and is_cached(m.id)]
     if len(pool) < 8:
@@ -284,7 +285,7 @@ async def home(session: AsyncSession = Depends(get_session)) -> dict:
             key=lambda m: m.popularity,
             reverse=True,
         )[:30]
-    featured_movies = random.sample(pool, min(8, len(pool)))
+    featured_movies = holidays.featured(pool)
     featured = []
     for m in featured_movies:
         item = dict(summ[m.id])
@@ -660,10 +661,8 @@ def _backdrop_url(m: Movie) -> str | None:
 
 
 def christmas_season(today: date | None = None) -> bool:
-    """Dec 1 – Jan 6, Pacific time (the container runs on UTC; Dec/Jan are
-    always PST, so a fixed -8 h is exact)."""
-    d = today or (datetime.now(timezone.utc) - timedelta(hours=8)).date()
-    return d.month == 12 or (d.month == 1 and d.day <= 6)
+    """Dec 1 – Jan 6, where the people are (settings.timezone)."""
+    return holidays.christmas_season(today or holidays.today())
 
 
 async def _curated(movies: list[Movie], summ: dict[int, dict]) -> list[dict]:

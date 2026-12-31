@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     port: int = 8400
     public_url: str = ""
     cors_origins: str = "*"
+    # Where the people watching are: holidays on the home screen go by it (the
+    # server itself usually runs on UTC).
+    timezone: str = "America/Los_Angeles"
 
     # Security
     secret_key: str = "change-me-to-a-long-random-string"

@@ -9,4 +9,5 @@ pydantic-settings>=2.6
 python-socketio>=5.11
 itsdangerous>=2.2
 httpx>=0.27
+tzdata  # time zones, where the system has none
 guessit>=3.8
