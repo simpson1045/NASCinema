@@ -25,6 +25,9 @@ class Settings(BaseSettings):
 
     # Security
     secret_key: str = "change-me-to-a-long-random-string"
+    # Nothing in the API answers without signing in (app/guard.py). Off = open
+    # to anyone who can reach the server; only for moving older apps over.
+    require_login: bool = True
 
     # Database (async psycopg3 driver)
     database_url: str = (

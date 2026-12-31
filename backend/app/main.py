@@ -13,10 +13,12 @@ from pathlib import Path
 import socketio
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 
 from . import __version__
+from .api.auth import router as auth_router
 from .api.flags import router as flags_router
 from .api.movies import router as movies_router
 from .api.player_info import router as player_info_router
@@ -28,9 +30,11 @@ from .api.stream import router as stream_router
 from .api.subtitles import router as subtitles_router
 from .api.track_manager import router as track_manager_router
 from .api.update import router as update_router
+from .auth import AuthError
 from .config import get_settings
 from .db import engine
 from .ffmpeg import ffmpeg_path, ffprobe_path
+from .guard import LoginGuard, socket_allowed
 from .streaming import startup_cleanup
 
 
@@ -56,6 +60,8 @@ def create_fastapi() -> FastAPI:
     settings = get_settings()
     app = FastAPI(title="NASCinema", version=__version__, lifespan=_lifespan)
 
+    # Added before CORS, so it runs inside it and a refusal carries CORS headers.
+    app.add_middleware(LoginGuard)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
@@ -65,6 +71,10 @@ def create_fastapi() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    @app.exception_handler(AuthError)
+    async def refused(_request: Request, e: AuthError) -> JSONResponse:
+        return JSONResponse({"detail": e.message}, e.status)
 
     @app.get("/api/health")
     async def health() -> dict:
@@ -78,6 +88,7 @@ def create_fastapi() -> FastAPI:
             "media_dirs": len(settings.media_dir_list),
         }
 
+    app.include_router(auth_router)
     app.include_router(movies_router)
     app.include_router(shows_router)
     app.include_router(stream_router)
@@ -142,8 +153,7 @@ sio = socketio.AsyncServer(
 
 @sio.event
 async def connect(sid, environ, auth):  # noqa: ANN001
-    # Auth enforcement comes with the real-time features; accept for now.
-    return True
+    return await socket_allowed(auth)
 
 
 # Renderers register here as named players and take remote commands.

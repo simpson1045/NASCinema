@@ -7,6 +7,7 @@ import mimetypes
 import re
 import time
 from pathlib import Path
+from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import Response, StreamingResponse
@@ -257,7 +258,7 @@ async def stream_direct(file_id: int, request: Request):
 
 @router.get("/stream/{file_id}/master.m3u8")
 async def stream_master(
-    file_id: int, session: AsyncSession = Depends(get_session)
+    file_id: int, token: str = "", session: AsyncSession = Depends(get_session)
 ):
     mf, d = await _file_and_decision(file_id, session)
     if d["mode"] == "direct":
@@ -273,6 +274,9 @@ async def stream_master(
         data = await asyncio.to_thread(_read_ready_segment, s.playlist)
     if data is None:
         raise HTTPException(status_code=503, detail="Transcode did not start")
+    if token:
+        # Players ask for each piece by itself: hand them the token along with it.
+        data = re.sub(rb"(?m)^(seg_\d+\.ts)", rb"\1?token=" + quote(token).encode(), data)
     return Response(
         content=data,
         media_type="application/vnd.apple.mpegurl",

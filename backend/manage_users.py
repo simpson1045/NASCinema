@@ -3,7 +3,8 @@
 Usage:
     python manage_users.py create <username> [--role admin|user]
     python manage_users.py list
-    python manage_users.py passwd <username>
+    python manage_users.py passwd <username> [--random]
+    python manage_users.py token <username>      (for scripts: 30 days)
 """
 
 from __future__ import annotations
@@ -11,11 +12,12 @@ from __future__ import annotations
 import argparse
 import asyncio
 import getpass
+import secrets
 import sys
 
 from sqlalchemy import select
 
-from app.auth import hash_password
+from app.auth import INVITE_ALPHABET, create_session_token, hash_password
 from app.db import SessionLocal
 from app.models.user import User
 
@@ -48,20 +50,34 @@ async def list_users() -> int:
         return 0
 
 
-async def passwd(username: str) -> int:
+async def passwd(username: str, random: bool = False) -> int:
     async with SessionLocal() as session:
         user = await session.scalar(select(User).where(User.username == username))
         if not user:
             print(f"No such user: {username!r}")
             return 1
-        pw = getpass.getpass(f"New password for {username}: ")
-        if pw != getpass.getpass("Confirm password: "):
-            print("Passwords do not match.")
-            return 1
+        if random:
+            pw = "-".join("".join(secrets.choice(INVITE_ALPHABET) for _ in range(4))
+                          for _ in range(3))
+        else:
+            pw = getpass.getpass(f"New password for {username}: ")
+            if pw != getpass.getpass("Confirm password: "):
+                print("Passwords do not match.")
+                return 1
         user.password_hash = hash_password(pw)
         user.token_version += 1  # log out existing sessions
         await session.commit()
-        print(f"Password updated for {username!r}.")
+        print(f"Password updated for {username!r}." + (f" It's {pw}" if random else ""))
+        return 0
+
+
+async def token(username: str) -> int:
+    async with SessionLocal() as session:
+        user = await session.scalar(select(User).where(User.username == username))
+        if not user:
+            print(f"No such user: {username!r}", file=sys.stderr)
+            return 1
+        print(create_session_token(user.id, user.token_version))
         return 0
 
 
@@ -77,6 +93,10 @@ def main() -> int:
 
     p = sub.add_parser("passwd", help="Reset a user's password")
     p.add_argument("username")
+    p.add_argument("--random", action="store_true", help="Make one up and print it")
+
+    t = sub.add_parser("token", help="A session token for the scripts in tools/")
+    t.add_argument("username")
 
     args = parser.parse_args()
 
@@ -85,7 +105,9 @@ def main() -> int:
     if args.cmd == "list":
         return asyncio.run(list_users())
     if args.cmd == "passwd":
-        return asyncio.run(passwd(args.username))
+        return asyncio.run(passwd(args.username, args.random))
+    if args.cmd == "token":
+        return asyncio.run(token(args.username))
     return 1
 
 

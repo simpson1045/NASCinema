@@ -27,6 +27,16 @@ Current version: **0.5.0+97 (b97)** on ELKO and on the NAS updater; server at 9f
   same state (2 / 2, three readings; no second test notification sent). NOT measured: programs that draw their own popups
   (Steam, GeForce etc.), which don't go through Windows. No fix needed unless one of those shows up.
 
+**IN PROGRESS: SIGN-IN, THE SAME WAY AS NASRADIO (12/30, Matt: "Yes please"; plan + why: memory nascinema-public-no-login).**
+- SERVER PART WRITTEN, 100 tests pass, NOT DEPLOYED: app/auth.py (accounts, tokens, invites), app/guard.py (one gate in front of every endpoint:
+  open / media token / admins only), app/api/auth.py, migration 0019 (invites), tests/test_login.py (walks EVERY endpoint as a stranger; a new
+  endpoint that changes something must be put on the admin or the user side there). Needs aiosqlite in the test venv.
+- Switch: NASCINEMA_REQUIRE_LOGIN, ON by default. The NAS .env has it false so the app on ELKO (b97, can't sign in) keeps working.
+- NEXT: (1) the app: every request with the session token, media token on stream/trailer/subtitle URLs, sign-in for mouse/phone AND for the
+  controller, accounts + invite codes + change password in Settings, Socket.IO token, casting; (2) scripts in tools/ (`manage_users.py token`);
+  (3) with Matt's yes each time: deploy + migration, build + swap on ELKO, new password (`manage_users.py passwd NAME --random`), flip the
+  switch, test from another network. The public address STAYS open to the internet (he uses it at Dad's and the shop).
+
 **HIS WISH LIST (12/30, "at some point, not necessarily now"):** apps for Roku, Fire TV, Android (Mac, iOS), casting (built and working in June, not
   tried lately), holiday trailers on the home screen (easy, server only; Christmas row + tag exist, all the movies he named are in the library
   with trailers). All in ROADMAP.md.
