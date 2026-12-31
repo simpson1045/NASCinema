@@ -1,0 +1,278 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:nascinema/screens/big_picture/bp_still_watching.dart';
+import 'package:nascinema/screens/player/player_view_native.dart';
+import 'package:nascinema/screens/player_screen.dart';
+import 'package:nascinema/services/awake.dart';
+import 'package:nascinema/services/cast_controller.dart';
+import 'package:nascinema/services/gamepad/pad_dispatch.dart';
+import 'package:nascinema/services/mpv/mpv_controller.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Falling asleep to a show. The player and the page are real; mpv is a
+/// stand-in whose clock the test turns, and the server remembers what's saved.
+class ClockMpv implements MpvController {
+  final loaded = <(String, double)>[];
+  @override
+  bool paused = false;
+  @override
+  bool menuOpen = false;
+  @override
+  bool get running => true;
+  @override
+  double position = 100;
+  @override
+  double get duration => 1300;
+  @override
+  bool eofReached = false;
+  @override
+  double cacheTime = 0, volume = 100, audioBitrate = 0;
+  @override
+  bool muted = false;
+  @override
+  int audioRate = 0, audioChannels = 0;
+  @override
+  String audioFormat = '', hwdec = '';
+
+  @override
+  Map<String, String> stats() => const {};
+  @override
+  Future<dynamic> getProperty(String name) async => null;
+  @override
+  void setProperty(String name, Object? value) {
+    if (name == 'pause') paused = value == true;
+  }
+
+  @override
+  void setPaused(bool v) => paused = v;
+  @override
+  void togglePlay() => paused = !paused;
+  @override
+  void loadFile(String url, {double start = 0, String? alang}) {
+    loaded.add((url.split('/')[5], start)); // the file's number
+    position = start;
+    eofReached = false;
+  }
+
+  @override
+  Future<String?> currentAudioLang() async => null;
+  @override
+  Future<void> dispose() async {}
+  @override
+  dynamic noSuchMethod(Invocation i) => null;
+}
+
+void main() {
+  test('three episodes count without a press, then none do', () {
+    final a = AwakeTracker<void>();
+    RunEpisode<void> e(int n) => RunEpisode(fileId: n, title: 'E$n');
+    a.touched(e(1), 60);
+    final dozing = [for (var n = 2; n <= 6; n++) (() { a.rolled(e(n)); return a.dozing; })()];
+    expect(dozing, [false, false, true, true, true]);
+    expect((a.lastTouched.fileId, a.firstUncounted.fileId, a.current.fileId), (1, 4, 6));
+    expect(a.countedAfterTouch.map((e) => e.fileId), [2, 3]);
+    expect(a.skipped.map((e) => e.fileId), [4, 5]);
+    a.touched(e(6), 5);
+    expect(a.dozing, isFalse);
+  });
+
+  late ClockMpv mpv;
+  late Map<int, double> saved; // file -> position, as the server has it
+  late List<int> order;
+  late List<int> wentBack;
+  Object? closed;
+
+  UpNextInfo ep(int n) => UpNextInfo(fileId: n, title: 'Show · S1E$n · Name $n', heading: 'Show');
+
+  Future<void> settle(WidgetTester t, [int ms = 1200]) async {
+    for (var i = 0; i < ms ~/ 100; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  Future<void> press(WidgetTester t, PadButton b) async {
+    PadDispatch.dispatch(b);
+    await settle(t);
+  }
+
+  /// Play the current episode out; the next one starts by itself.
+  Future<void> playOut(WidgetTester t) async {
+    mpv.position = 1262;
+    await settle(t); // finds out what's next
+    mpv.position = 1290;
+    await settle(t); // the countdown
+    mpv
+      ..position = 1300
+      ..eofReached = true;
+    await settle(t, 2000);
+    mpv.position = 200;
+    await settle(t, 16000); // long enough for the 15 s save
+  }
+
+  Future<void> withPlayer(WidgetTester t, Future<void> Function() body) async {
+    SharedPreferences.setMockInitialValues({});
+    t.view.physicalSize = const Size(1920, 1080);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows; // tests are Android otherwise
+    mpv = ClockMpv();
+    saved = {};
+    order = [];
+    wentBack = [];
+    closed = null;
+    var current = 1;
+    final nav = GlobalKey<NavigatorState>();
+    await http.runWithClient(() async {
+      await t.pumpWidget(ChangeNotifierProvider<CastController>(
+        create: (_) => CastController(),
+        child: MaterialApp(navigatorKey: nav, home: const SizedBox()),
+      ));
+      nav.currentState!
+          .push<Object?>(MaterialPageRoute(
+              builder: (_) => PlayerScreen(
+                    fileId: 1,
+                    baseUrl: 'http://test',
+                    title: ep(1).title,
+                    popOnEnd: true,
+                    onBackTo: (id) {
+                      current = id;
+                      wentBack.add(id);
+                    },
+                    upNext: () async {
+                      final n = ++current;
+                      return ep(n);
+                    },
+                  )))
+          .then((r) => closed = r);
+      await settle(t);
+      debugSetPlayer(mpv);
+      await settle(t);
+      await body();
+      debugSetPlayer(null);
+      await t.pumpWidget(const SizedBox());
+      await t.pump(const Duration(seconds: 60));
+      debugDefaultTargetPlatformOverride = null;
+    }, () => MockClient((r) async {
+          final path = r.url.path, id = int.tryParse(path.split('/').last);
+          if (r.method == 'PUT' && path.startsWith('/api/progress/')) {
+            saved[id!] = ((jsonDecode(r.body) as Map)['position'] as num).toDouble();
+            order.add(id);
+            return http.Response('{}', 200);
+          }
+          if (path.startsWith('/api/play/')) {
+            return http.Response(jsonEncode({'mode': 'direct', 'url': '/api/stream/$id/direct'}), 200);
+          }
+          return http.Response('{}', 404);
+        }));
+  }
+
+  /// Pressed at 5:00 of episode 1, then nothing until the middle of episode 5.
+  Future<void> asleep(WidgetTester t) async {
+    mpv.position = 300;
+    await settle(t);
+    await press(t, PadButton.up);
+    for (var i = 0; i < 4; i++) {
+      await playOut(t);
+    }
+    mpv.position = 640;
+    await settle(t);
+  }
+
+  testWidgets('it keeps playing, but stops counting after three', (t) async {
+    await withPlayer(t, () async {
+      await asleep(t);
+      expect(mpv.loaded.map((l) => l.$1), ['2', '3', '4', '5']);
+      expect(saved, {1: 1300, 2: 1300, 3: 1300}, reason: 'nothing about 4 and 5');
+      expect(find.byType(BpStillWatching), findsNothing, reason: 'it never asks a sleeping person');
+    });
+  });
+
+  testWidgets('keep going: everything counts after all', (t) async {
+    await withPlayer(t, () async {
+      await asleep(t);
+      await press(t, PadButton.a);
+      expect(find.byType(BpStillWatching), findsOneWidget);
+      expect((mpv.paused, debugVideoHidden), (true, true));
+      expect(find.text('S1E5 · Name 5, at 10:40'), findsOneWidget);
+      expect(find.text('S1E4 · Name 4, from the start'), findsOneWidget);
+      expect(find.text('S1E1 · Name 1, at 5:00'), findsOneWidget);
+      await press(t, PadButton.a);
+      expect(find.byType(BpStillWatching), findsNothing);
+      expect((mpv.paused, debugVideoHidden), (false, false));
+      expect(saved, {1: 1300, 2: 1300, 3: 1300, 4: 1300, 5: 640});
+      expect(order.last, 5, reason: 'the newest one is where Continue Watching goes');
+      await playOut(t);
+      expect(saved[5], 1300);
+      expect(saved[6], 200);
+    });
+  });
+
+  testWidgets('back to where it stopped counting', (t) async {
+    await withPlayer(t, () async {
+      await asleep(t);
+      await press(t, PadButton.b);
+      await press(t, PadButton.down);
+      await press(t, PadButton.a);
+      expect(mpv.loaded.last, ('4', 0.0));
+      expect((mpv.paused, debugVideoHidden), (false, false));
+      expect(wentBack, [4]);
+      mpv.position = 200;
+      await settle(t, 32000);
+      expect(saved, {1: 1300, 2: 1300, 3: 1300, 4: 200});
+      await playOut(t);
+      expect(mpv.loaded.last.$1, '5', reason: 'the show goes on from there');
+    });
+  });
+
+  testWidgets('back to the last press: the ones after it are unwatched again', (t) async {
+    await withPlayer(t, () async {
+      await asleep(t);
+      await press(t, PadButton.right);
+      await press(t, PadButton.up); // round to the last one
+      await press(t, PadButton.a);
+      expect(mpv.loaded.last, ('1', 300.0));
+      await settle(t, 32000);
+      expect(saved, {1: 300, 2: 0, 3: 0});
+      expect(order.last, 1);
+    });
+  });
+
+  testWidgets('B stops, and nothing is saved', (t) async {
+    await withPlayer(t, () async {
+      await asleep(t);
+      await press(t, PadButton.a);
+      await press(t, PadButton.b);
+      expect(closed, 'cancelled');
+      expect(saved, {1: 1300, 2: 1300, 3: 1300});
+    });
+  });
+
+  testWidgets('a press now and then: it never comes up', (t) async {
+    await withPlayer(t, () async {
+      for (var i = 0; i < 5; i++) {
+        await press(t, PadButton.up);
+        await playOut(t);
+      }
+      await press(t, PadButton.up);
+      expect(find.byType(BpStillWatching), findsNothing);
+      expect(saved.keys, [1, 2, 3, 4, 5, 6]);
+    });
+  });
+
+  testWidgets('Space on a real keyboard asks too, and leaves it paused', (t) async {
+    await withPlayer(t, () async {
+      await asleep(t);
+      await t.sendKeyEvent(LogicalKeyboardKey.space);
+      await settle(t);
+      expect(find.byType(BpStillWatching), findsOneWidget);
+      expect(mpv.paused, isTrue);
+    });
+  });
+}

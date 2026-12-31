@@ -176,6 +176,19 @@ void main() {
     });
   });
 
+  testWidgets('"Still watching?" going back: the show counts on from there', (t) async {
+    await withShow(t, () async {
+      await press(t, PadButton.down);
+      await press(t, PadButton.a); // episode 1
+      final p = player(t);
+      final second = await p.upNext!();
+      second!.onStart!();
+      expect((await p.upNext!())!.fileId, 103);
+      p.onBackTo!(101);
+      expect((await p.upNext!())!.fileId, 102);
+    });
+  });
+
   testWidgets('turning it off sticks', (t) async {
     await withShow(t, () async {
       await downloadForEpisode1(t);

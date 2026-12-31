@@ -191,6 +191,10 @@ class _BpShowScreenState extends State<BpShowScreen> {
           versions: ep.files,
           popOnEnd: true,
           onSubtitleDownloaded: _rememberDownload,
+          onBackTo: (id) => current = _d?.episodes
+                  .where((e) => e.files.any((f) => f.id == id))
+                  .firstOrNull ??
+              current,
           upNext: () async {
             final n = _after(current);
             if (n == null || n.files.isEmpty) return null;
