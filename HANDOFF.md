@@ -44,7 +44,7 @@ Current version: **0.5.0+97 (b97)** on ELKO and on the NAS updater; server at 9f
   with a sign-in and not without one.
 - SERVER DEPLOYED 12/30 6:36 PM (fa47858, migration 0019), LOGIN STILL OFF. Checked: ELKO's b97 reconnected, B99 still paused at its spot. Database
   backup: apps/nascinema/backups/before-login-20261230.sql.gz. deploy.sh now ships manage_users.py. night_intros.py (NAS only) signs in by itself.
-- **b100 (0.5.0+100, d37761c) IS LIVE ON ELKO (12/30, ~7:44 PM)**, 98/98 hashes, still signed in after the swap. NOT on the updater. Roll back with
+- **b100 (0.5.0+100, d37761c) was live on ELKO from 12/30, ~7:44 PM (now b102, above)**, 98/98 hashes, still signed in after the swap. NOT on the updater. Roll back with
   C:/NASCinema/renderer-b99-backup or -b98-backup (b97 and older can't sign in: they need the switch off). In it: Shift and Caps Lock light up.
 - To switch sign-in off in an emergency: NASCINEMA_REQUIRE_LOGIN=false in apps/nascinema/.env + `docker compose up -d` there (~40 s; a plain restart
   does NOT reread .env).
@@ -59,13 +59,14 @@ Current version: **0.5.0+97 (b97)** on ELKO and on the NAS updater; server at 9f
 - NOT TESTED: casting to a real TV, Android, a real controller on the sign-in screen.
 - Claude's Bash refuses commands with `rm -rf` in them, even with Matt's OK: leave deletes out.
 
-**"STILL WATCHING?" (12/30, Matt: "Yes - go"): BUILT AS b102 (his go includes the swap).** Episodes keep rolling; after 3 without a press (the one he
+**"STILL WATCHING?" (12/30, Matt: "Yes - go"): LIVE ON ELKO (b102, c5f3926, 12/30 ~9:55 PM), 98/98 hashes, S6E1 back at 11:15.** Roll back with
+  C:/NASCinema/renderer-b100-backup. NOT on the updater yet (that has b100): publish once he's tried it. Episodes keep rolling; after 3 without a press (the one he
   pressed in + 2) nothing is saved anymore (services/awake.dart). It never asks a sleeping person: the FIRST press after that pauses and opens
   screens/big_picture/bp_still_watching.dart: keep going (the skipped ones become watched) / where it stopped counting / the last press (the ones
   after it become unwatched). X = keep that spot and close, B = just close. LEAVING (B) after
   an episode or more without a press asks "Where should it pick up next time?", last press first (his case: wakes up, B, A, off to bed); a press up to 3
   minutes before leaving doesn't hide it, Skip Intro does (he's awake then) and counts as the END of the intro. Commands from Claude count as a press unless it's already asleep. 96 app tests; the
-  overnight run is played through with a stand-in mpv (test/still_watching_test.dart), not seen on ELKO yet. Known: after a crash overnight the watchdog's
+  overnight run is played through with a stand-in mpv (test/still_watching_test.dart), the questions themselves not seen on ELKO yet: ask him in the morning, and read C:/NASCinema/renderer/nascinema_player.log ("awake:" lines). Known: after a crash overnight the watchdog's
   resume_last still saves the episode it reopens.
 - Also done 12/30: the NEW WEB APP is live (b100; old one in repo/frontend/build/web.bak-20261017), sign-in seen through the public address with a
   throwaway account (removed); b100 is on the updater.
