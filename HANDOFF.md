@@ -78,13 +78,14 @@ Current version: **0.5.0+97 (b97)** on ELKO and on the NAS updater; server at 9f
   1:38 (his last press), E3 + E4 unwatched again, nothing from E5 on counted. What he missed: a way to close the APP (leaving with B showed no X, and "close" only
   meant the episode). Now X = save and quit NASCinema on both versions of the screen, A (when leaving) = save and go to the menu; and his ask: the background
   is the picture of the episode he's on.
-- AFTER THE LAST EPISODE A SIMILAR SHOW COMES ON (1/1/2027, his ask: "autoplay a new related or similar show"): BUILT, b105 + server, 140 + 106 tests pass, NOT LIVE YET
-  (needs his yes: one server restart + b105 on ELKO). backend/app/similar.py + GET /api/shows/ID/up-next?skip=: shared genres + TMDB's own list, no cartoon after a
+- AFTER THE LAST EPISODE A SIMILAR SHOW COMES ON (1/1/2027, his ask: "autoplay a new related or similar show"): LIVE since 1/1 ~4:10 AM (server 24e407d + b105 on ELKO, his yes), 140 + 106
+  tests pass; the live server gives the same picks; not seen on the TV yet. Roll back the app: C:/NASCinema/renderer-b104-backup. backend/app/similar.py + GET /api/shows/ID/up-next?skip=: shared genres + TMDB's own list, no cartoon after a
   live show, only shows with something left, at their next episode; skips what was on already in the sitting; nothing alike = nothing. Shows without a TMDB id
   (Looney Tunes set, The Censored Eleven) never start by themselves. "Still watching?" goes on across shows, so the last press is never lost. Dry run on the real
   library: B99 -> Police Squad! -> The Office -> Home Improvement -> Blue Mountain State. Also fixed: an episode set back to 0:00 was skipped as "next up".
-- 14 TB SWAP RUNNING since 1/1 3:48 AM (his "Start the swap now"): `pool.replace`, sdd -> sdj in the USB dock, old one stays in until it's done, ~10-19 h. `ssdrescue`
-  exported, the Barracuda stays in the dock until the copy is finished. Watcher: C:/Temp/nascinema-login/resilver.sh. NO NAS restart, no dock touching.
+- **14 TB SWAP OVER USB FAILED 1/1, 4:08 AM; MAIN POOL HEALTHY** (all 4 old drives ONLINE, 0 errors). The dock dropped the 14 TB during the NAS's 90-minute disk
+  check; ZFS shows sdj1 FAULTED. Don't retry over USB, don't detach it. Next: the 14 TB on a real SATA cable (one dying SSD's), case open, old 6 TB stays in. Waits
+  for Matt. Everything: memory ssd-pool-replacement-checklist. No NAS restart before `scratch` is exported.
 
 **TINY PLAYER SCREEN AFTER UP NEXT (12/31, 10:48 AM, b102, his TV): FIXED, b103 (f4ee3cc) LIVE ON ELKO since 12/31 ~11:10 AM (his "NOW!!! Lol"), 98/98 hashes, S6E6 back at 11:15.** Roll back with
   C:/NASCinema/renderer-b102-backup. NOT on the updater (that has b100). Not seen on the TV after an Up Next yet. Credits window (1440x810), A = next
