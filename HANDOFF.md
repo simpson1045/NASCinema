@@ -7,13 +7,12 @@ Current version: **0.5.0+97 (b97)** on ELKO and on the NAS updater; server at 9f
 
 ## RESUME HERE (2026-12-30, 5 PM) - read this whole section first
 
-**RIGHT NOW: two drives are being checked in a two-slot USB dock on the NAS. NOBODY touches the dock, presses its Clone button, or restarts the NAS.**
+**RIGHT NOW: both drives in the two-slot USB dock PASSED (1/1/2027). Still: don't unplug the dock, press its Clone button or restart the NAS before the pools are exported.**
 (Full story and every command: memory `ssd-pool-replacement-checklist`.)
 - **Barracuda 8 TB** (pool `ssdrescue`): **PASSED 12/31, 11:44 AM**: scrub done, 0 errors, the list is empty (4K repaired). It's the best copy of the 312 movies
   from the dying SSDs (301 perfect, 11 with 0.7-3.5 MB gaps, list on the NAS in documents). Wiping or shipping the SSDs: only on Matt's word.
-- **New 14 TB** (replaces the slow 6 TB `sdd` in the main pool): read-only pass over every sector, unit `newdrive-read`, log /root/newdrive/read.log,
-  ~0.4 TB at 4:30 PM with 0 bad, ~midnight 12/31. READ-DONE bad 0 = keep it; else it goes back (30 days). Its own SMART test can't finish on this
-  dock (reset every 90 min). 12/31, 11:45 AM: 3.97 TB read, 0 bad; alone in the dock it does ~240 MB/s (39 before): done ~2-4 AM 1/1.
+- **New 14 TB** (replaces the slow 6 TB `sdd` in the main pool): **PASSED 1/1/2027, 2:43 AM**: every sector read, 0 bad, 0 retries, SMART clean. Keep it. The 24 slow
+  reads were the dock dropping out for a minute every 90 min (USB resets in the kernel log). Next: the swap over USB, on Matt's go (memory has the plan).
 - CHECK PROGRESS, not just "is it connected" (Claude got that wrong 12/30). A background watcher is running; if it's gone, look at both by hand.
 - 12/31, 12:10 PM, Matt: no room inside for both, KEEP THE SCAN GOING. After it passes: the 14 TB takes over from the 6 TB over USB (old one stays in), then moves
   inside. Details: the memory above. The 6 TB never comes out before that's finished (the pool survives losing one drive only).
