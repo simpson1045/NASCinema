@@ -77,8 +77,7 @@ Current version: **0.5.0+97 (b97)** on ELKO and on the NAS updater; server at 9f
   Roll back: C:/NASCinema/renderer-b106-backup.** All 153 B99 files have 5 chapters. The app asked mpv
   once per film length; the length can come from the server (/cached) before mpv has the file open, and when both are equal to the millisecond (1293.695) it never
   asked again. Now it asks every second. LB/RB worked all along (that's mpv's own).
-- B99 SEASON 7 (his "yes please"): TRIVIA LIVE, 29 facts, all 13 episodes (tools/trivia/data/b99-season-7.json). "ON SCREEN NOW" SCAN RUNNING since ~1:32 PM, E6-E13 first, then
-  E1-E5 (C:/Temp/nascinema-xray/season7.log; again with `season.py 7 http://SERVER:8400 go from=6`, it skips the finished ones). Remove C:/Temp/nascinema-xray/nc_t after.
+- B99 SEASON 7 (his "yes please"): TRIVIA LIVE, 29 facts, all 13 episodes (tools/trivia/data/b99-season-7.json). "ON SCREEN NOW" LIVE for all 13 (1/1, none failed; names not checked by Matt).
 
 **THE "1 DROPPED FRAME A SECOND" STATE: CAUGHT FOR THE FIRST TIME (1/1/2027, 12:47 PM, b105, B99 S7E4, 1080p SDR, AC3 bitstream; Matt: "weird stuttering").** Measured over mpv's
   pipe: 14 drops in 15 s, decoder drops 0, A/V sync perfect, the whole episode already in the cache (so NOT the NAS or the network). 217 drops at 12:51:26 = all of them
