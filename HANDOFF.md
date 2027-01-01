@@ -78,10 +78,11 @@ Current version: **0.5.0+97 (b97)** on ELKO and on the NAS updater; server at 9f
   1:38 (his last press), E3 + E4 unwatched again, nothing from E5 on counted. What he missed: a way to close the APP (leaving with B showed no X, and "close" only
   meant the episode). Now X = save and quit NASCinema on both versions of the screen, A (when leaving) = save and go to the menu; and his ask: the background
   is the picture of the episode he's on.
-- OPEN GAP, PROPOSED, no answer yet: asleep at the END of a show. Nothing else autoplays (by design): the player closes to the show's page by itself, and the
-  question is lost with it. Asleep in one of the last 3 episodes = the rest all count as watched, the last press is forgotten. Idea: when the last episode ends
-  after a stretch without a press, wait; the first press asks where to pick up. NOT a black screen ("dark and scary", Matt): proposed the show's picture, dim, with the clock,
-  drifting slowly (it's an OLED, so nothing may stand still).
+- AFTER THE LAST EPISODE A SIMILAR SHOW COMES ON (1/1/2027, his ask: "autoplay a new related or similar show"): BUILT, b105 + server, 140 + 106 tests pass, NOT LIVE YET
+  (needs his yes: one server restart + b105 on ELKO). backend/app/similar.py + GET /api/shows/ID/up-next?skip=: shared genres + TMDB's own list, no cartoon after a
+  live show, only shows with something left, at their next episode; skips what was on already in the sitting; nothing alike = nothing. Shows without a TMDB id
+  (Looney Tunes set, The Censored Eleven) never start by themselves. "Still watching?" goes on across shows, so the last press is never lost. Dry run on the real
+  library: B99 -> Police Squad! -> The Office -> Home Improvement -> Blue Mountain State. Also fixed: an episode set back to 0:00 was skipped as "next up".
 - 14 TB SWAP RUNNING since 1/1 3:48 AM (his "Start the swap now"): `pool.replace`, sdd -> sdj in the USB dock, old one stays in until it's done, ~10-19 h. `ssdrescue`
   exported, the Barracuda stays in the dock until the copy is finished. Watcher: C:/Temp/nascinema-login/resilver.sh. NO NAS restart, no dock touching.
 

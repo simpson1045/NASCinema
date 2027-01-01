@@ -395,6 +395,31 @@ async def get_related(tmdb_id: int) -> dict | None:
     return out
 
 
+_related_shows: dict[int, list[int]] = {}
+
+
+async def get_related_shows(tmdb_id: int) -> list[int] | None:
+    """The shows TMDB recommends after this one, then the similar ones (ids,
+    best first), cached for the process. None when TMDB can't be reached."""
+    if tmdb_id in _related_shows:
+        return _related_shows[tmdb_id]
+    key = get_settings().tmdb_api_key
+    if not key:
+        return None
+    try:
+        async with httpx.AsyncClient(timeout=6) as client:
+            r = await client.get(f"{TMDB_BASE}/tv/{tmdb_id}",
+                                 params={"api_key": key, "append_to_response": "recommendations,similar"})
+            r.raise_for_status()
+            d = r.json()
+    except (httpx.HTTPError, ValueError):
+        return None
+    ids = [m["id"] for block in ("recommendations", "similar")
+           for m in (d.get(block) or {}).get("results", []) if m.get("id")]
+    _related_shows[tmdb_id] = list(dict.fromkeys(ids))
+    return _related_shows[tmdb_id]
+
+
 # collection id -> {"name", "overview", "logo", "backdrop", "poster"}.
 _collection_art: dict[int, dict] = {}
 

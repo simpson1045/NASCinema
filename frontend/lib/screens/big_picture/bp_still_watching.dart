@@ -87,13 +87,16 @@ class _BpStillWatchingState extends State<BpStillWatching> {
   void _choose({bool quit = false}) => Navigator.of(context).pop<StillWatchingChoice>(
       (spot: _options[_at].$1, close: quit || widget.closing, quit: quit));
 
-  /// Without the show's name: it's the same one all along.
-  static String _short(String title) {
+  /// Without the show's name, unless another one came on meanwhile.
+  String _short(String title) {
     final parts = title.split(' · ');
-    return parts.length > 1 ? parts.skip(1).join(' · ') : title;
+    return parts.length > 1 && _oneShow ? parts.skip(1).join(' · ') : title;
   }
 
-  static String _spot(String title, double at) {
+  late final _oneShow =
+      {for (final t in [widget.now, widget.touched, ?widget.uncounted]) t.split(' · ').first}.length == 1;
+
+  String _spot(String title, double at) {
     final s = at.floor();
     return '${_short(title)}, ${s < 5 ? 'from the start' : 'at ${s ~/ 60}:${'${s % 60}'.padLeft(2, '0')}'}';
   }

@@ -144,6 +144,25 @@ class ApiService {
     }
   }
 
+  /// What comes on after the last episode of a show: one like it. [skip]: the
+  /// ones that were on already. Null when there's nothing (or an old server).
+  Future<({Show show, String reason})?> getShowUpNext(int id, {Iterable<int> skip = const []}) async {
+    try {
+      final r = await serverHttp
+          .get(_u('/api/shows/$id/up-next?skip=${skip.join(',')}'))
+          .timeout(const Duration(seconds: 15));
+      if (r.statusCode != 200) return null;
+      final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
+      if (j['show'] is! Map) return null;
+      return (
+        show: Show.fromJson(j['show'] as Map<String, dynamic>),
+        reason: (j['reason'] ?? '').toString(),
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<ShowDetail> getShow(int id) async {
     final r = await serverHttp.get(_u('/api/shows/$id')).timeout(const Duration(seconds: 20));
     if (r.statusCode != 200) {

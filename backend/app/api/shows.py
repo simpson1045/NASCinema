@@ -10,7 +10,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ..db import get_session
-from ..metadata import get_show_logo
+from .. import similar
+from ..metadata import get_related_shows, get_show_logo
 from ..models import Episode, MediaFile, Show, WatchProgress
 from ..tracks import quality_label, track_rows, version_label
 
@@ -109,7 +110,8 @@ def _episode(e: Episode, progress: dict[int, WatchProgress]) -> dict:
 def _next_up(eps: list[dict]) -> dict | None:
     """Resume the episode in progress; else the one after the last watched;
     else the first. None when everything's watched."""
-    touched = [e for e in eps if e["updated_at"]]
+    # (Put back to the start = not touched: it's still to be watched.)
+    touched = [e for e in eps if e["updated_at"] and (e["watched"] or e["position"] >= 30)]
     if touched:
         last = max(touched, key=lambda e: e["updated_at"])
         if not last["watched"] and last["position"] >= 30:
@@ -140,7 +142,7 @@ async def continue_shows(session: AsyncSession = Depends(get_session)) -> dict:
     rows = (await session.execute(
         select(WatchProgress, MediaFile)
         .join(MediaFile, WatchProgress.media_file_id == MediaFile.id)
-        .where(MediaFile.kind == "episode")
+        .where(MediaFile.kind == "episode", WatchProgress.position_seconds >= 30)
         .order_by(WatchProgress.updated_at.desc()))).all()
     out, seen = [], set()
     for wp, mf in rows:
@@ -200,6 +202,33 @@ async def intros_status() -> dict:
     """What Skip Intro detection is doing: the season running, the queue, recent results."""
     from ..intro_detect import queue_status
     return queue_status()
+
+
+@router.get("/shows/{show_id}/up-next")
+async def show_up_next(show_id: int, skip: str = "", session: AsyncSession = Depends(get_session)) -> dict:
+    """What comes on after this show's last episode: the closest show with
+    something left to watch. [skip]: ids that were on already in this sitting,
+    comma separated. {"show": summary, "reason": ...} or {"show": null}."""
+    show = await session.get(Show, show_id)
+    if not show:
+        raise HTTPException(status_code=404, detail="Show not found")
+    gone = {show_id, *(int(x) for x in skip.split(",") if x.strip().isdigit())}
+    library = (await session.scalars(
+        select(Show).where(Show.id.not_in(gone)).options(
+            selectinload(Show.episodes).selectinload(Episode.files)
+            .selectinload(MediaFile.streams)))).all()
+    prog = await _progress(session, [f.id for s in library for e in s.episodes for f in e.files])
+    left = []
+    for s in library:
+        eps = [e for e in sorted(s.episodes, key=_order) if e.files and e.season_number]
+        if eps and _next_up([_episode(e, prog) for e in eps]):
+            left.append({"id": s.id, "tmdb_id": s.tmdb_id, "genres": s.genres, "rating": s.rating, "show": s})
+    related = await get_related_shows(show.tmdb_id) if show.tmdb_id else None
+    hit = similar.best(show.genres, left, related)
+    if not hit:
+        return {"show": None, "reason": None}
+    return {"show": _show_summary(hit["show"], list(hit["show"].episodes)),
+            "reason": f"Because you watched {show.title}"}
 
 
 @router.get("/shows/{show_id}")

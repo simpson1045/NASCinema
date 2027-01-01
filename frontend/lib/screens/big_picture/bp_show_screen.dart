@@ -167,6 +167,10 @@ class _BpShowScreenState extends State<BpShowScreen> {
     return d == null ? null : '${months[d.month - 1]} ${d.day}, ${d.year}';
   }
 
+  // What was on in the player that's open (or the last one): this show, and
+  // the ones that came on after it.
+  final _been = <int, ShowDetail>{};
+
   /// Play one episode; when it ends, the next one starts by itself.
   Future<void> _play(Episode e, {bool fromStart = false}) async {
     var ep = e;
@@ -179,6 +183,11 @@ class _BpShowScreenState extends State<BpShowScreen> {
       if (!mounted) return;
       playerResetLastSubtitle();
       var current = ep; // advances as the player moves on in place
+      // After the last episode a similar show comes on, in the same player.
+      var on = _d ?? ShowDetail(show: _show, episodes: [ep]);
+      _been
+        ..clear()
+        ..[on.show.id] = on;
       final result = await Navigator.of(context).push<Object?>(MaterialPageRoute(
         builder: (_) => PlayerScreen(
           fileId: f.id,
@@ -192,13 +201,30 @@ class _BpShowScreenState extends State<BpShowScreen> {
           popOnEnd: true,
           backdropUrl: ep.stillUrl(size: 'original') ?? _show.backdropUrl(size: 'original'),
           onSubtitleDownloaded: _rememberDownload,
-          onBackTo: (id) => current = _d?.episodes
-                  .where((e) => e.files.any((f) => f.id == id))
-                  .firstOrNull ??
-              current,
+          onBackTo: (id) {
+            for (final d in _been.values) {
+              for (final e in d.episodes) {
+                if (e.files.any((f) => f.id == id)) {
+                  on = d;
+                  current = e;
+                  return;
+                }
+              }
+            }
+          },
           upNext: () async {
-            final n = _after(current);
+            var d = on;
+            var reason = '';
+            var n = _after(current, d);
+            if (n == null) {
+              final like = await _api.getShowUpNext(d.show.id, skip: _been.keys);
+              if (like == null) return null;
+              d = await _api.getShow(like.show.id);
+              reason = like.reason;
+              n = d.nextUp;
+            }
             if (n == null || n.files.isEmpty) return null;
+            final next = n;
             final np = await TrackPick.loadEpisode(n.id, n.files);
             final nf = n.files.where((x) => x.id == np?.fileId).firstOrNull ?? n.files.first;
             // Embedded subtitles carry over by themselves. Say which one only
@@ -210,18 +236,23 @@ class _BpShowScreenState extends State<BpShowScreen> {
               fileId: nf.id,
               subtitleTrack: !own ? null : np != null ? np.subtitle : await _defaultSub(nf),
               externalSubtitle: np == null ? null : (np.external ?? ''),
-              title: '${_show.title} · ${n.code} · ${n.displayTitle}',
-              heading: _show.title,
+              title: '${d.show.title} · ${n.code} · ${n.displayTitle}',
+              heading: d.show.title,
+              reason: reason,
               subtitle: n.season == 0
                   ? 'Special'
                   : 'Season ${n.season} · Episode ${n.numberEnd != null ? '${n.number}–${n.numberEnd}' : n.number ?? ''}',
               name: n.displayTitle,
               meta: _upNextMeta(n),
               overview: n.overview,
-              backdropUrl: n.stillUrl(size: 'original') ?? _show.backdropUrl(size: 'original'),
-              logoUrl: _d?.logo,
+              backdropUrl: n.stillUrl(size: 'original') ?? d.show.backdropUrl(size: 'original'),
+              logoUrl: d.logo,
               versions: n.files,
-              onStart: () => current = n,
+              onStart: () {
+                current = next;
+                on = d;
+                _been[d.show.id] = d;
+              },
             );
           },
         ),
@@ -231,9 +262,11 @@ class _BpShowScreenState extends State<BpShowScreen> {
       if (!mounted) return;
       _focus.requestFocus();
       await _load();
-      final next = result == 'ended' ? _after(ep) : null;
+      // It ended in another show: this page stays where this one is.
+      final here = on.show.id == _show.id;
+      final next = result == 'ended' && here ? _after(ep) : null;
       if (next == null) {
-        setState(() => _focusEpisode(_d?.nextUp ?? ep));
+        setState(() => _focusEpisode(_d?.nextUp ?? (here ? ep : e)));
         _revealSeason();
         return;
       }
@@ -250,7 +283,8 @@ class _BpShowScreenState extends State<BpShowScreen> {
 
   /// Found while watching (Y, Search online): that episode's pick from now on.
   Future<void> _rememberDownload(int fileId, String subtitle) async {
-    final e = _d?.episodes
+    final e = _been.values
+        .expand((d) => d.episodes)
         .where((e) => e.files.any((f) => f.id == fileId))
         .firstOrNull;
     if (e == null) return;
@@ -316,8 +350,8 @@ class _BpShowScreenState extends State<BpShowScreen> {
   }
 
   /// The episode after [e] in watch order (specials last), if any.
-  Episode? _after(Episode e) {
-    final all = _d?.episodes ?? const <Episode>[];
+  Episode? _after(Episode e, [ShowDetail? d]) {
+    final all = (d ?? _d)?.episodes ?? const <Episode>[];
     final i = all.indexWhere((x) => x.id == e.id);
     if (i < 0 || i + 1 >= all.length) return null;
     final next = all[i + 1];
