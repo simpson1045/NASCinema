@@ -93,7 +93,8 @@ class PlayerUi {
   int _second = -1;
   String _minute = '';
   bool _peopleAsked = false;
-  double _chaptersOf = -1; // the length of the film they were asked for
+  double _chaptersOf = -1; // the length of the film they were last asked for
+  int _ticks = 0;
   int _title = 0; // bumps with each title, so late answers don't land on the next
 
   // ── what's playing ───────────────────────────────────────────────────────
@@ -154,11 +155,13 @@ class PlayerUi {
     }));
   }
 
-  /// The film's own chapters, once mpv has it open.
+  /// The film's own chapters. Asked again every second: the length can come
+  /// from the server before mpv has the file open (no chapters then, or the
+  /// last episode's), and nothing says when that's over.
   Future<void> _loadChapters() async {
-    final of = _chaptersOf = state.duration;
+    final of = _chaptersOf = state.duration, title = _title;
     final list = of > 0 ? await getProp('chapter-list') : null;
-    if (_disposed || of != _chaptersOf) return;
+    if (_disposed || title != _title || of != _chaptersOf) return;
     final now = [
       if (list is List)
         for (final c in list)
@@ -290,7 +293,7 @@ class PlayerUi {
       ..versions = versions
       ..now = DateTime.now();
     if (!seeking) state.position = position;
-    if (duration != _chaptersOf) unawaited(_loadChapters());
+    if (duration != _chaptersOf || ++_ticks % 4 == 0) unawaited(_loadChapters());
     if (buttons) _refresh(const ['hints', 'panelHints']);
     final minute = '${uiClock(state.now)} ${uiEndsAt(state)}';
     if (minute != _minute) {

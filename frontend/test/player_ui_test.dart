@@ -254,6 +254,17 @@ void main() {
     expect(int.parse(last[2]), (uiPieces['cast']!.rect.left * 2).round(), reason: 'and put in the right place');
   }, play: noIntro);
 
+  // B99 S7E5, 2027-01-01: the length came from the server before mpv had the
+  // file open, so "no chapters" was the answer, and it never asked again.
+  player('chapters that come late still get their marks, also while paused', (t) async {
+    await press(t, PadButton.a);
+    expect(painted['bar']!.chapters, isEmpty);
+    mpv.chapters = [for (final s in [0.0, 348.2, 669.6]) {'title': 'Chapter', 'time': s}];
+    await settle(t, 1500);
+    expect(painted['bar']!.chapters, [0, 348.2, 669.6]);
+    expect(painted['hints']!.chapters, hasLength(3));
+  }, play: noIntro);
+
   player('paused from somewhere else (the remote): it comes up too', (t) async {
     mpv.paused = true;
     await settle(t);
