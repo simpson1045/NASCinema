@@ -98,9 +98,12 @@ Current version: **0.5.0+97 (b97)** on ELKO and on the NAS updater; server at 9f
 - THEORY, NOT PROVEN: 12:47, 1:54, 3:02 = ~67 min apart. mpv runs with video-sync=audio, and the screen (23.976) and the film (23.976025) are almost the same speed: the moment a frame is
   due slides slowly along the screen's own refresh, and while it sits right on the edge, frames miss it over and over (~1/s) until something moves it (a fresh mpv).
   A difference of ~10 parts per million = once per ~69 min. Against it: pauses and restarts should shuffle the timing too. Windows' logs: nothing at all three.
-- PROPOSED, waiting for his yes (b108): when stuck, first switch the RUNNING mpv to video-sync=display-vdrop (locked to the screen, sound untouched, so the bitstream stays): no black, no
-  restart; still dropping 12 s later = today's fresh player. Each time is also the test: drops gone right after the switch = theory right, then make it the normal
-  mode. (display-resample gave 0 drops on 12/16 too, but it may stretch the sound: not with bitstream.)
+- THE THEORY IS WEAKER THAN IT LOOKED: on ALPINE (real mpv, 99.982 Hz screen, film at 99.982 fps) 90 s and then 25 random timings gave 0 drops in audio mode, so sitting on the edge alone
+  didn't do it there (tools/live-player-test/phase.py). Another PC, rate and sound path, so not ruled out for ELKO.
+- b108 (his "Do it"), 114 tests pass: when stuck, the RUNNING mpv is first switched to video-sync=display-vdrop (sound untouched), no black; still dropping ~12 s later = the fresh player as
+  before. It logs "drops: <time>, stuck ... following the screen" and 15 s later the counters before and after. READ THAT LINE next time: 0 more drops right after the switch = the
+  screen's clock is the cure, then consider it as the normal mode; drops go on = theory dead, look elsewhere (WmiPrvSE and AacKingstonDramHal eat CPU on ELKO all day, an unexplored lead).
+  The stuck mpv's log is kept as mpv-stuck.log when it comes to a restart. INSTALL: between episodes, on his "now".
 - house_cinema stop answers before the player has really closed: check status before resume_show.
 
 **"STILL WATCHING?" ROUND 2 (1/1/2027, 4 AM, after his first real night with it): b104 (a214d90), 102 tests pass, ON ELKO since 1/1 ~4 AM (his yes; the app was closed and wasn't opened, so not seen on the TV yet). Roll back:

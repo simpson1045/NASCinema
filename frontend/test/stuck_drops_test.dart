@@ -40,6 +40,12 @@ class DropMpv implements MpvController {
   @override
   Future<dynamic> getProperty(String name) async => name == 'frame-drop-count' ? drops : null;
   @override
+  void setProperty(String name, Object? value) {
+    if (name == 'video-sync') sync = '$value';
+  }
+
+  String sync = 'audio';
+  @override
   void setPaused(bool v) => paused = v;
   @override
   Future<void> dispose() async {}
@@ -130,14 +136,26 @@ void main() {
     debugDefaultTargetPlatformOverride = null;
   }
 
-  testWidgets('stuck: a fresh player at the same spot, once', (t) async {
+  testWidgets('stuck: first it follows the screen, and that is enough if it helps', (t) async {
+    await withPlayer(t, () async {
+      await run(t, 30);
+      expect(mpv.sync, 'audio');
+      await run(t, 14, drop: 1);
+      expect(mpv.sync, 'display-vdrop');
+      await run(t, 120);
+      expect(reopened, isEmpty);
+    });
+  });
+
+  testWidgets('still stuck: a fresh player at the same spot, once', (t) async {
     await withPlayer(t, () async {
       await run(t, 30);
       expect(reopened, isEmpty);
-      await run(t, 14, drop: 1);
+      await run(t, 27, drop: 1);
       expect(reopened, hasLength(1));
-      expect(reopened.single, inInclusiveRange(340, 348));
-      expect(saved.last, inInclusiveRange(340, 348), reason: 'the spot is safe first');
+      expect(reopened.single, inInclusiveRange(352, 361));
+      expect(saved.last, inInclusiveRange(352, 361), reason: 'the spot is safe first');
+      expect(mpv.sync, 'audio', reason: 'a new one starts as usual');
       await run(t, 60);
       expect(reopened, hasLength(1));
       expect(mpv.position, greaterThan(400));

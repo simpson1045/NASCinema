@@ -894,6 +894,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
   // ── Stuck dropping frames ──────────────────────────────────────────────
   final _stuck = StuckDrops();
+  bool _toScreen = false; // this mpv follows the screen's clock now
   bool _reopening = false; // a fresh mpv is on its way: nothing it says counts
   DateTime? _reopenedAt;
   int _reopens = 0;
@@ -907,10 +908,37 @@ class _PlayerScreenState extends State<PlayerScreen> {
         playerSeekTarget() == null && _duration > 0 && _duration - _position > 60;
     if (!calm) return _stuck.reset();
     unawaited(playerGetProp('frame-drop-count').then((v) {
-      if (mounted && v is num && _stuck.add(v.toInt())) unawaited(_freshPlayer());
+      if (mounted && v is num && _stuck.add(v.toInt())) unawaited(_toScreen ? _freshPlayer() : _followScreen());
     }));
   }
 
+  /// First try, without interrupting anything: frames are shown by the
+  /// screen's clock instead of the sound's. (Theory, 2027-01-01: film and
+  /// screen run almost equally fast, so about once an hour the frames come due
+  /// right on the edge of a refresh and keep missing it.) The sound is left
+  /// alone, so a bitstream stays one.
+  Future<void> _followScreen() async {
+    _stuck.reset();
+    _toScreen = true;
+    playerDiag('drops: ${_now()}, stuck at about one a second, at ${_hms(_position)} of "$_title": '
+        'following the screen');
+    final before = await _syncState();
+    playerSetProp('video-sync', 'display-vdrop');
+    await Future<void>.delayed(const Duration(seconds: 15));
+    if (mounted) playerDiag('drops: 15 s later: ${await _syncState()} (was $before)');
+  }
+
+  static String _now() => DateTime.now().toString().substring(0, 19);
+
+  Future<String> _syncState() async => [
+        for (final p in const [
+          'frame-drop-count', 'mistimed-frame-count', 'vo-delayed-frame-count', 'display-sync-active',
+          'estimated-display-fps', 'audio-params/format', 'avsync',
+        ])
+          '$p=${await playerGetProp(p)}'
+      ].join(' ');
+
+  /// It didn't help: a fresh mpv.
   Future<void> _freshPlayer() async {
     _stuck.reset();
     final now = DateTime.now(), last = _reopenedAt;
@@ -924,11 +952,12 @@ class _PlayerScreenState extends State<PlayerScreen> {
     _reopenedAt = now;
     _reopens++;
     final at = _position, offset = _subOffset;
-    playerDiag('drops: ${now.toString().substring(0, 19)}, stuck at about one a second, at ${_hms(at)} of "$_title": a fresh player');
+    playerDiag('drops: ${_now()}, still stuck, at ${_hms(at)} of "$_title": a fresh player');
     _saveProgress();
     _resumeSubtitle = playerLastServerSubtitle() ?? ''; // the downloaded one that's on, if any
     try {
       if (!await playerReopen() || !mounted) return;
+      _toScreen = false;
       for (var i = 0; i < 100 && playerCurrentTime() < at - 5; i++) {
         await Future<void>.delayed(const Duration(milliseconds: 100));
         if (!mounted) return;
