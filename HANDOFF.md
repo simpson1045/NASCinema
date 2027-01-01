@@ -73,13 +73,15 @@ Current version: **0.5.0+97 (b97)** on ELKO and on the NAS updater; server at 9f
   Wikidata by TMDB id (never by name: that gave the wrong Michael Mosley and Reggie Lee tonight), works for anyone's library; (2) maybe later, trivia packs
   we make on our side (by hand or the Agent SDK on his plan), downloaded by TMDB id.
 
-**"STILL WATCHING?" ROUND 2 (1/1/2027, 4 AM, after his first real night with it): b104, 102 tests pass, NOT ON ELKO YET (his yes first).** It WORKED that night: S7E2 back at
+**"STILL WATCHING?" ROUND 2 (1/1/2027, 4 AM, after his first real night with it): b104 (a214d90), 102 tests pass, ON ELKO since 1/1 ~4 AM (his yes; the app was closed and wasn't opened, so not seen on the TV yet). Roll back:
+  C:/NASCinema/renderer-b103-backup. Not on the updater (b100 there).** It WORKED that night: S7E2 back at
   1:38 (his last press), E3 + E4 unwatched again, nothing from E5 on counted. What he missed: a way to close the APP (leaving with B showed no X, and "close" only
   meant the episode). Now X = save and quit NASCinema on both versions of the screen, A (when leaving) = save and go to the menu; and his ask: the background
   is the picture of the episode he's on.
 - OPEN GAP, PROPOSED, no answer yet: asleep at the END of a show. Nothing else autoplays (by design): the player closes to the show's page by itself, and the
   question is lost with it. Asleep in one of the last 3 episodes = the rest all count as watched, the last press is forgotten. Idea: when the last episode ends
-  after a stretch without a press, go black and wait; the first press asks where to pick up. (Black, not the last frame: it's an OLED.)
+  after a stretch without a press, wait; the first press asks where to pick up. NOT a black screen ("dark and scary", Matt): proposed the show's picture, dim, with the clock,
+  drifting slowly (it's an OLED, so nothing may stand still).
 - 14 TB SWAP RUNNING since 1/1 3:48 AM (his "Start the swap now"): `pool.replace`, sdd -> sdj in the USB dock, old one stays in until it's done, ~10-19 h. `ssdrescue`
   exported, the Barracuda stays in the dock until the copy is finished. Watcher: C:/Temp/nascinema-login/resilver.sh. NO NAS restart, no dock touching.
 
