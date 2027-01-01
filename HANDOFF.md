@@ -78,7 +78,8 @@ Current version: **0.5.0+97 (b97)** on ELKO and on the NAS updater; server at 9f
   since he resumed at ~12:47 from an 86-MINUTE PAUSE (then two 10 s rewinds); a later 14 s pause didn't cure it. CURE: closing and reopening the player at the same spot
   (house_cinema stop, wait for "nothing playing", resume_show): 0 drops in the next 35 s. Cause NOT proven (one case; suspects: the long pause itself, or the
   display/Denon link changing meanwhile). Logs kept: ELKO C:/NASCinema/diag/mpv-1drop-20270101.log + player-1drop-20270101.log.
-- IT FIXES ITSELF NOW: b106 (his "Yes please"), 112 tests pass, NOT ON ELKO YET (wait for his "now", he's watching). services/mpv/stuck_drops.dart: 9 of the last 12 seconds with a
+- IT FIXES ITSELF NOW: b106 (a84245f), 112 tests pass, LIVE ON ELKO since 1/1 ~1:20 PM (his "NOW!!! Lol"), 98/98 hashes. Roll back:
+  C:/NASCinema/renderer-b105-backup. Not on the updater (b100 there). services/mpv/stuck_drops.dart: 9 of the last 12 seconds with a
   drop, counted only while the film just plays (not paused, nothing drawn over it, not in the last minute) -> playerReopen(): a fresh mpv in the same window, same
   spot, audio, subtitle, volume. At most once per 10 min and 3 times per player. Log line "drops: stuck at about one a second" in nascinema_player.log. Proven with
   the real mpv on ALPINE (tools/live-player-test/main_reopen.dart: forced ~1 drop/s, noticed, 0 drops after, ~4 s of black). The real stuck state on ELKO can't be
