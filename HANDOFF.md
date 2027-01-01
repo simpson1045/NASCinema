@@ -73,6 +73,14 @@ Current version: **0.5.0+97 (b97)** on ELKO and on the NAS updater; server at 9f
   Wikidata by TMDB id (never by name: that gave the wrong Michael Mosley and Reggie Lee tonight), works for anyone's library; (2) maybe later, trivia packs
   we make on our side (by hand or the Agent SDK on his plan), downloaded by TMDB id.
 
+**THE "1 DROPPED FRAME A SECOND" STATE: CAUGHT FOR THE FIRST TIME (1/1/2027, 12:47 PM, b105, B99 S7E4, 1080p SDR, AC3 bitstream; Matt: "weird stuttering").** Measured over mpv's
+  pipe: 14 drops in 15 s, decoder drops 0, A/V sync perfect, the whole episode already in the cache (so NOT the NAS or the network). 217 drops at 12:51:26 = all of them
+  since he resumed at ~12:47 from an 86-MINUTE PAUSE (then two 10 s rewinds); a later 14 s pause didn't cure it. CURE: closing and reopening the player at the same spot
+  (house_cinema stop, wait for "nothing playing", resume_show): 0 drops in the next 35 s. Cause NOT proven (one case; suspects: the long pause itself, or the
+  display/Denon link changing meanwhile). Logs kept: ELKO C:/NASCinema/diag/mpv-1drop-20270101.log + player-1drop-20270101.log.
+- IDEA, offered, no answer yet: the app counts mpv's drops itself and, when it's stuck like this for ~10 s, reopens the player at the same spot by itself.
+- house_cinema stop answers before the player has really closed: check status before resume_show.
+
 **"STILL WATCHING?" ROUND 2 (1/1/2027, 4 AM, after his first real night with it): b104 (a214d90), 102 tests pass, ON ELKO since 1/1 ~4 AM (his yes; the app was closed and wasn't opened, so not seen on the TV yet). Roll back:
   C:/NASCinema/renderer-b103-backup. Not on the updater (b100 there).** It WORKED that night: S7E2 back at
   1:38 (his last press), E3 + E4 unwatched again, nothing from E5 on counted. What he missed: a way to close the APP (leaving with B showed no X, and "close" only
