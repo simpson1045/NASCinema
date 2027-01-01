@@ -18,6 +18,7 @@ import '../services/cast_controller.dart';
 import '../services/flag_service.dart';
 import '../services/fullscreen.dart' show quitApp;
 import '../services/mpv/player_ui.dart';
+import '../services/mpv/stuck_drops.dart';
 import '../services/mpv/subtitle_menu.dart';
 import '../services/mpv/subtitle_timing_box.dart';
 import '../services/gamepad/pad_dispatch.dart';
@@ -399,7 +400,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
   /// Something else has the picture, or the controller.
   bool get _uiBlocked =>
-      _asking || _pip || (_pipSync?.isActive ?? false) || // still sliding: it would be drawn for a small window
+      _asking || _reopening || _pip || (_pipSync?.isActive ?? false) || // still sliding: it would be drawn for a small window
       _timing || _subSearching || _holdAtEnd || playerMenuOpen();
 
   void _uiPress() {
@@ -889,6 +890,56 @@ class _PlayerScreenState extends State<PlayerScreen> {
         '(${left.toStringAsFixed(0)} s left) — reopen #$_stallTries from ${_hms(at)}');
     if (_stallTries > 1) playerShowText('Reconnecting…', ms: 8000);
     unawaited(playerRecover(at, reload: true));
+  }
+
+  // ── Stuck dropping frames ──────────────────────────────────────────────
+  final _stuck = StuckDrops();
+  bool _reopening = false; // a fresh mpv is on its way: nothing it says counts
+  DateTime? _reopenedAt;
+  int _reopens = 0;
+  int _polls = 0;
+
+  /// Once a second (the poll runs four times as often), and only while the
+  /// film just plays: what's drawn over it can cost a frame by itself.
+  void _dropsTick() {
+    if (!_nativeVideo || ++_polls % 4 != 0) return;
+    final calm = !_paused && playerReady() && !_uiBlocked && !(_ui?.up ?? false) && !_introPrompt &&
+        playerSeekTarget() == null && _duration > 0 && _duration - _position > 60;
+    if (!calm) return _stuck.reset();
+    unawaited(playerGetProp('frame-drop-count').then((v) {
+      if (mounted && v is num && _stuck.add(v.toInt())) unawaited(_freshPlayer());
+    }));
+  }
+
+  Future<void> _freshPlayer() async {
+    _stuck.reset();
+    final now = DateTime.now(), last = _reopenedAt;
+    // It didn't help, or it keeps coming back: a blip every few seconds would
+    // be worse than the stutter.
+    if (_reopening || _reopens >= 3 ||
+        (last != null && now.difference(last) < const Duration(minutes: 10))) {
+      return;
+    }
+    _reopening = true;
+    _reopenedAt = now;
+    _reopens++;
+    final at = _position, offset = _subOffset;
+    playerDiag('drops: stuck at about one a second, at ${_hms(at)} of "$_title": a fresh player');
+    _saveProgress();
+    _resumeSubtitle = playerLastServerSubtitle() ?? ''; // the downloaded one that's on, if any
+    try {
+      if (!await playerReopen() || !mounted) return;
+      for (var i = 0; i < 100 && playerCurrentTime() < at - 5; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        if (!mounted) return;
+      }
+      await _loadSubs();
+      if (!mounted) return;
+      _subOffset = offset; // this one's own timing, which the server may not have
+      playerSetSubtitleOffset(offset);
+    } finally {
+      _reopening = false;
+    }
   }
 
   /// How long to wait after reconnect attempt [tries] before the next one.
@@ -1522,7 +1573,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       });
       _pokeControls(); // arm the idle auto-hide
       _poll = Timer.periodic(const Duration(milliseconds: 250), (_) {
-        if (!mounted) return;
+        if (!mounted || _reopening) return;
         final d = playerDuration();
         void read() {
           _position = playerCurrentTime();
@@ -1558,6 +1609,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
         _introTick();
         _uiTick();
         _upNextTick();
+        _dropsTick();
         final ended = _duration > 0 && playerEnded();
         if (!ended) {
           _clearStall();

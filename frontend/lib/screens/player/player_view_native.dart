@@ -116,6 +116,8 @@ void debugSetPlayer(MpvController? c) {
   _mpv = c;
 }
 @visibleForTesting
+Future<bool> Function(double at)? debugReopen;
+@visibleForTesting
 void debugPlayerMessage(List<String> args) => _messageHandler?.call(args);
 @visibleForTesting
 Future<String?> Function(String name, Uint8List bytes)? debugStoreBitmap;
@@ -224,6 +226,7 @@ class _MpvEmbedViewState extends State<_MpvEmbedView> {
   void initState() {
     super.initState();
     _syncHook = _syncBounds;
+    _reopenHook = _reopen;
     // The rect only exists after the first layout; create everything then.
     WidgetsBinding.instance.addPostFrameCallback((_) => _create());
     // Drift guard: layout usually rebuilds us on size changes, but position
@@ -260,45 +263,8 @@ class _MpvEmbedViewState extends State<_MpvEmbedView> {
     }
     _win = win;
     _embedWin = win;
-    final c = await MpvController.launch(
-      media: widget.media,
-      hwnd: win.hwnd,
-      startSeconds: widget.startAt,
-      passthrough: _forcePassthrough,
-      audioId: _startAid,
-      subId: _startSid,
-      diag: _diag,
-    );
-    _mpv = c;
-    if (c == null && mounted) setState(() => _failed = true);
-    // mpv's window steals focus as it spawns — reclaim it so the app's
-    // keyboard shortcuts (space/arrows/M) keep working.
-    if (c != null) {
-      win.focusApp();
-      // uosc's fullscreen button → the app window's fullscreen.
-      c.onFullscreenRequest = playerToggleFullscreen;
-      // uosc's custom back button (script-message nascinema-back) → leave
-      // the player screen, which tears everything down.
-      c.events?.listen((e) {
-        if (e['event'] != 'client-message') return;
-        final args = [for (final a in (e['args'] as List? ?? const [])) '$a'];
-        if (args.contains('nascinema-back')) {
-          if (mounted) Navigator.of(context).maybePop();
-        } else if (args.any((a) => a.startsWith('nascinema-'))) {
-          _messageHandler?.call(args);
-        }
-      });
-      // Tell people what the controller does (it's otherwise invisible).
-      Timer(const Duration(milliseconds: 2500), () {
-        if (_mpv != c) return;
-        final own = _pressHook;
-        own != null ? own() : c.showHints(versions: _versionsHandler != null);
-      });
-      unawaited(_matchRefreshRate(c).then((_) => _matchDynamicRange(c)));
-      unawaited(_revealWhenFramed(c, win));
-    } else {
-      win.setVisible(true);
-    }
+    await _launch(win, widget.media, widget.startAt, _startAid, _startSid);
+    if (!mounted || _win != win) return;
     // Geometry truth into the log (letterbox debugging): our window chain +
     // mpv's own belief about its window/video size, at launch and settled.
     _diag('embed create rect=${rect!.left.round()},${rect.top.round()} '
@@ -319,6 +285,72 @@ class _MpvEmbedViewState extends State<_MpvEmbedView> {
         }
       });
     }
+  }
+
+  /// A fresh mpv in the same window: see [playerReopen].
+  Future<bool> _reopen(String media, double at, int? aid, int? sid) async {
+    final win = _win, old = _mpv;
+    if (win == null || old == null) return false;
+    final volume = old.volume, muted = old.muted;
+    win.setVisible(false); // black in between, never mpv's white first paint
+    _mpv = null;
+    await old.dispose();
+    if (!mounted || _win != win) return false;
+    _menuHint = false;
+    _seekFrom = null;
+    final c = await _launch(win, media, at, aid, sid, again: true);
+    c?.setProperty('volume', volume);
+    if (muted) c?.setProperty('mute', true);
+    return c != null;
+  }
+
+  /// [again]: it was playing already, so nobody needs the buttons explained.
+  Future<MpvController?> _launch(EmbedWindow win, String media, double at, int? aid, int? sid,
+      {bool again = false}) async {
+    final c = await MpvController.launch(
+      media: media,
+      hwnd: win.hwnd,
+      startSeconds: at,
+      passthrough: _forcePassthrough,
+      audioId: aid,
+      subId: sid,
+      diag: _diag,
+    );
+    if (!mounted || _win != win) {
+      unawaited(c?.dispose()); // left while it was starting
+      return null;
+    }
+    _mpv = c;
+    if (c == null) setState(() => _failed = true);
+    // mpv's window steals focus as it spawns — reclaim it so the app's
+    // keyboard shortcuts (space/arrows/M) keep working.
+    if (c != null) {
+      win.focusApp();
+      // uosc's fullscreen button → the app window's fullscreen.
+      c.onFullscreenRequest = playerToggleFullscreen;
+      // uosc's custom back button (script-message nascinema-back) → leave
+      // the player screen, which tears everything down.
+      c.events?.listen((e) {
+        if (e['event'] != 'client-message') return;
+        final args = [for (final a in (e['args'] as List? ?? const [])) '$a'];
+        if (args.contains('nascinema-back')) {
+          if (mounted) Navigator.of(context).maybePop();
+        } else if (args.any((a) => a.startsWith('nascinema-'))) {
+          _messageHandler?.call(args);
+        }
+      });
+      // Tell people what the controller does (it's otherwise invisible).
+      Timer(const Duration(milliseconds: 2500), () {
+        if (_mpv != c || again) return;
+        final own = _pressHook;
+        own != null ? own() : c.showHints(versions: _versionsHandler != null);
+      });
+      unawaited(_matchRefreshRate(c).then((_) => _matchDynamicRange(c)));
+      unawaited(_revealWhenFramed(c, win));
+    } else {
+      win.setVisible(true);
+    }
+    return c;
   }
 
   /// Poll mpv for the container fps (known once demuxing starts), then hand
@@ -432,6 +464,7 @@ class _MpvEmbedViewState extends State<_MpvEmbedView> {
   @override
   void dispose() {
     if (_syncHook == _syncBounds) _syncHook = null;
+    if (_reopenHook == _reopen) _reopenHook = null;
     _track?.cancel();
     _oscTimer?.cancel();
     if (_embedWin == _win) _embedWin = null;
@@ -900,6 +933,26 @@ void playerShowText(String text, {int ms = 3000}) => _mpv?.showText(text, ms: ms
 void playerLoadMedia(String media, {double start = 0, String? alang, bool play = false}) {
   _mpv?.loadFile(media, start: start, alang: alang);
   if (play) _mpv?.setPaused(false);
+}
+
+Future<bool> Function(String media, double at, int? aid, int? sid)? _reopenHook;
+
+/// The same film at the same spot in a fresh mpv, same audio track, same
+/// subtitle out of the file (a downloaded one has to be added again). For when
+/// this mpv is stuck dropping frames (stuck_drops.dart). False = it couldn't.
+Future<bool> playerReopen() async {
+  final c = _mpv;
+  if (!_useMpv || c == null) return false;
+  final test = debugReopen;
+  if (test != null) return test(c.position);
+  final path = await c.getProperty('path');
+  final aid = await c.getProperty('aid');
+  final sid = await c.getProperty('sid');
+  final downloaded = await c.getProperty('current-tracks/sub/external') == true;
+  final hook = _reopenHook;
+  if (path is! String || path.isEmpty || hook == null || _mpv != c) return false;
+  return hook(path, c.position, aid is num ? aid.toInt() : null,
+      !downloaded && sid is num ? sid.toInt() : 0);
 }
 
 /// A line in nascinema_player.log (the player screen's end-of-file calls).

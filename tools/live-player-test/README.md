@@ -11,5 +11,8 @@ point at `C:\Temp\nascinema-uitest`.
 3. `prep_live.py` (window off the desktop, 4K, never focused), `live_build.ps1`, run the exe, read `result*.csv`.
    Close other Flutter apps first: the video goes into the first Flutter window it finds. Kill the test exe afterwards.
 
+`main_reopen.dart` (copy it over `main_uitest.dart`, clip with 2 audio tracks and 2 subtitles in `reopen\clip.mkv`) makes the real mpv drop about
+one frame a second (`vf fps` = the screen's rate + 1) and writes down whether it gets replaced, where, and with which tracks (2027-01-01).
+
 `NC_UI_DUMP=<folder>` + `flutter test test/player_ui_test.dart` paints every screen to files; `host.ps1 -Lua replay.lua`
 shows them in mpv and takes screenshots. A still picture instead of a film shows the video zoomed in: ignore that.

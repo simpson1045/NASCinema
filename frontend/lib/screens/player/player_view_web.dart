@@ -235,6 +235,7 @@ void setSubtitlesHandler(void Function()? h) {}
 Future<String?> playerCurrentAudioLang() async => null;
 void playerLoadMedia(String media, {double start = 0, String? alang, bool play = false}) {}
 void playerDiag(String line) {}
+Future<bool> playerReopen() async => false;
 Future<void> playerRecover(double at, {bool reload = false}) async {}
 void playerShowText(String text, {int ms = 3000}) {}
 void playerSyncBounds() {}
