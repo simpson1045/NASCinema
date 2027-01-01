@@ -94,6 +94,13 @@ Current version: **0.5.0+97 (b97)** on ELKO and on the NAS updater; server at 9f
   next 75 s. CLUE: he'd been back from a ~13-minute pause for ~4.5 minutes by then, so it did NOT start at the resume this time: a long pause alone isn't the
   explanation. ELKO's event logs around it: nothing that explains it (only an app cleanup after, a Google updater check 2 min before). The fix had overwritten the
   old mpv.log: from b108 on it's kept as mpv-stuck.log next to the exe and the diag line has the time. Committed, NOT BUILT (goes with the next build).
+- THIRD TIME: 1/1, ~3:02:25 PM, S7E8 at 20:12 (mpv had run 68 min); auto fix again, 0 drops after. Log copy: ELKO C:/NASCinema/diag/mpv-now-20270101b.log (the new mpv's).
+- THEORY, NOT PROVEN: 12:47, 1:54, 3:02 = ~67 min apart. mpv runs with video-sync=audio, and the screen (23.976) and the film (23.976025) are almost the same speed: the moment a frame is
+  due slides slowly along the screen's own refresh, and while it sits right on the edge, frames miss it over and over (~1/s) until something moves it (a fresh mpv).
+  A difference of ~10 parts per million = once per ~69 min. Against it: pauses and restarts should shuffle the timing too. Windows' logs: nothing at all three.
+- PROPOSED, waiting for his yes (b108): when stuck, first switch the RUNNING mpv to video-sync=display-vdrop (locked to the screen, sound untouched, so the bitstream stays): no black, no
+  restart; still dropping 12 s later = today's fresh player. Each time is also the test: drops gone right after the switch = theory right, then make it the normal
+  mode. (display-resample gave 0 drops on 12/16 too, but it may stretch the sound: not with bitstream.)
 - house_cinema stop answers before the player has really closed: check status before resume_show.
 
 **"STILL WATCHING?" ROUND 2 (1/1/2027, 4 AM, after his first real night with it): b104 (a214d90), 102 tests pass, ON ELKO since 1/1 ~4 AM (his yes; the app was closed and wasn't opened, so not seen on the TV yet). Roll back:
