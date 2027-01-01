@@ -924,7 +924,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     _reopenedAt = now;
     _reopens++;
     final at = _position, offset = _subOffset;
-    playerDiag('drops: stuck at about one a second, at ${_hms(at)} of "$_title": a fresh player');
+    playerDiag('drops: ${now.toString().substring(0, 19)}, stuck at about one a second, at ${_hms(at)} of "$_title": a fresh player');
     _saveProgress();
     _resumeSubtitle = playerLastServerSubtitle() ?? ''; // the downloaded one that's on, if any
     try {

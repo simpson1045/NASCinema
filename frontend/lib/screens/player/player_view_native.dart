@@ -295,6 +295,11 @@ class _MpvEmbedViewState extends State<_MpvEmbedView> {
     win.setVisible(false); // black in between, never mpv's white first paint
     _mpv = null;
     await old.dispose();
+    try {
+      // The new mpv writes over its log, and the old one knows how it got stuck.
+      final dir = File(Platform.resolvedExecutable).parent.path;
+      await File('$dir${Platform.pathSeparator}mpv.log').copy('$dir${Platform.pathSeparator}mpv-stuck.log');
+    } catch (_) {}
     if (!mounted || _win != win) return false;
     _menuHint = false;
     _seekFrom = null;

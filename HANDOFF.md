@@ -91,6 +91,10 @@ Current version: **0.5.0+97 (b97)** on ELKO and on the NAS updater; server at 9f
   spot, audio, subtitle, volume. At most once per 10 min and 3 times per player. Log line "drops: stuck at about one a second" in nascinema_player.log. Proven with
   the real mpv on ALPINE (tools/live-player-test/main_reopen.dart: forced ~1 drop/s, noticed, 0 drops after, ~4 s of black). The real stuck state on ELKO can't be
   made on purpose: look for that log line, and whether drops stayed away after it.
+- **IT WORKED FOR REAL: 1/1/2027, 1:54:10 PM, S7E5 at 16:51** (Matt noticed: "I think the auto fix it just worked"). Fresh mpv within 1-2 s, same spot, audio, bitstream, subtitle; 0 drops in the
+  next 75 s. CLUE: he'd been back from a ~13-minute pause for ~4.5 minutes by then, so it did NOT start at the resume this time: a long pause alone isn't the
+  explanation. ELKO's event logs around it: nothing that explains it (only an app cleanup after, a Google updater check 2 min before). The fix had overwritten the
+  old mpv.log: from b108 on it's kept as mpv-stuck.log next to the exe and the diag line has the time. Committed, NOT BUILT (goes with the next build).
 - house_cinema stop answers before the player has really closed: check status before resume_show.
 
 **"STILL WATCHING?" ROUND 2 (1/1/2027, 4 AM, after his first real night with it): b104 (a214d90), 102 tests pass, ON ELKO since 1/1 ~4 AM (his yes; the app was closed and wasn't opened, so not seen on the TV yet). Roll back:
