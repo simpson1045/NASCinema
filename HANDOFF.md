@@ -73,6 +73,16 @@ Current version: **0.5.0+97 (b97)** on ELKO and on the NAS updater; server at 9f
   Wikidata by TMDB id (never by name: that gave the wrong Michael Mosley and Reggie Lee tonight), works for anyone's library; (2) maybe later, trivia packs
   we make on our side (by hand or the Agent SDK on his plan), downloaded by TMDB id.
 
+**"STILL WATCHING?" ROUND 2 (1/1/2027, 4 AM, after his first real night with it): b104, 102 tests pass, NOT ON ELKO YET (his yes first).** It WORKED that night: S7E2 back at
+  1:38 (his last press), E3 + E4 unwatched again, nothing from E5 on counted. What he missed: a way to close the APP (leaving with B showed no X, and "close" only
+  meant the episode). Now X = save and quit NASCinema on both versions of the screen, A (when leaving) = save and go to the menu; and his ask: the background
+  is the picture of the episode he's on.
+- OPEN GAP, PROPOSED, no answer yet: asleep at the END of a show. Nothing else autoplays (by design): the player closes to the show's page by itself, and the
+  question is lost with it. Asleep in one of the last 3 episodes = the rest all count as watched, the last press is forgotten. Idea: when the last episode ends
+  after a stretch without a press, go black and wait; the first press asks where to pick up. (Black, not the last frame: it's an OLED.)
+- 14 TB SWAP RUNNING since 1/1 3:48 AM (his "Start the swap now"): `pool.replace`, sdd -> sdj in the USB dock, old one stays in until it's done, ~10-19 h. `ssdrescue`
+  exported, the Barracuda stays in the dock until the copy is finished. Watcher: C:/Temp/nascinema-login/resilver.sh. NO NAS restart, no dock touching.
+
 **TINY PLAYER SCREEN AFTER UP NEXT (12/31, 10:48 AM, b102, his TV): FIXED, b103 (f4ee3cc) LIVE ON ELKO since 12/31 ~11:10 AM (his "NOW!!! Lol"), 98/98 hashes, S6E6 back at 11:15.** Roll back with
   C:/NASCinema/renderer-b102-backup. NOT on the updater (that has b100). Not seen on the TV after an Up Next yet. Credits window (1440x810), A = next
   episode, A again = pause: the screen came up while the window was still growing back and stayed in the corner. Now it waits for the slide, and redraws

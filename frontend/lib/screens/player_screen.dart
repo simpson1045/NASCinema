@@ -16,6 +16,7 @@ import '../services/cast/cast_device.dart';
 import '../services/cast_actions.dart';
 import '../services/cast_controller.dart';
 import '../services/flag_service.dart';
+import '../services/fullscreen.dart' show quitApp;
 import '../services/mpv/player_ui.dart';
 import '../services/mpv/subtitle_menu.dart';
 import '../services/mpv/subtitle_timing_box.dart';
@@ -88,6 +89,7 @@ class PlayerScreen extends StatefulWidget {
     this.versions = const [],
     this.externalSubtitle,
     this.popOnEnd = false,
+    this.backdropUrl,
     this.upNext,
     this.onSubtitleDownloaded,
     this.onBackTo,
@@ -112,6 +114,9 @@ class PlayerScreen extends StatefulWidget {
   /// the result 'ended' so the show page can start the next episode. Movies
   /// leave this off (the player holds the last frame).
   final bool popOnEnd;
+
+  /// Its picture, behind "Still watching?". The ones after it bring their own.
+  final String? backdropUrl;
 
   /// What plays next (null = nothing). On the native player: ~20 s before the
   /// end the video shrinks to a corner over a fullscreen Up Next screen (A play
@@ -679,11 +684,18 @@ class _PlayerScreenState extends State<PlayerScreen> {
   final _awake = AwakeTracker<UpNextInfo>();
   bool _asking = false;
 
+  late String? _backdrop = widget.backdropUrl; // of what's playing now
+
   RunEpisode<UpNextInfo> _thisEpisode([UpNextInfo? info]) => RunEpisode(
         fileId: _fileId,
         title: _title,
         info: info ??
-            UpNextInfo(fileId: _fileId, title: _title, heading: _title, versions: _versions),
+            UpNextInfo(
+                fileId: _fileId,
+                title: _title,
+                heading: _title,
+                backdropUrl: _backdrop,
+                versions: _versions),
       );
 
   bool _spotKept = false; // chosen and saved: closing must not save over it
@@ -729,6 +741,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       if (_asking) playerSetProp('pause', true);
     });
     playerSetOverlayOpen(true);
+    var quit = false;
     try {
       final choice = await Navigator.of(context).push<StillWatchingChoice>(MaterialPageRoute(
         builder: (_) => BpStillWatching(
@@ -738,7 +751,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
           uncounted: stretch.dozing ? stretch.firstUncounted.title : null,
           touched: stretch.lastTouched.title,
           touchedAt: stretch.touchedAt,
-          backdropUrl: here.info?.backdropUrl,
+          nowPicture: here.info?.backdropUrl,
+          uncountedPicture: stretch.dozing ? stretch.firstUncounted.info?.backdropUrl : null,
+          touchedPicture: stretch.lastTouched.info?.backdropUrl,
         ),
       ));
       if (!mounted) return;
@@ -773,10 +788,16 @@ class _PlayerScreenState extends State<PlayerScreen> {
         case null:
           break;
       }
+      quit = choice?.quit ?? false;
       if (mounted && (choice?.close ?? true)) Navigator.of(context).pop('cancelled');
     } finally {
       _asking = false;
       if (mounted) playerSetOverlayOpen(false);
+    }
+    if (quit) {
+      // Quitting ends the process at once: let the player close and save first.
+      await Future<void>.delayed(const Duration(seconds: 1));
+      await quitApp();
     }
   }
 
@@ -1090,6 +1111,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       setState(() {
         _fileId = next.fileId;
         _title = next.title;
+        _backdrop = next.backdropUrl;
         _activeSub = null; // the last episode's
         _versions = next.versions;
         _intro = p.intro;

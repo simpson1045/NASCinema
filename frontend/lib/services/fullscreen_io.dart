@@ -82,10 +82,15 @@ Future<void> setFullscreen(bool on) async {
   }
 }
 
+@visibleForTesting
+Future<void> Function()? debugQuitApp;
+
 /// Close the app window (big picture's Quit). Closing the window ends the
 /// process at once (windows/runner/flutter_window.cpp), so stop mpv first.
 Future<void> quitApp() async {
   if (!isDesktop) return;
+  final test = debugQuitApp;
+  if (test != null) return test();
   MpvController.killSync();
   try {
     // Says "this close is on purpose", so a renderer PC's crash watchdog

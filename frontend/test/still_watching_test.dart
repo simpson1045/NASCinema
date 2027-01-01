@@ -11,6 +11,7 @@ import 'package:nascinema/screens/player/player_view_native.dart';
 import 'package:nascinema/screens/player_screen.dart';
 import 'package:nascinema/services/awake.dart';
 import 'package:nascinema/services/cast_controller.dart';
+import 'package:nascinema/services/fullscreen_io.dart' show debugQuitApp;
 import 'package:nascinema/services/gamepad/pad_dispatch.dart';
 import 'package:nascinema/services/mpv/mpv_controller.dart';
 import 'package:nascinema/services/mpv/player_ui.dart';
@@ -95,9 +96,10 @@ void main() {
   late List<int> order;
   late List<int> wentBack;
   Object? closed;
+  Map<int, double>? atQuit; // what was saved by the time the app quit
   var slow = Duration.zero; // how long the server takes to answer Play
 
-  UpNextInfo ep(int n) => UpNextInfo(fileId: n, title: 'Show · S1E$n · Name $n', heading: 'Show');
+  UpNextInfo ep(int n) => UpNextInfo(fileId: n, title: 'Show · S1E$n · Name $n', heading: 'Show', backdropUrl: 'http://pic/$n.jpg');
 
   Future<void> settle(WidgetTester t, [int ms = 1200]) async {
     for (var i = 0; i < ms ~/ 100; i++) {
@@ -135,6 +137,9 @@ void main() {
     order = [];
     wentBack = [];
     closed = null;
+    atQuit = null;
+    debugQuitApp = () async => atQuit = {...saved};
+    addTearDown(() => debugQuitApp = null);
     slow = Duration.zero;
     var current = 1;
     final nav = GlobalKey<NavigatorState>();
@@ -150,6 +155,7 @@ void main() {
                     baseUrl: 'http://test',
                     title: ep(1).title,
                     popOnEnd: true,
+                    backdropUrl: ep(1).backdropUrl,
                     onBackTo: (id) {
                       current = id;
                       wentBack.add(id);
@@ -269,7 +275,7 @@ void main() {
     });
   });
 
-  testWidgets('X: the spot of the last press is kept, and it closes', (t) async {
+  testWidgets('X: the spot of the last press is kept, and NASCinema quits', (t) async {
     await withPlayer(t, () async {
       await asleep(t);
       await press(t, PadButton.a);
@@ -277,6 +283,8 @@ void main() {
       await press(t, PadButton.x);
       expect(closed, 'cancelled');
       expect(mpv.loaded.last.$1, '5', reason: 'it did not start playing again');
+      await settle(t, 2000);
+      expect(atQuit, {1: 300, 2: 0, 3: 0});
       await settle(t, 32000);
       expect(saved, {1: 300, 2: 0, 3: 0});
       expect(order.last, 1);
@@ -288,9 +296,53 @@ void main() {
       await asleep(t);
       await press(t, PadButton.b);
       expect(find.text('Where should it pick up next time?'), findsOneWidget);
+      expect(find.text('Save and quit NASCinema'), findsOneWidget);
       await press(t, PadButton.a); // the last press is the first one here
       expect(closed, 'cancelled');
       expect(saved, {1: 300, 2: 0, 3: 0});
+      await settle(t, 3000);
+      expect(atQuit, isNull, reason: 'A goes to the menu');
+    });
+  });
+
+  // 2027-01-01: woke up, pressed B, and there was no way to close it all.
+  testWidgets('B to leave, then X: keeps where they dozed off and quits NASCinema', (t) async {
+    await withPlayer(t, () async {
+      await asleep(t);
+      await press(t, PadButton.b);
+      await press(t, PadButton.x);
+      expect(closed, 'cancelled');
+      await settle(t, 2000);
+      expect(atQuit, {1: 300, 2: 0, 3: 0}, reason: 'saved before it quit');
+    });
+  });
+
+  testWidgets('the background is the picture of the episode they are on', (t) async {
+    await withPlayer(t, () async {
+      await asleep(t);
+      await press(t, PadButton.b);
+      List<String> shown() => [
+            for (final i in t.widgetList<Image>(find.byType(Image)))
+              if (i.image case NetworkImage(:final url) when url.startsWith('http://pic/')) url
+          ];
+      expect(shown(), ['http://pic/1.jpg'], reason: 'the last press');
+      await press(t, PadButton.down);
+      expect(shown(), ['http://pic/5.jpg'], reason: 'right here');
+      await press(t, PadButton.down);
+      expect(shown(), ['http://pic/4.jpg'], reason: 'where it stopped counting');
+      await press(t, PadButton.down);
+      expect(shown(), ['http://pic/1.jpg']);
+    });
+  });
+
+  testWidgets('B to leave, "Right here", X: this spot is saved before it quits', (t) async {
+    await withPlayer(t, () async {
+      await asleep(t);
+      await press(t, PadButton.b);
+      await press(t, PadButton.down);
+      await press(t, PadButton.x);
+      await settle(t, 2000);
+      expect(atQuit, {1: 1300, 2: 1300, 3: 1300, 4: 1300, 5: 640});
     });
   });
 

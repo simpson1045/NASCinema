@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -7,15 +9,17 @@ import '../../widgets/pad_hints.dart';
 
 enum StillWatching { keepGoing, firstUncounted, lastTouched }
 
-/// The spot they chose, and whether to close there instead of playing on.
-typedef StillWatchingChoice = ({StillWatching spot, bool close});
+/// The spot they chose, whether to stop there instead of playing on, and
+/// whether to leave NASCinema altogether.
+typedef StillWatchingChoice = ({StillWatching spot, bool close, bool quit});
 
 /// Somebody's back after episodes rolled on by themselves for a while: where
 /// to pick up? The movie waits, paused, behind it. A plays from there, X keeps
-/// that spot for next time and closes. B (null) = close, change nothing.
+/// that spot for next time and quits the app: off to bed. B (null) = back to
+/// the menu, change nothing.
 ///
-/// [closing]: they pressed B to leave, so A keeps the spot and closes, and the
-/// last press comes first (it's where they dozed off).
+/// [closing]: they pressed B to leave, so A keeps the spot and goes to the
+/// menu, and the last press comes first (it's where they dozed off).
 class BpStillWatching extends StatefulWidget {
   const BpStillWatching({
     super.key,
@@ -25,7 +29,9 @@ class BpStillWatching extends StatefulWidget {
     this.closing = false,
     required this.touched,
     required this.touchedAt,
-    this.backdropUrl,
+    this.nowPicture,
+    this.uncountedPicture,
+    this.touchedPicture,
   });
 
   /// Titles as the player shows them: "Show · S5E22 · Jake & Amy".
@@ -35,7 +41,9 @@ class BpStillWatching extends StatefulWidget {
   final String? uncounted;
   final bool closing;
   final double nowAt, touchedAt;
-  final String? backdropUrl;
+
+  /// Each episode's own picture: the background follows the choice.
+  final String? nowPicture, uncountedPicture, touchedPicture;
 
   @override
   State<BpStillWatching> createState() => _BpStillWatchingState();
@@ -76,8 +84,8 @@ class _BpStillWatchingState extends State<BpStillWatching> {
     _spot(widget.touched, widget.touchedAt)
   );
 
-  void _choose({required bool close}) => Navigator.of(context)
-      .pop<StillWatchingChoice>((spot: _options[_at].$1, close: close || widget.closing));
+  void _choose({bool quit = false}) => Navigator.of(context).pop<StillWatchingChoice>(
+      (spot: _options[_at].$1, close: quit || widget.closing, quit: quit));
 
   /// Without the show's name: it's the same one all along.
   static String _short(String title) {
@@ -96,6 +104,21 @@ class _BpStillWatchingState extends State<BpStillWatching> {
     PadDispatch.add(_onPad);
   }
 
+  String? _picture(StillWatching spot) => switch (spot) {
+        StillWatching.keepGoing => widget.nowPicture,
+        StillWatching.firstUncounted => widget.uncountedPicture,
+        StillWatching.lastTouched => widget.touchedPicture,
+      };
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // All of them now, so that moving up and down never shows an empty one.
+    for (final url in {widget.nowPicture, widget.uncountedPicture, widget.touchedPicture}) {
+      if (url != null) unawaited(precacheImage(NetworkImage(url), context, onError: (_, _) {}));
+    }
+  }
+
   @override
   void dispose() {
     PadDispatch.remove(_onPad);
@@ -111,9 +134,9 @@ class _BpStillWatchingState extends State<BpStillWatching> {
       case PadButton.down:
         setState(() => _at = (_at + 1) % _options.length);
       case PadButton.a:
-        _choose(close: false);
-      case PadButton.x when !widget.closing:
-        _choose(close: true);
+        _choose();
+      case PadButton.x:
+        _choose(quit: true);
       case PadButton.b:
         Navigator.of(context).pop();
       default:
@@ -144,12 +167,21 @@ class _BpStillWatchingState extends State<BpStillWatching> {
         autofocus: true,
         onKeyEvent: _onKey,
         child: Stack(fit: StackFit.expand, children: [
-          if (widget.backdropUrl != null)
-            Opacity(
-              opacity: 0.22,
-              child: Image.network(widget.backdropUrl!,
-                  fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox.shrink()),
+          Opacity(
+            opacity: 0.22,
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 300),
+              layoutBuilder: (now, before) =>
+                  Stack(fit: StackFit.expand, children: [...before, ?now]),
+              child: switch (_picture(_options[_at].$1)) {
+                final url? => Image.network(url,
+                    key: ValueKey(url),
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => const SizedBox.shrink()),
+                null => const SizedBox.shrink(),
+              },
             ),
+          ),
           Center(
             child: FittedBox(
               child: SizedBox(
@@ -190,14 +222,15 @@ class _BpStillWatchingState extends State<BpStillWatching> {
                       PadHints(widget.closing
                           ? const [
                               (PadGlyph.dpadVertical, 'Move'),
-                              (PadGlyph.a, 'Save and close'),
-                              (PadGlyph.b, 'Just close'),
+                              (PadGlyph.a, 'Save and go to the menu'),
+                              (PadGlyph.x, 'Save and quit NASCinema'),
+                              (PadGlyph.b, 'Menu, change nothing'),
                             ]
                           : const [
                               (PadGlyph.dpadVertical, 'Move'),
                               (PadGlyph.a, 'Play from there'),
-                              (PadGlyph.x, 'Save that spot and close'),
-                              (PadGlyph.b, 'Just close'),
+                              (PadGlyph.x, 'Save that spot and quit NASCinema'),
+                              (PadGlyph.b, 'Menu, change nothing'),
                             ]),
                     ],
                   ),
@@ -215,7 +248,7 @@ class _BpStillWatchingState extends State<BpStillWatching> {
     return GestureDetector(
       onTap: () {
         _at = i;
-        _choose(close: false);
+        _choose();
       },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 120),

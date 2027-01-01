@@ -190,6 +190,7 @@ class _BpShowScreenState extends State<BpShowScreen> {
           externalSubtitle: pick == null ? null : (pick.external ?? ''),
           versions: ep.files,
           popOnEnd: true,
+          backdropUrl: ep.stillUrl(size: 'original') ?? _show.backdropUrl(size: 'original'),
           onSubtitleDownloaded: _rememberDownload,
           onBackTo: (id) => current = _d?.episodes
                   .where((e) => e.files.any((f) => f.id == id))
