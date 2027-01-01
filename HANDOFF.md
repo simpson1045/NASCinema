@@ -73,10 +73,12 @@ Current version: **0.5.0+97 (b97)** on ELKO and on the NAS updater; server at 9f
   Wikidata by TMDB id (never by name: that gave the wrong Michael Mosley and Reggie Lee tonight), works for anyone's library; (2) maybe later, trivia packs
   we make on our side (by hand or the Agent SDK on his plan), downloaded by TMDB id.
 
-**CHAPTER MARKS MISSING (Matt, 1/1 ~1:20 PM, B99 S7E5): OUR BUG, FIXED IN b107, 113 tests pass, NOT ON ELKO YET (wait for his "now").** All 153 B99 files have 5 chapters. The app asked mpv
+**CHAPTER MARKS MISSING (Matt, 1/1 ~1:20 PM, B99 S7E5): OUR BUG, FIXED, b107 (8ce0086) LIVE ON ELKO since 1/1 ~1:30 PM, 113 tests pass, not seen on the TV yet.
+  Roll back: C:/NASCinema/renderer-b106-backup.** All 153 B99 files have 5 chapters. The app asked mpv
   once per film length; the length can come from the server (/cached) before mpv has the file open, and when both are equal to the millisecond (1293.695) it never
   asked again. Now it asks every second. LB/RB worked all along (that's mpv's own).
-- OFFERED, no answer yet: "On screen now" + trivia for B99 Season 7 (he's at E5; 13 episodes, ~1 h 15 min, next ones first).
+- B99 SEASON 7 (his "yes please"): TRIVIA LIVE, 28 facts, all 13 episodes (tools/trivia/data/b99-season-7.json). "ON SCREEN NOW" SCAN RUNNING since ~1:32 PM, E6-E13 first, then
+  E1-E5 (C:/Temp/nascinema-xray/season7.log; again with `season.py 7 http://SERVER:8400 go from=6`, it skips the finished ones). Remove C:/Temp/nascinema-xray/nc_t after.
 
 **THE "1 DROPPED FRAME A SECOND" STATE: CAUGHT FOR THE FIRST TIME (1/1/2027, 12:47 PM, b105, B99 S7E4, 1080p SDR, AC3 bitstream; Matt: "weird stuttering").** Measured over mpv's
   pipe: 14 drops in 15 s, decoder drops 0, A/V sync perfect, the whole episode already in the cache (so NOT the NAS or the network). 217 drops at 12:51:26 = all of them

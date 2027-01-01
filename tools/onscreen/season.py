@@ -1,4 +1,5 @@
 """One Brooklyn Nine-Nine season, one episode at a time: python season.py 6 http://SERVER:8400 go
+(from=6 = that episode and the ones after it first).
 Episodes that already have a scan are skipped. A file named STOP in W ends it after the current one."""
 import json, os, subprocess, sys, time, urllib.request as u
 from pathlib import Path
@@ -20,7 +21,8 @@ def walk(x):
     elif isinstance(x, list):
         for v in x: walk(v)
 walk(d)
-order = [e for e in sorted(eps) if not get(f"/api/player-info/{eps[e]}").get("on_screen")]
+first = next((int(a[5:]) for a in sys.argv if a.startswith("from=")), 0)
+order = [e for e in sorted(eps, key=lambda e: (e < first, e)) if not get(f"/api/player-info/{eps[e]}").get("on_screen")]
 print(sid, "episodes", eps, "order", order, flush=True)
 if "go" not in sys.argv: sys.exit(print(json.dumps(d)[:900]) if not eps else None)
 for e in order:
