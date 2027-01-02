@@ -98,6 +98,9 @@ Current version: **0.5.0+97 (b97)** on ELKO and on the NAS updater; server at 9f
 - THEORY, NOT PROVEN: 12:47, 1:54, 3:02 = ~67 min apart. mpv runs with video-sync=audio, and the screen (23.976) and the film (23.976025) are almost the same speed: the moment a frame is
   due slides slowly along the screen's own refresh, and while it sits right on the edge, frames miss it over and over (~1/s) until something moves it (a fresh mpv).
   A difference of ~10 parts per million = once per ~69 min. Against it: pauses and restarts should shuffle the timing too. Windows' logs: nothing at all three.
+- FOURTH TIME: 1/1, 3:24:27 PM, S7E9 at 17:59 (b107, fresh player). Only 22 min after the third, so the "every ~67 min" pattern is BROKEN. Then none until he stopped at 4:18 PM.
+  Another thing all four share: they happened while the NAS was reading all its drives for the failed swap (3:48 AM to 8:07 PM, finished, 0 errors). The film was fully in ELKO's cache at the
+  first one, so it shouldn't matter, but the night of 1/1-1/2 is the first without it: compare.
 - THE THEORY IS WEAKER THAN IT LOOKED: on ALPINE (real mpv, 99.982 Hz screen, film at 99.982 fps) 90 s and then 25 random timings gave 0 drops in audio mode, so sitting on the edge alone
   didn't do it there (tools/live-player-test/phase.py). Another PC, rate and sound path, so not ruled out for ELKO.
 - b108 (his "Do it"), 114 tests pass: when stuck, the RUNNING mpv is first switched to video-sync=display-vdrop (sound untouched), no black; still dropping ~12 s later = the fresh player as
