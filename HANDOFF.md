@@ -103,7 +103,8 @@ Current version: **0.5.0+97 (b97)** on ELKO and on the NAS updater; server at 9f
 - b108 (his "Do it"), 114 tests pass: when stuck, the RUNNING mpv is first switched to video-sync=display-vdrop (sound untouched), no black; still dropping ~12 s later = the fresh player as
   before. It logs "drops: <time>, stuck ... following the screen" and 15 s later the counters before and after. READ THAT LINE next time: 0 more drops right after the switch = the
   screen's clock is the cure, then consider it as the normal mode; drops go on = theory dead, look elsewhere (WmiPrvSE and AacKingstonDramHal eat CPU on ELKO all day, an unexplored lead).
-  The stuck mpv's log is kept as mpv-stuck.log when it comes to a restart. INSTALL: between episodes, on his "now".
+  The stuck mpv's log is kept as mpv-stuck.log when it comes to a restart. LIVE ON ELKO since 1/1, 11:22 PM (the app was closed), 98/98 hashes. Roll back:
+  C:/NASCinema/renderer-b107-backup.
 - house_cinema stop answers before the player has really closed: check status before resume_show.
 
 **"STILL WATCHING?" ROUND 2 (1/1/2027, 4 AM, after his first real night with it): b104 (a214d90), 102 tests pass, ON ELKO since 1/1 ~4 AM (his yes; the app was closed and wasn't opened, so not seen on the TV yet). Roll back:
