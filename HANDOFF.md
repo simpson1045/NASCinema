@@ -98,6 +98,15 @@ Current version: **0.5.0+97 (b97)** on ELKO and on the NAS updater; server at 9f
 - THEORY, NOT PROVEN: 12:47, 1:54, 3:02 = ~67 min apart. mpv runs with video-sync=audio, and the screen (23.976) and the film (23.976025) are almost the same speed: the moment a frame is
   due slides slowly along the screen's own refresh, and while it sits right on the edge, frames miss it over and over (~1/s) until something moves it (a fresh mpv).
   A difference of ~10 parts per million = once per ~69 min. Against it: pauses and restarts should shuffle the timing too. Windows' logs: nothing at all three.
+- FIFTH TIME: 1/2, 12:26:25 AM, S7E10 at 13:50, b108. FOLLOWING THE SCREEN DID NOT HELP: still 9+ bad seconds out of the next 12 with display-sync on ("Video sync mode enabled"), then the
+  fresh player fixed it (0 drops). SO THE SCREEN-CLOCK THEORY IS DEAD, and that step only adds ~13 s of stutter: TAKE _followScreen OUT in the next build. (Its "15 s later" line reads the NEW
+  mpv, ignore it.) The NAS theory is dead too (its big read ended at 8:07 PM).
+  PROVEN from the log (ELKO C:/NASCinema/diag/mpv-stuck-20270102.log): 13 drops in that mpv's whole hour, all in the 17 s after he RESUMED FROM A 28-MINUTE PAUSE (3739.9; our screen faded out
+  at 3745.2). The first one also followed a long pause (86 min). But the fourth came after 14+ min of uninterrupted playing, so a pause isn't the only way in.
+  RULED OUT: graphics card speed (P8 / 210 MHz both stuck and smooth; rendering takes 8 of 42 ms), decoder, sound sync, network, screen clock.
+  NEXT SUSPECT, NOT PROVEN: how Windows puts the picture on screen. mpv's frames normally go straight to the display; once something makes DWM compose them instead (a long still, something
+  drawn over it) it may stay that way, and at 24 Hz that slips (measured in September: Flutter frames over mpv cost ~20 drops in 30 s). A fresh mpv = a fresh window surface. Test with
+  PresentMon (shows which of the two it is) on ELKO: pause 30 min, resume, measure, then try small cures (hide/show or resize the video window by a pixel). NEEDS his OK + ELKO free ~1 h.
 - FOURTH TIME: 1/1, 3:24:27 PM, S7E9 at 17:59 (b107, fresh player). Only 22 min after the third, so the "every ~67 min" pattern is BROKEN. Then none until he stopped at 4:18 PM.
   Another thing all four share: they happened while the NAS was reading all its drives for the failed swap (3:48 AM to 8:07 PM, finished, 0 errors). The film was fully in ELKO's cache at the
   first one, so it shouldn't matter, but the night of 1/1-1/2 is the first without it: compare.
